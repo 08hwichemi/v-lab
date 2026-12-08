@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>보이지 않는 길 · V-Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* =========================================================
+   보이지 않는 길 (배경: 솔바람섬)
+   Series frame (same as 이미 사라진 세계 / 최후의 저장고):
+   one 540px column, thin top bar, full canvas scene, HUD chips,
+   bottom sheet + talk card. Theme: sunny cream paper, moss ink, pine green.
+   ========================================================= */
+:root{
+  --ink:#3d4a3e; --ink2:#7a8a78; --paper:#fbfaef; --line:rgba(61,74,62,.14);
+  --mint:#8edcbc; --peach:#ffcfb6; --lav:#d5cbf5; --sun:#ffd86f; --rose:#ff9fb2; --sky:#cfeefb;
+  --pine:#7fc49a; --pine2:#5aa77a; --road:#cfc6b8; --outer:#dfeedd;
+  --fd:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --fb:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--outer);color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,#cfe8c9 0 12%,transparent 13%),radial-gradient(circle at 88% 70%,#cfe8c9 0 15%,transparent 16%),radial-gradient(circle at 80% 15%,#e6f2d8 0 9%,transparent 10%);pointer-events:none}
+button{font:inherit;color:inherit}
+#app{height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 0 40px rgba(61,74,62,.10);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#bar{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;min-height:44px;background:var(--paper);border-bottom:1px solid var(--line);z-index:6}
+#bar .ttl{font-family:var(--fd);font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-family:var(--fd);font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;line-height:1.3;min-height:34px}
+.pill:active{transform:scale(.95)}
+.pill.flat{cursor:default;background:#eef8e8}
+.pill.flat:active{transform:none}
+button:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
+#stage{flex:1 1 auto;position:relative;min-height:0;touch-action:none;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:0;right:0;top:0;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:2}
+.chip{font-family:var(--fd);font-size:13.5px;background:rgba(255,255,255,.93);border-radius:12px;padding:4px 10px;box-shadow:0 2px 0 rgba(61,74,62,.08);white-space:nowrap}
+.chip.note{font-family:var(--fb);font-size:12.5px;color:var(--ink2);white-space:normal}
+.chip.hot{background:#fff1c9}
+#tip{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(255,255,255,.95);border-radius:999px;padding:9px 18px;font-family:var(--fd);font-size:16px;box-shadow:0 4px 18px rgba(61,74,62,.16);pointer-events:none;transition:opacity .5s;z-index:3;max-width:86%;text-align:center}
+#toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:18px;padding:9px 16px;font-family:var(--fd);font-size:14.5px;z-index:9;pointer-events:none;transition:opacity .4s;width:max-content;max-width:88%;text-align:center}
+/* talk card: portrait + name + line, ▶, page count, skip */
+#talk{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:20px;padding:12px 14px 22px 12px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 6px 24px rgba(61,74,62,.2);z-index:7;cursor:pointer;border:2px solid #e3f0dc}
+#talk.narr{border-color:#e8e4d6}
+#tpc{width:72px;height:72px;flex:0 0 72px;border-radius:16px;background:#eef7e6}
+#talk.narr #tpc{display:none}
+#tname{font-family:var(--fd);font-size:14px;color:var(--pine2)}
+#ttext{font-size:15.5px;line-height:1.55;margin-top:2px;min-height:2.6em}
+#tnext{position:absolute;right:14px;bottom:6px;font-size:12px;color:var(--ink2);font-family:var(--fd)}
+#tnext i{font-style:normal;display:inline-block;animation:blink 1s infinite;margin-left:4px}
+#tskip{position:absolute;right:12px;top:-14px;font-family:var(--fd);font-size:12.5px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+@keyframes blink{50%{opacity:.25}}
+#catch{position:absolute;inset:0;z-index:6}
+#titleUI{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10% 18px 9%;pointer-events:none;z-index:2;text-align:center}
+#titleUI h1{font-family:var(--fd);font-weight:400;font-size:clamp(36px,11vw,50px);margin:0;line-height:1.1;color:#fff;text-shadow:0 3px 0 rgba(61,74,62,.35),0 6px 22px rgba(61,74,62,.35)}
+#titleUI .sub{font-family:var(--fd);font-size:17px;color:#fff;margin-top:8px;text-shadow:0 2px 6px rgba(61,74,62,.5)}
+#titleUI .btns{display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
+.big{font-family:var(--fd);font-size:20px;border:0;border-radius:999px;padding:13px 38px;background:linear-gradient(180deg,#bdefcf,#8edcbc);box-shadow:0 4px 0 #5fb58b,0 10px 24px rgba(95,181,139,.3);cursor:pointer;min-height:50px}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #5fb58b}
+.big.sun{background:linear-gradient(180deg,#ffe795,#ffcb63);box-shadow:0 4px 0 #dda545,0 10px 24px rgba(221,165,69,.3)}
+.link{background:none;border:0;color:#fff;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+/* bottom sheet: keeps scene visible above (max 62%) */
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:8;display:flex;flex-direction:column;max-height:64%;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(61,74,62,.18)}
+.shh{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+.shh b{font-family:var(--fd);font-weight:400;font-size:19px;flex:1}
+#shB{overflow:auto;padding:0 14px 16px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;font-family:var(--fd);font-size:15px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px;cursor:pointer}
+.tabs button.on{background:#e3f4e6;border-color:#a9d9b8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0;position:relative}
+.card canvas{width:64px;height:64px;border-radius:12px;background:#eef7e6}
+.card .nm{font-family:var(--fd);font-size:13.5px;line-height:1.2;text-align:center}
+.card.lock{opacity:.5;cursor:default}
+.card .em{font-size:34px;line-height:64px;height:64px}
+.card .dot{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:#ff7a7a}
+.det{display:flex;flex-direction:column;gap:10px}
+.dtop{display:flex;gap:12px;align-items:center}
+.dtop canvas{width:96px;height:96px;flex:0 0 96px;border-radius:18px;background:#eef7e6}
+.dtop .em{font-size:56px;width:96px;height:96px;flex:0 0 96px;border-radius:18px;background:#eef7e6;display:flex;align-items:center;justify-content:center}
+.dtop h3{font-family:var(--fd);font-weight:400;font-size:21px;margin:0;line-height:1.2}
+.sci{font-style:italic;color:var(--ink2);font-size:12.5px}
+.det p{margin:0}
+.box{background:#f2f8ec;border-radius:14px;padding:9px 12px;font-size:14px}
+.box.warn{background:#fff3e3}
+.box b{font-family:var(--fd);font-weight:400}
+.tag{display:inline-block;font-family:var(--fd);font-size:11.5px;border-radius:999px;padding:1px 8px;background:#ffe2d6;color:#a04e2a;margin-left:4px;vertical-align:middle}
+.src{font-size:11.5px;color:var(--ink2)}
+/* mission complete card */
+#done{position:absolute;inset:0;z-index:8;background:rgba(61,74,62,.35);display:flex;align-items:center;justify-content:center;padding:18px}
+#done .dc{background:var(--paper);border-radius:24px;padding:20px 18px 18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+#done h2{font-family:var(--fd);font-weight:400;margin:0;font-size:24px}
+#done .stars{font-size:34px;letter-spacing:4px;color:#ffbf3c;text-shadow:0 2px 0 #e9a52a}
+#done .badge{font-size:54px;line-height:1}
+#done p{margin:0;font-size:14.5px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+[hidden]{display:none!important}
+@media (max-width:380px){.pill{padding:4px 8px;font-size:13px}#bar .ttl{font-size:15px}}
+@media (prefers-reduced-motion:reduce){#tnext i{animation:none}#done .dc{animation:none}}
+</style>
+</head>
+<body>
+<script>if(/embed/.test(location.hash))document.body.classList.add("vlab-embed");</script>
+<div id="app">
+  <header id="bar"></header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud"></div>
+    <div id="titleUI" hidden>
+      <div><h1>보이지 않는 길</h1><div class="sub">솔바람섬 사라진 생명의 통로를 찾아서</div></div>
+      <div class="btns" id="tBtns"></div>
+    </div>
+    <div id="tip" hidden></div>
+    <div id="catch" hidden></div>
+    <div id="talk" hidden><button id="tskip">건너뛰기</button><canvas id="tpc" width="144" height="144"></canvas><div style="flex:1;min-width:0"><div id="tname"></div><div id="ttext"></div></div><span id="tnext"><span id="tpg"></span><i>▶</i></span></div>
+    <div id="done" hidden><div class="dc"><div class="badge" id="dBadge"></div><h2 id="dT"></h2><div class="stars" id="dS"></div><p id="dP"></p><button class="big" id="dB">지도로 가기</button></div></div>
+    <div id="toast" hidden></div>
+    <div id="sheet" hidden><div class="shh"><b id="shT"></b><button class="pill" id="shX">닫기</button></div><div id="shB"></div></div>
+  </div>
+</div>
+<script>
+/* =====================================================================
+   p2 · CORE — utilities, canvas, shape helpers, sound, particles, UI,
+   game state (S) and saving.
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const cv=$('#cv'); let g=cv.getContext('2d');
+let W=320,H=560,DPR=1,T=0,scene=null,TALK=null;
+const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
+      dist=(a,b,c,d)=>Math.hypot(a-c,b-d), pick=a=>a[Math.random()*a.length|0], lerp=(a,b,k)=>a+(b-a)*k;
+/* seeded random so scenery is the same every frame */
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+
+/* ---------- shape helpers (same family as the series: soft outline, round shapes) ---------- */
+let LW=2.2, OUT='rgba(61,74,62,.45)';
+function sh(){ if(LW>0){ g.lineWidth=LW; g.lineJoin='round'; g.strokeStyle=OUT; g.stroke(); } }
+function E(x,y,rx,ry,col,rot=0,ns=0){ g.beginPath(); g.ellipse(x,y,Math.abs(rx),Math.abs(ry),rot,0,Math.PI*2); g.fillStyle=col; g.fill(); if(!ns) sh(); }
+function P(pts,col,ns=0){ g.beginPath(); g.moveTo(pts[0],pts[1]); for(let i=2;i<pts.length;i+=2) g.lineTo(pts[i],pts[i+1]); g.closePath(); g.fillStyle=col; g.fill(); if(!ns) sh(); }
+function Ln(x1,y1,x2,y2,col,w){ g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.lineCap='round'; g.lineWidth=w; g.strokeStyle=col; g.stroke(); }
+function OLn(x1,y1,x2,y2,col,w){ Ln(x1,y1,x2,y2,OUT,w+LW*2); Ln(x1,y1,x2,y2,col,w); }
+function rr(x,y,w,h,r){ g.beginPath(); if(g.roundRect) g.roundRect(x,y,w,h,r); else g.rect(x,y,w,h); }
+function RR(x,y,w,h,r,col,ns=1){ rr(x,y,w,h,r); g.fillStyle=col; g.fill(); if(!ns) sh(); }
+function eye(x,y,r,o){
+  if(o&&o.happy){ g.beginPath(); g.arc(x,y+r*.5,r*1.05,Math.PI*1.15,Math.PI*1.85); g.lineWidth=r*.7; g.lineCap='round'; g.strokeStyle='#2a2a2e'; g.stroke(); return; }
+  if(o&&o.sleep){ g.beginPath(); g.arc(x,y-r*.2,r,Math.PI*.15,Math.PI*.85); g.lineWidth=r*.55; g.lineCap='round'; g.strokeStyle='#2a2a2e'; g.stroke(); return; }
+  const bl=(Math.sin(T*1.3+x*.7)>.985)?.15:1;
+  E(x,y,r,r*1.15*bl,'#2a2a2e',0,1); if(bl===1) E(x-r*.32,y-r*.42,r*.42,r*.42,'#fff',0,1);
+}
+function blush(x,y,r){ E(x,y,r*1.4,r*.85,'rgba(255,150,170,.55)',0,1); }
+function smile(x,y,r,col){ g.beginPath(); g.arc(x,y,r,Math.PI*.15,Math.PI*.85); g.lineWidth=Math.max(1.3,r*.45); g.lineCap='round'; g.strokeStyle=col||'#4b3f45'; g.stroke(); }
+function txt(s,x,y,size,col,align='center',font){ g.font=`${size}px ${font||'Jua, "Gowun Dodum", sans-serif'}`; g.textAlign=align; g.textBaseline='middle'; g.fillStyle=col; g.fillText(s,x,y); }
+/* text with a white rounded label behind it */
+function label(s,x,y,size=13,col='#3d4a3e',bg='rgba(255,255,255,.92)'){ g.font=`${size}px Jua, sans-serif`; const w=g.measureText(s).width+14; RR(x-w/2,y-size*.75,w,size*1.5,size*.75,bg); txt(s,x,y+1,size,col); }
+function emoji(s,x,y,size){ g.font=`${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#000'; g.fillText(s,x,y); }
+function star4(x,y,s,col){ g.beginPath(); g.moveTo(x,y-s); g.quadraticCurveTo(x,y,x+s,y); g.quadraticCurveTo(x,y,x,y+s); g.quadraticCurveTo(x,y,x-s,y); g.quadraticCurveTo(x,y,x,y-s); g.fillStyle=col; g.fill(); }
+function twinkle(x,y,s){ const k=.7+.3*Math.sin(T*5+x); g.save(); g.globalAlpha=.95; star4(x,y,s*k,'#fff'); star4(x,y,s*.6*k,'#ffcf4a'); g.restore(); }
+function heart(x,y,s,col){ g.beginPath(); g.moveTo(x,y+s*.35); g.bezierCurveTo(x-s,y-s*.3,x-s*.45,y-s*1.05,x,y-s*.45); g.bezierCurveTo(x+s*.45,y-s*1.05,x+s,y-s*.3,x,y+s*.35); g.fillStyle=col; g.fill(); }
+/* round tree used everywhere (pastel storybook style); pine=true draws a 솔 (pine).
+   Round crown = 3 balanced circles; outlines are drawn first and fills on top so the
+   crown reads as one soft cloud shape sitting centred on a short tapered trunk. */
+const TREEC={};
+function tree(x,y,s,pine,col,dim,trunk){
+  // faded trees: draw once into a small cached canvas, then paint it with alpha (so overlapping parts don't show through)
+  if(dim&&dim<1){ const k=`${Math.round(s)}|${pine?1:0}|${col}|${trunk}|${DPR}`; let c=TREEC[k];
+    if(!c){ c=document.createElement('canvas'); c.width=Math.ceil(s*1.3*DPR); c.height=Math.ceil(s*1.4*DPR); const cx=c.getContext('2d'); cx.scale(DPR,DPR); drawOn(cx,()=>tree(s*.65,s*1.35,s,pine,col,0,trunk)); TREEC[k]=c; }
+    g.save(); g.globalAlpha*=dim; g.drawImage(c,x-s*.65,y-s*1.35,s*1.3,s*1.4); g.restore(); return; }
+  g.save();
+  const tc=trunk||'#b08563', tw=s*.075;
+  P([x-tw,y,x-tw*.65,y-s*.5,x+tw*.65,y-s*.5,x+tw,y],tc);                 // tapered trunk
+  if(pine){ /* 솔: three soft tiers with rounded tips, drawn outline-first so they read as one tree */
+    const c=col||'#6fb98c', T3=[[-.38,.5,.36],[-.66,.42,.3],[-.92,.32,.26]];   // [top y of tier base, half width, height]
+    const tier=(by,hw,hh)=>{ g.beginPath(); g.moveTo(x-hw*s,y+by*s); g.quadraticCurveTo(x-hw*s*.45,y+(by-hh*.45)*s,x-s*.05,y+(by-hh)*s); g.quadraticCurveTo(x,y+(by-hh-.03)*s,x+s*.05,y+(by-hh)*s);
+      g.quadraticCurveTo(x+hw*s*.45,y+(by-hh*.45)*s,x+hw*s,y+by*s); g.quadraticCurveTo(x,y+(by+.07)*s,x-hw*s,y+by*s); g.closePath(); };
+    if(LW>0) for(const [by,hw,hh] of T3){ tier(by,hw,hh); g.lineWidth=LW*2; g.lineJoin='round'; g.strokeStyle=OUT; g.stroke(); }
+    for(const [by,hw,hh] of T3){ tier(by,hw,hh); g.fillStyle=c; g.fill(); }
+    g.save(); g.globalAlpha*=.16; g.fillStyle='#24452e'; for(const [by,hw,hh] of T3){ g.beginPath(); g.moveTo(x+s*.02,y+(by-hh*.9)*s); g.quadraticCurveTo(x+hw*s*.5,y+(by-hh*.4)*s,x+hw*s,y+by*s); g.quadraticCurveTo(x+hw*s*.4,y+(by+.05)*s,x+s*.02,y+(by+.04)*s); g.closePath(); g.fill(); } g.restore();
+    E(x-s*.1,y-s*1.0,s*.06,s*.035,'rgba(255,255,255,.35)',-.5,1); }
+  else { const c=col||'#8fd3a0', B=[[0,-s*.8,s*.33],[-s*.22,-s*.6,s*.25],[s*.22,-s*.6,s*.25],[0,-s*.55,s*.27]];
+    if(LW>0){ for(const [dx,dy,r] of B){ g.beginPath(); g.arc(x+dx,y+dy,r,0,Math.PI*2); g.lineWidth=LW*2; g.strokeStyle=OUT; g.stroke(); } }
+    for(const [dx,dy,r] of B) E(x+dx,y+dy,r,r,c,0,1);
+    E(x-s*.1,y-s*.88,s*.11,s*.08,'rgba(255,255,255,.35)',-.4,1);          // soft highlight
+  }
+  g.restore();
+}
+function bush(x,y,s,col){ const c=col||'#9bd8a6', B=[[-s*.4,-s*.2,s*.24],[s*.4,-s*.18,s*.22],[-s*.2,-s*.36,s*.3],[s*.16,-s*.4,s*.32],[0,-s*.18,s*.3]];
+  // leafy clump: soft ground shadow, union outline then fills (no inner lines), shade on the lower right, leaf dots, highlight
+  E(x,y,s*.62,s*.1,'rgba(61,74,62,.12)',0,1);
+  if(LW>0) for(const [dx,dy,r] of B){ g.beginPath(); g.arc(x+dx,y+dy,r,0,Math.PI*2); g.lineWidth=LW*2; g.strokeStyle=OUT; g.stroke(); }
+  for(const [dx,dy,r] of B) E(x+dx,y+dy,r,r,c,0,1);
+  g.save(); g.beginPath(); for(const [dx,dy,r] of B){ g.moveTo(x+dx+r,y+dy); g.arc(x+dx,y+dy,r,0,Math.PI*2); } g.clip();
+  g.globalAlpha=.16; E(x+s*.22,y+s*.02,s*.6,s*.28,'#24452e',0,1); g.globalAlpha=.22;
+  for(const [dx,dy] of [[-.3,-.32],[.05,-.46],[.3,-.28],[-.08,-.22]]){ g.beginPath(); g.ellipse(x+dx*s,y+dy*s,s*.06,s*.035,-.5,0,Math.PI*2); g.fillStyle='#2f6b45'; g.fill(); }
+  g.restore();
+  E(x-s*.24,y-s*.5,s*.1,s*.06,'rgba(255,255,255,.4)',-.4,1); E(x+s*.12,y-s*.58,s*.07,s*.045,'rgba(255,255,255,.35)',-.3,1); }
+
+/* ---------- canvas sizing ---------- */
+function resize(){ const r=$('#stage').getBoundingClientRect(); W=Math.max(200,r.width); H=Math.max(300,r.height); DPR=Math.min(2.5,window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); scene&&scene.resize&&scene.resize(); }
+new ResizeObserver(resize).observe($('#stage'));
+
+/* ---------- sound (Web Audio, no files) ---------- */
+let AC=null;
+function beep(f=660,d=.08,type='sine',v=.07,delay=0){ if(!S.snd) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  const t0=AC.currentTime+delay, o=AC.createOscillator(), gn=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0);
+  gn.gain.setValueAtTime(v,t0); gn.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(gn).connect(AC.destination); o.start(t0); o.stop(t0+d+.02);}catch(e){} }
+const sfx={ tap:()=>beep(760,.05,'sine',.05), good:()=>{beep(660,.09);beep(990,.12,'sine',.07,.08)}, bad:()=>beep(200,.18,'triangle',.08),
+  pop:()=>beep(1200,.05,'square',.03), win:()=>[523,659,784,1046].forEach((f,i)=>beep(f,.18,'sine',.07,i*.11)),
+  chime:()=>[880,1175,1568].forEach((f,i)=>beep(f,.3,'sine',.05,i*.14)), beep:()=>beep(1400,.04,'square',.025), car:()=>{beep(140,.35,'sawtooth',.03);beep(110,.4,'sawtooth',.02,.1)} };
+
+/* ---------- particles ---------- */
+let FX=[];
+function fx(type,x,y,n=6,col){ for(let i=0;i<n;i++) FX.push({type,x,y,vx:rand(-70,70),vy:rand(-120,-30),life:0,max:rand(.7,1.2),col:col||pick(['#ff9fb2','#ffd86f','#8edcbc','#b9a8f0']),r:rand(3,6),rot:rand(0,6)}); }
+function fxStep(dt){ for(const p of FX){ p.life+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.type==='heart'){p.vy*=.97;p.vx*=.95;} else p.vy+=170*dt; } FX=FX.filter(p=>p.life<p.max); }
+function fxDraw(){ for(const p of FX){ const a=1-p.life/p.max; g.save(); g.globalAlpha=a; g.translate(p.x,p.y);
+  if(p.type==='heart') heart(0,0,p.r*1.6,'#ff8fa8'); else if(p.type==='star') star4(0,0,p.r*1.5,p.col);
+  else { g.rotate(p.rot+p.life*4); g.fillStyle=p.col; g.fillRect(-p.r/2,-p.r/2,p.r,p.r*.7); }
+  g.restore(); } }
+/* floating text like '+1 고라니' */
+let FLOAT=[];
+function floatText(s,x,y,col='#3d4a3e'){ FLOAT.push({s,x,y,t:0,col}); }
+function floatDraw(dt){ for(const f of FLOAT){ f.t+=dt; g.save(); g.globalAlpha=clamp(1.6-f.t,0,1); label(f.s,f.x,f.y-f.t*28,13,f.col); g.restore(); } FLOAT=FLOAT.filter(f=>f.t<1.6); }
+
+/* ---------- small UI helpers ---------- */
+let tipTimer=0, toastTimer=0;
+function tip(t,dur=2600){ const el=$('#tip'); el.textContent=t; el.hidden=false; el.style.opacity=1; clearTimeout(tipTimer); tipTimer=setTimeout(()=>{el.style.opacity=0; setTimeout(()=>el.hidden=true,500)},dur); }
+function toast(t,dur=2800){ const el=$('#toast'); el.textContent=t; el.hidden=false; el.style.opacity=1; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{el.style.opacity=0; setTimeout(()=>el.hidden=true,400)},dur); }
+function setHud(html){ $('#hud').innerHTML=html||''; }
+
+/* bottom sheet: one close button only */
+let sheetClose=null;
+function sheet(title,html,onClose){ $('#shT').textContent=title; $('#shB').innerHTML=html; $('#sheet').hidden=false; $('#shB').scrollTop=0; sheetClose=onClose||null; }
+function closeSheet(){ if($('#sheet').hidden) return; $('#sheet').hidden=true; const f=sheetClose; sheetClose=null; f&&f(); }
+$('#shX').onclick=()=>{ sfx.tap(); closeSheet(); };
+
+/* ---------- talk card: lines = [[who,text],...]; who in CH (characters) or null for narration ---------- */
+function talk(lines,cb){ if(!lines||!lines.length){cb&&cb();return;} TALK={lines,i:0,cb}; $('#catch').hidden=false; $('#toast').hidden=true; showLine(); }
+function showLine(){ const [w,t]=TALK.lines[TALK.i], el=$('#talk'), c=w&&CH[w];
+  el.hidden=false; el.className=c?'':'narr';
+  $('#tname').textContent=c?c.n:''; $('#ttext').textContent=t;
+  $('#tpg').textContent=TALK.lines.length>1?`${TALK.i+1}/${TALK.lines.length}`:'';
+  if(c) portrait($('#tpc'),w,c.mood&&c.mood(t)); }
+function nextLine(){ if(!TALK) return; sfx.tap(); TALK.i++; if(TALK.i>=TALK.lines.length) endTalk(); else showLine(); }
+function endTalk(){ if(!TALK) return; const cb=TALK.cb; TALK=null; $('#talk').hidden=true; $('#catch').hidden=true; cb&&cb(); }
+$('#talk').addEventListener('click',e=>{ if(e.target.id==='tskip') return; nextLine(); });
+$('#catch').addEventListener('click',nextLine);
+$('#tskip').onclick=e=>{ e.stopPropagation(); sfx.tap(); endTalk(); };
+/* play a set of lines only the first time (key remembered in S.seen) */
+function talkOnce(key,lines,cb){ if(S.seen[key]){ cb&&cb(); return; } S.seen[key]=1; save(); talk(lines,cb); }
+
+/* ---------- mission complete card ---------- */
+function doneCard(badge,title,stars,text,cb){ $('#dBadge').textContent=badge; $('#dT').textContent=title;
+  $('#dS').textContent='★'.repeat(stars)+'☆'.repeat(3-stars); $('#dP').textContent=text; $('#done').hidden=false; sfx.win();
+  $('#dB').onclick=()=>{ sfx.tap(); $('#done').hidden=true; cb&&cb(); }; }
+
+/* ---------- top bar ---------- */
+function bar(mode,title,extra){
+  const b=$('#bar'); b.hidden=mode==='title';
+  if(mode==='map'){
+    const st=S.m.reduce((a,m)=>a+m.stars,0);
+    b.innerHTML=`<span class="ttl">솔바람섬</span><span class="pill flat">⭐ ${st}/15</span><button class="pill" id="bSnd" aria-label="소리">${S.snd?'🔊':'🔇'}</button>`;
+    $('#bSnd').onclick=()=>{S.snd=!S.snd;save();$('#bSnd').textContent=S.snd?'🔊':'🔇';sfx.tap()};
+  } else {
+    b.innerHTML=`<button class="pill" id="bBack">${mode==='sub'?'← 조사 텐트':'← 지도'}</button><span class="ttl">${title||''}</span>${extra||''}`;
+    $('#bBack').onclick=()=>{ sfx.tap(); endTalkSilently(); closeSheetSilently(); if(mode==='sub') go(M1Hub()); else go(MapScene()); };
+  }
+}
+function endTalkSilently(){ if(TALK){TALK=null;$('#talk').hidden=true;$('#catch').hidden=true;} }
+function closeSheetSilently(){ sheetClose=null; $('#sheet').hidden=true; }
+function barExtra(html){ const old=$('#bExtra'); if(old) old.outerHTML=html; }
+
+/* ================= GAME STATE =================
+   S.m[i]      : mission i (0..4) { st: 0 locked | 1 open | 2 done, stars }
+   S.m1        : mission 1 survey data
+      done      {thermal,ai,gps,flag}  activity finished?
+      found     thermal signals found (ids)
+      photos    AI photo results [{id, fixed}]
+      routes    GPS routes drawn (0..3)
+      flags     flagged road segments (indices 0..7), wrong = wrong taps
+   S.cards     notebook cards unlocked {id:1}; S.newc = unseen cards
+   S.seen      dialogue keys already shown
+   S.m2        mission 2: layers placed, analyzed, viewed candidates, chosen site (A|B|C)
+   S.m3        mission 3 tycoon state (see p5c m3Fresh)
+   S.m4        mission 4 warning system (see p5d m4Fresh); S.m5 monitoring (p5e m5Fresh); S.ended ending seen
+   S.at        last place ('map' | 'm1'..'m5' | 'end') — used to resume after reload
+*/
+const KEY='solbaram.v1';
+function freshState(){ return { ver:1, snd:1, seen:{}, cards:{}, newc:{}, at:'map', mapAnim:-1,
+  m:[{st:1,stars:0},{st:0,stars:0},{st:0,stars:0},{st:0,stars:0},{st:0,stars:0}],
+  m1:{done:{thermal:0,ai:0,gps:0,flag:0}, found:[], photos:[], routes:0, flags:[], wrong:0},
+  m2:{layers:[], analyzed:0, viewed:{}, site:null}, m3:null, m4:null, m5:null, ended:0 }; }
+let S=freshState();
+function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.ver===1){ S=Object.assign(freshState(),d); S.m1=Object.assign(freshState().m1,d.m1); S.m2=Object.assign(freshState().m2,d.m2); } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function hasSave(){ return S.seen.prologue; }
+function unlockCard(id){ if(S.cards[id]) return false; S.cards[id]=1; S.newc[id]=1; save(); return true; }
+/* =====================================================================
+   p3 · CHARACTERS (canvas-drawn, full body, unit space ≈100 tall,
+   origin = feet, facing right) + NOTEBOOK DATA (탐정 수첩)
+   ===================================================================== */
+const DR={};
+/* ---------- character toolkit ----------
+   U(list): every shape is outlined first (thick, soft OUT colour) and filled after, so a
+   character reads as ONE soft silhouette with no seams where body, neck and head meet.
+   Shapes: sE(x,y,rx,ry,col,rot) · sK(x1,y1,x2,y2,w1,w2,col) tapered limb · sP(pts,col) · sQ(fn,col) free path */
+const sE=(x,y,rx,ry,c,r=0)=>({t:'e',x,y,rx,ry,c,r}), sK=(x1,y1,x2,y2,w1,w2,c)=>({t:'k',x1,y1,x2,y2,w1,w2,c}),
+      sP=(pts,c)=>({t:'p',pts,c}), sQ=(fn,c)=>({t:'q',fn,c});
+function shapePath(s,fresh=true){ if(fresh) g.beginPath();
+  if(s.t==='e'){ g.moveTo(s.x+Math.abs(s.rx)*Math.cos(s.r),s.y+Math.abs(s.rx)*Math.sin(s.r)); g.ellipse(s.x,s.y,Math.abs(s.rx),Math.abs(s.ry),s.r,0,Math.PI*2); }
+  else if(s.t==='p'){ let pts=s.pts, ar=0; for(let i=0;i<pts.length;i+=2){ const j=(i+2)%pts.length; ar+=pts[i]*pts[j+1]-pts[j]*pts[i+1]; }
+    if(ar<0){ const r=[]; for(let i=pts.length-2;i>=0;i-=2) r.push(pts[i],pts[i+1]); pts=r; }      // same winding as ellipses so overlaps union
+    g.moveTo(pts[0],pts[1]); for(let i=2;i<pts.length;i+=2) g.lineTo(pts[i],pts[i+1]); g.closePath(); }
+  else if(s.t==='q') s.fn();
+  else { const a=Math.atan2(s.y2-s.y1,s.x2-s.x1), r1=s.w1/2, r2=s.w2/2;
+    g.moveTo(s.x2+r2*Math.cos(a-Math.PI/2),s.y2+r2*Math.sin(a-Math.PI/2));
+    g.arc(s.x2,s.y2,r2,a-Math.PI/2,a+Math.PI/2); g.arc(s.x1,s.y1,r1,a+Math.PI/2,a+Math.PI*1.5); g.closePath(); } }
+function U(list){ if(LW>0) for(const s of list){ shapePath(s); g.lineWidth=LW*2; g.lineJoin='round'; g.strokeStyle=OUT; g.stroke(); }
+  for(const s of list){ shapePath(s); g.fillStyle=s.c; g.fill(); } }
+/* draw fn clipped to the union of the shapes (soft shading / markings that never spill outside) */
+function inside(list,fn){ g.save(); g.beginPath(); for(const s of list) shapePath(s,false); g.clip(); fn(); g.restore(); }
+function soft(x,y,rx,ry,col,a){ g.save(); g.globalAlpha=a; E(x,y,rx,ry,col,0,1); g.restore(); }
+function shine(x,y,rx,ry,rot=-.4){ soft(x,y,rx,ry,'#fff',.35); }
+/* big glossy eye: dark pupil, warm iris rim, two highlights */
+function eye2(x,y,r,o,iris){ if(o&&(o.happy||o.sleep)) return eye(x,y,r,o);
+  const bl=(Math.sin(T*1.3+x*.7)>.985)?.15:1;
+  E(x,y,r,r*1.15*bl,'#2a2a2e',0,1); if(bl<1) return;
+  if(iris){ g.save(); g.beginPath(); g.ellipse(x,y,r,r*1.15,0,0,Math.PI*2); g.clip(); E(x,y+r*.7,r*.95,r*.55,iris,0,1); g.restore(); }
+  E(x-r*.3,y-r*.4,r*.42,r*.42,'#fff',0,1); E(x+r*.36,y+r*.38,r*.17,r*.17,'rgba(255,255,255,.85)',0,1); }
+function nose(x,y,r){ E(x,y,r,r*.78,'#3a2f2e',0,1); E(x-r*.3,y-r*.3,r*.3,r*.2,'rgba(255,255,255,.5)',0,1); }
+
+/* 고라니 — water deer. no antlers; big round ears; black nose; adult male has little tusks.
+   o.baby: fawn spots + bigger head (솔이), o.mom: softer darker coat, o.walk animates legs */
+DR.gorani=(t,o)=>{ const base=o.mom?'#c39167':'#cf9f70', dk=o.mom?'#a77b55':'#b48659', belly='#f5e7cf', hs=o.baby?1.22:1;
+  const w=o.walk?Math.sin(t*9)*6:0, b=o.walk?Math.abs(Math.sin(t*9))*1.6:Math.sin(t*2)*.6, tw=Math.sin(t*4)*.15;
+  // far legs (behind the body, a shade darker)
+  U([sK(-18,-34,-19-w,-2,7,4,dk),sK(16,-34,17+w,-2,7,4,dk)]); E(-19-w,-1.5,3.2,2,'#5a4638',0,1); E(17+w,-1.5,3.2,2,'#5a4638',0,1);
+  g.translate(0,-b);
+  const neck=sQ(()=>{ g.moveTo(10,-50); g.quadraticCurveTo(22,-58,27,-74); g.lineTo(38,-70); g.quadraticCurveTo(32,-54,24,-34); g.closePath(); },base);
+  const body=[sE(-30,-50,4.5,6,base,-.6+tw),sE(-15,-44,15,14,base),sE(0,-41,27,14.5,base),sE(14,-40,14,14,base),neck,
+    sK(-12,-34,-12+w,-2,7.5,4.5,base),sK(21,-34,21-w,-2,7.5,4.5,base)];
+  U(body);
+  inside(body,()=>{ soft(4,-30.5,22,5.5,belly,1); soft(-2,-25,40,6,'#6b4a30',.1); soft(-31,-49,3,4,'#fff8ec',1); soft(-6,-54,22,5,'#fff',.22);
+    if(o.baby) for(const [x,y] of [[-20,-50],[-11,-53],[-2,-54],[7,-52],[-15,-44],[-5,-46],[5,-45],[14,-48]]) E(x,y,2.2,1.7,'#fff8ec',0,1); });
+  E(-12+w,-1.5,3.4,2.1,'#5a4638',0,1); E(21-w,-1.5,3.4,2.1,'#5a4638',0,1);
+  // head
+  g.save(); g.translate(33,-76); g.scale(hs,hs);
+  const head=[sE(-7,-14,6.5,11,base,-.55),sE(2,-17,6.5,11,base,-.12),sE(0,0,12.5,10.5,base,.1),sE(10,4,8.5,6.8,base,.15)];
+  U(head);
+  E(-7,-14,3.4,7,'#f1c4b6',-.55,1); E(2,-17,3.4,7,'#f1c4b6',-.12,1);
+  inside(head,()=>{ soft(11,7,8,4,belly,1); soft(-4,-6,8,3,'#fff',.25); });
+  nose(17,2.5,3.2); smile(12,8,2,'#5b4636');
+  if(!o.baby&&!o.mom&&!o.grown){ P([11,9,13.5,9,12,15],'#fffaf0',1); }      // little tusk (male)
+  if(o.flower){ for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; E(-3+Math.cos(a)*2.6,-9+Math.sin(a)*2.6,2.2,2.2,'#ffb3c4',0,1); } E(-3,-9,1.6,1.6,'#ffd86f',0,1); }      // grown-up 솔이 keeps a little flower
+  eye2(3,-1.5,3.8,o,'#5a3a26'); blush(6,5.5,2.6);
+  g.restore();
+};
+/* 부엉 박사 — survey-chief owl: ear tufts, round glasses, feather scallops, scarf, field tablet */
+DR.owl=(t,o)=>{ const b=Math.sin(t*2)*1, c='#b48d70', c2='#94704f', cream='#f6ead4';
+  for(const s of [-1,1]) for(const d of [-3,0,3]) E(s*9+d,-1.5,2.6,2.2,'#f0a848');
+  g.translate(0,-b);
+  const body=[sE(0,-37,29,33,c),sE(0,-70,27,22,c),sP([-23,-80,-27,-102,-11,-88],c),sP([23,-80,27,-102,11,-88],c)];
+  U(body);
+  inside(body,()=>{ soft(0,-30,20,24,cream,1);
+    for(const [y,n] of [[-44,3],[-35,4],[-26,3],[-17,2]]) for(let i=0;i<n;i++){ const x=(i-(n-1)/2)*8; g.beginPath(); g.arc(x,y-2,3.6,.2,Math.PI-.2); g.lineWidth=1.5; g.strokeStyle='#d6b994'; g.stroke(); }
+    soft(-16,-80,10,6,'#fff',.25); soft(10,-6,30,10,'#5b3e28',.12); });
+  // facial disc + glasses
+  E(-10,-71,12.5,12,'#f7ecda',0,1); E(10,-71,12.5,12,'#f7ecda',0,1); E(0,-64,6,6,'#f7ecda',0,1);
+  g.beginPath(); g.arc(-15,-86,5,Math.PI*1.15,Math.PI*1.75); g.moveTo(19.8,-86.5); g.arc(15,-86,5,Math.PI*1.25,Math.PI*1.85); g.lineWidth=2; g.strokeStyle=c2; g.stroke();
+  eye2(-11,-71,4.4,o,'#6b4a2a'); eye2(11,-71,4.4,o,'#6b4a2a');
+  g.beginPath(); g.arc(-11,-71,10.5,0,7); g.moveTo(21.5,-71); g.arc(11,-71,10.5,0,7); g.moveTo(-.8,-72); g.quadraticCurveTo(0,-74,.8,-72); g.lineWidth=2.4; g.strokeStyle='#6b5a4a'; g.stroke();
+  E(-14,-75,3,1.6,'rgba(255,255,255,.55)',-.5,1); E(8,-75,3,1.6,'rgba(255,255,255,.55)',-.5,1);
+  P([-4.5,-62,4.5,-62,0,-53],'#f0a848'); E(-1.5,-60,1.4,1,'rgba(255,255,255,.6)',0,1);
+  blush(-20,-61,3); blush(20,-61,3);
+  // scarf
+  U([sE(0,-50,19,4.6,'#7fc49a'),sP([8,-51,15,-51,18,-37,11,-38],'#7fc49a')]); Ln(-12,-51,12,-49,'rgba(255,255,255,.45)',1.6); Ln(11,-42,16,-43,'#5ea97a',1.6);
+  // wings
+  const wl=[sE(-26,-38,9,21,c2,.18)]; U(wl); inside(wl,()=>{ for(const y of [-48,-40,-32]){ g.beginPath(); g.arc(-26,y,6,.3,Math.PI-.3); g.lineWidth=1.4; g.strokeStyle='#7c5b40'; g.stroke(); } });
+  // tablet with a little island map
+  g.save(); g.translate(25,-43); g.rotate(-.15); RR(-7,-13,20,26,4,'#5e6b7a',0); RR(-5,-11,16,20,3,'#cfeefb');
+  E(3,-1,6,7,'#9fd4a2',0,1); Ln(-4,0,10,-2,'#cfc6b8',2); Ln(3,-8,3,7,'#9fd8f0',1.2); E(3,-1,1.6,1.6,'#ff8fa8',0,1); g.restore();
+  U([sE(27,-35,7.5,13,c2,-.35)]);
+};
+/* 조사단원 (player) — kid in a yellow field hat with a little backpack and binoculars */
+DR.kid=(t,o)=>{ const w=o.walk?Math.sin(t*10)*4:0, b=o.walk?Math.abs(Math.sin(t*10))*1.5:Math.sin(t*2)*.6;
+  U([sK(-5,-26,-5-w,-3,8,7,'#5f6d8a'),sK(6,-26,6+w,-3,8,7,'#5f6d8a')]); E(-4-w,-2,6.5,3.4,'#7a5a46'); E(7+w,-2,6.5,3.4,'#7a5a46');
+  g.translate(0,-b);
+  U([sE(-14,-40,7,11,'#ff9f80')]);
+  const torso=[sE(0,-37,14.5,15,'#b9e3a6'),sK(-11,-45,-15,-30,6,5,'#b9e3a6'),sK(11,-45,16,-31,6,5,'#b9e3a6')];
+  U(torso); inside(torso,()=>{ soft(4,-27,16,6,'#3d6b4a',.12); E(5,-36,3,3,'#ffd86f',0,1); Ln(-9,-48,8,-30,'#7a5a46',1.8); });
+  E(-15,-29,3.6,3.4,'#ffe0c8'); E(16,-30,3.6,3.4,'#ffe0c8');
+  RR(5,-30,9,6,2,'#4b4b55',0); E(7,-30,2,2,'#9fd8f0',0,1); E(12,-30,2,2,'#9fd8f0',0,1);
+  U([sE(0,-66,16,15,'#ffe0c8')]); soft(-6,-72,5,3,'#fff',.35);
+  U([sE(0,-77,17,8.5,'#ffd86f'),sE(6,-73,19,3.8,'#ffc548')]); soft(-5,-80,7,2.5,'#fff',.4);
+  eye2(-4,-66,2.5,o,'#5a3a26'); eye2(7,-66,2.5,o,'#5a3a26'); blush(-9,-60,2.6); blush(12,-60,2.6); smile(2,-60.5,2.4);
+};
+/* 너구리 — raccoon dog: grizzled coat, dark mask and legs, white cheek ruffs, bushy tail (no rings) */
+DR.raccoon=(t,o)=>{ const w=o.walk?Math.sin(t*11)*3:0, c='#ab9678', dk='#4a3f3a', sw=Math.sin(t*3)*.08;
+  U([sK(-15,-16,-15+w,-2,7,6,dk),sK(13,-16,13-w,-2,7,6,dk)]);
+  const tail=[sE(-33,-26,15,9.5,c,.45+sw)]; U(tail); inside(tail,()=>soft(-42,-21,8,7,dk,.85));
+  const body=[sE(0,-26,28,17,c),sK(-8,-16,-8-w,-2,7.5,6.5,dk),sK(19,-16,19+w,-2,7.5,6.5,dk)];
+  U(body); inside(body,()=>{ soft(6,-15,20,7,'#e3d8c4',1); soft(-2,-38,24,7,'#6b5a4a',.35); soft(-6,-42,14,3,'#fff',.22); });
+  const head=[sE(21,-50,5.5,6.5,c),sE(32,-51,5.5,6.5,c),sE(28,-37,15,13,c),sP([15,-36,11,-28,20,-31],'#efe6d6'),sP([39,-34,44,-26,35,-30],'#efe6d6')];
+  U(head); E(21,-50,2.8,3.4,dk,0,1); E(32,-51,2.8,3.4,dk,0,1);
+  inside(head,()=>{ soft(28,-46,9,4,'#efe6d6',1); soft(38,-31,10,6.5,'#efe6d6',1); });
+  E(24.5,-37.5,7,5.4,dk,-.3,1); E(33,-37.5,6.4,5.2,dk,.3,1);
+  eye2(25,-38,2.4,o); eye2(33,-38,2.3,o); nose(45.5,-33,2.9); blush(37,-29,2.3);
+};
+/* 삵 (leopard cat) — spotted, white forehead stripes, ringed tail with dark tip.
+   o.cat draws a grey striped house cat instead */
+DR.leopard=(t,o)=>{ const cat=o.cat, c=cat?'#bdbdc6':'#d8ae76', dk=cat?'#7c7c86':'#6e4a2e', belly=cat?'#f1f1f4':'#f6ecd9', w=o.walk?Math.sin(t*10)*4:0, sw=Math.sin(t*3)*3;
+  U([sK(-16,-24,-16+w,-2,6.5,5,cat?'#a9a9b3':'#c39760'),sK(14,-24,14-w,-2,6.5,5,cat?'#a9a9b3':'#c39760')]);
+  const tail=[sQ(()=>{ g.moveTo(-22,-38); g.quadraticCurveTo(-46,-38,-50,-55+sw); g.lineTo(-44,-56+sw); g.quadraticCurveTo(-42,-42,-22,-30); g.closePath(); },c)];
+  U(tail); inside(tail,()=>{ for(const kk of (cat?[.35,.6]:[.3,.5,.7])){ const x=lerp(-26,-47,kk), y=lerp(-34,-52+sw,kk*kk); E(x,y,2.2,5,dk,.6,1); } E(-48,-56+sw,5,4,dk,0,1); });
+  const body=[sE(0,-32,26,12.5,c),sE(-14,-33,11,12,c),sK(-8,-24,-8-w,-2,7,5.5,c),sK(20,-24,20+w,-2,7,5.5,c)];
+  U(body); inside(body,()=>{ soft(3,-21,22,6,belly,1);
+    if(cat) for(const x of [-14,-6,2,10]) Ln(x,-44,x+2,-35,dk,2.4);
+    else for(const [x,y] of [[-17,-38],[-9,-40],[0,-39],[9,-40],[-13,-31],[-4,-32],[5,-33],[14,-35],[-19,-29],[11,-28]]) { E(x,y,2.4,1.9,dk,0,1); }
+    soft(-4,-42,14,3,'#fff',.25); });
+  const head=[sP([18,-50,20,-66,30,-55],c),sP([31,-56,38,-66,40,-50],c),sE(29,-46,13.5,12,c)];
+  U(head); P([21,-55,21.5,-62,26,-56],'#f2c4b5',1); P([34,-57,37,-62,37,-53],'#f2c4b5',1);
+  inside(head,()=>{ soft(37,-41,8,5.5,belly,1); soft(25,-40,6,3.5,belly,.9);
+    if(!cat){ Ln(26.5,-57,27.5,-49,'#fff',2.2); Ln(31,-57,31,-49,'#fff',2.2); Ln(24.5,-56,24.5,-50,dk,1.5); Ln(33.5,-56,34,-50,dk,1.5); }
+    else { Ln(28,-58,28,-52,dk,1.7); Ln(31.5,-58,31.5,-52,dk,1.7); } });
+  E(42,-43,2,1.6,'#e88a9a',0,1); smile(39.5,-40,1.6,'#5b4636');
+  eye2(25.5,-47,2.9,o,cat?'#7ab06a':'#b98a2a'); eye2(34,-47,2.8,o,cat?'#7ab06a':'#b98a2a'); blush(22,-40,2.3);
+  for(const s of [-1,1]) Ln(41,-41,47,-41+s*2.5,'rgba(255,255,255,.8)',.9);
+};
+/* 담비 (노란목도리담비) — long body: black head/legs/tail, golden back, bright yellow throat */
+DR.marten=(t,o)=>{ const w=o.walk?Math.sin(t*12)*4:0, b=o.walk?Math.abs(Math.sin(t*12))*1.4:0, sw=Math.sin(t*3)*.06;
+  U([sK(-17,-22,-17+w,-2,6.5,5.5,'#2f2826'),sK(13,-22,13-w,-2,6.5,5.5,'#2f2826')]);
+  g.translate(0,-b);
+  U([sE(-40,-30,18,6.5,'#3b3330',.3+sw)]); soft(-44,-33,9,2,'#fff',.15);
+  const body=[sE(0,-28,31,11,'#b17a45'),sK(-9,-22,-9-w,-2,7,6,'#3b3330'),sK(19,-22,19+w,-2,7,6,'#3b3330')];
+  U(body);
+  inside(body,()=>{ const gr=g.createLinearGradient(-32,0,30,0); gr.addColorStop(0,'#3b3330'); gr.addColorStop(.3,'#8a5a32'); gr.addColorStop(.6,'#c48a4c'); gr.addColorStop(1,'#d49a54');
+    g.fillStyle=gr; g.fillRect(-40,-45,80,30); E(-9-w,-12,5,10,'#3b3330',0,1); E(19+w,-12,5,10,'#3b3330',0,1);
+    soft(21,-26,12,10,'#ffcf4a',1); soft(18,-22,9,6,'#ffb93a',.7); soft(-2,-36,22,3,'#fff',.22); });
+  const head=[sE(27,-47,4.8,4.8,'#3b3330'),sE(36,-46,4.8,4.8,'#3b3330'),sE(33,-36,12.5,10,'#3b3330'),sE(42,-32,7,4.5,'#3b3330')];
+  U(head); E(27,-47,2.2,2.2,'#7a6a60',0,1); E(36,-46,2.2,2.2,'#7a6a60',0,1);
+  inside(head,()=>{ soft(42,-29,6,2.6,'#f7ead8',1); soft(29,-41,6,2.5,'#fff',.18); });
+  eye2(33,-38,2.6,o); nose(48,-33,2.2);
+};
+/* 두꺼비 — wide warty toad with golden eyes */
+DR.toad=(t,o)=>{ const b=Math.sin(t*3)*.8, c='#b38b5c', dk='#8c6a46';
+  U([sE(-24,-6,11,5,dk),sE(24,-6,11,5,dk)]);
+  g.translate(0,-b);
+  const body=[sE(0,-18,30,16,c),sE(-11,-31,7.5,7.5,c),sE(11,-31,7.5,7.5,c)];
+  U(body); inside(body,()=>{ soft(0,-9,24,7,'#ecd8b0',1); for(const [x,y,r] of [[-14,-24,2.8],[-4,-28,2.4],[8,-25,2.8],[17,-20,2.2],[-21,-16,2],[2,-20,2],[-9,-19,1.8]]){ E(x,y,r,r*.8,dk,0,1); E(x-r*.3,y-r*.3,r*.35,r*.25,'rgba(255,255,255,.35)',0,1); } soft(-6,-31,14,3,'#fff',.2); });
+  for(const s of [-1,1]){ E(s*11,-32,4.4,4.4,'#e8b84a',0,1); eye2(s*11,-32,2.8,o); }
+  g.beginPath(); g.moveTo(-13,-16); g.quadraticCurveTo(0,-10,13,-16); g.lineWidth=1.8; g.strokeStyle='#5b4636'; g.stroke();
+  blush(-18,-19,2.6); blush(18,-19,2.6);
+  U([sE(-14,-3,6.5,3.2,c),sE(14,-3,6.5,3.2,c)]);
+};
+/* 다람쥐 — chipmunk sitting up with an acorn: five back stripes, white eye stripe, bushy tail */
+DR.squirrel=(t,o)=>{ const sw=Math.sin(t*3)*.08, c='#d99c5f';
+  g.save(); g.translate(-12,-20); g.rotate(-.35+sw); const tl=[sE(0,-20,11.5,25,'#c98b52')]; U(tl); inside(tl,()=>{ soft(3,-22,6,18,'#e9b57d',.8); }); g.restore();
+  U([sE(-4,-3,7.5,3.2,c),sE(8,-3,7.5,3.2,c)]);
+  const body=[sE(0,-22,13.5,17,c),sE(4,-45,11.5,10.5,c),sE(-2,-55,3.8,5,c)];
+  U(body); inside(body,()=>{ soft(5,-17,8,12,'#f6e2c6',1);
+    for(const [x,col] of [[-9,'#5e3a22'],[-6,'#f4e3c8'],[-3,'#5e3a22']]) { g.beginPath(); g.moveTo(x,-38); g.quadraticCurveTo(x-3,-24,x+1,-10); g.lineWidth=2.4; g.strokeStyle=col; g.stroke(); }
+    Ln(0,-48,9,-50,'#5e3a22',1.6); Ln(1,-44,9,-46,'#fff3e0',1.6); soft(10,-41,5,3.5,'#f6e2c6',1); soft(-1,-50,5,2,'#fff',.25); });
+  E(-2,-55,1.8,2.6,'#f1c4b6',0,1);
+  U([sE(9,-22,5.2,4.6,'#a56a3e')]); E(9,-26.5,4.6,2.6,'#7a4a28',0,1); Ln(9,-29,9.6,-31,'#7a4a28',1.4);
+  E(5,-24,3.4,2.6,c,0,1); E(13,-24,3.4,2.6,c,0,1);
+  eye2(7,-46,2.6,o); nose(15,-43.5,1.7); blush(9,-40,2.2);
+};
+DR.cat=(t,o)=>DR.leopard(t,{...o,cat:1});
+DR.mom=(t,o)=>DR.gorani(t,{...o,mom:1});
+DR.soli=(t,o)=>DR.gorani(t,{...o,baby:1});
+
+/* talking characters (talk card) */
+const CH={ soli:{n:'솔이'}, owl:{n:'부엉 박사'}, mom:{n:'엄마 고라니'} };
+
+/* draw any character at (x,y) with height ≈ size */
+function drawChar(id,x,y,size,o={}){ const t=o.t??T; g.save(); g.translate(x,y); if(o.flip) g.scale(-1,1); const u=size/100; g.scale(u,u); const lw=LW; LW=2.2;
+  DR[id](t,o); g.restore(); LW=lw; }
+function drawOn(ctx,fn){ const prev=g; g=ctx; try{fn()}finally{g=prev} }
+/* character centred in a small canvas (talk card, notebook) */
+const PFIT={gorani:[.62,-.08],soli:[.62,-.08],mom:[.62,-.08],raccoon:[.66,-.05],leopard:[.62,.0],cat:[.62,0],marten:[.62,-.02],toad:[1.1,0],squirrel:[1,0],owl:[.84,0],kid:[.86,0]};
+function portrait(cnv,id,o){ const c=cnv.getContext('2d'), w=cnv.width, h=cnv.height; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,w,h);
+  const [k,dx]=PFIT[id]||[.8,0]; drawOn(c,()=>drawChar(id,w*(.5+dx),h*.92,h*k,{t:1.3,...(o||{})})); }
+
+/* ================= NOTEBOOK (탐정 수첩) =================
+   FRIENDS: animals of the island. TECH: technology cards.
+   Every TECH card has a 'limit' line so the tools are not over-sold. */
+const FRIENDS=[
+ {id:'gorani',n:'고라니',sci:'Hydropotes inermis',one:'뿔 대신 큰 귀를 가진 작은 사슴',
+  more:'한국과 중국에만 사는 작은 사슴 무리예요. 뿔이 없고 수컷은 긴 송곳니가 있어요. 세계적으로는 수가 줄어 보호가 필요한 동물(IUCN 취약)이지만, 우리나라 숲과 들에는 많이 살아요.',
+  road:'우리나라 고속도로에서 일어나는 로드킬의 대부분이 고라니예요.'},
+ {id:'raccoon',n:'너구리',sci:'Nyctereutes procyonoides',one:'눈가에 검은 가면을 쓴 개과 동물',
+  more:'밤에 주로 움직이고, 겨울에는 활동을 줄이고 굴에서 오래 쉬어요. 물가와 숲을 오가며 먹이를 찾아요.',
+  road:'키가 작아 운전자 눈에 잘 띄지 않아요. 작은 터널형 통로를 잘 이용해요.'},
+ {id:'leopard',n:'삵',sci:'Prionailurus bengalensis',one:'우리나라 숲에 사는 야생 고양이',tag:'멸종위기 II급',
+  more:'몸에 점무늬가 있고 이마에 흰 줄, 귀 뒤에 흰 점이 있어요. 집고양이와 닮아 사진으로는 헷갈리기 쉬워요.',
+  road:'넓은 영역을 돌아다니며 사냥해서 도로를 자주 건너요.'},
+ {id:'marten',n:'담비',sci:'Martes flavigula',one:'목이 노란 숲속 사냥꾼',tag:'멸종위기 II급',
+  more:'노란목도리담비라고도 해요. 나무를 잘 타고 여럿이 함께 다니기도 해요. 숲이 넓게 이어져 있어야 살 수 있어요.',
+  road:'숲이 끊기면 사냥터가 좁아져요. 숲과 숲을 잇는 길이 필요해요.'},
+ {id:'toad',n:'두꺼비',sci:'Bufo gargarizans',one:'봄마다 연못으로 대이동하는 양서류',
+  more:'봄이 되면 알을 낳으러 태어난 연못으로 한꺼번에 이동해요. 몸 온도가 주변 온도를 따라 바뀌어요.',
+  road:'이동하는 길에 도로가 있으면 한꺼번에 많이 희생돼요. 바닥이 흙인 작은 통로가 도움이 돼요.'},
+ {id:'squirrel',n:'다람쥐',sci:'Tamias sibiricus',one:'등에 줄무늬가 있는 낮의 친구',
+  more:'낮에 활동하고 도토리를 볼주머니에 담아 땅속에 모아요. 겨울잠을 자요.',
+  road:'몸이 작아 넓은 도로를 건너기 어려워요. 나무와 덤불이 이어진 길을 좋아해요.'}
+];
+const TECH=[
+ {id:'thermal',n:'열화상 카메라',em:'🌡️',m:1,one:'따뜻한 몸에서 나오는 열을 색으로 보여 줘요',
+  more:'모든 물체는 눈에 보이지 않는 적외선을 내고, 따뜻할수록 더 많이 내요. 열화상 카메라는 이 차이를 색으로 바꿔 보여 줘서 깜깜한 밤에도 동물을 찾을 수 있어요.',
+  limit:'두꺼운 덤불과 나뭇잎 너머, 비나 안개 속, 멀리 있는 동물은 흐리게 보이거나 안 보여요. 햇볕에 데워진 바위도 따뜻하게 보이고, 두꺼비처럼 몸이 주변 온도와 비슷한 동물은 잘 안 보여요.'},
+ {id:'aicam',n:'AI 자동 인식 카메라',em:'🤖',m:1,one:'사진 속 동물의 이름을 AI가 붙여 줘요',
+  more:'움직임을 느끼면 저절로 찍히는 무인 카메라에, 많은 사진으로 배운 AI를 더했어요. 수천 장의 사진을 빠르게 나눠 줘서 조사가 쉬워져요.',
+  limit:'어둡거나 흐린 사진, 몸의 일부만 찍힌 사진은 틀리기 쉬워요. 고양이와 삵처럼 닮은 동물도 헷갈려요. 그래서 사람이 확인하고, 고친 사진으로 AI를 다시 가르쳐요.'},
+ {id:'gps',n:'GPS 목걸이',em:'📡',m:1,one:'목걸이를 단 동물이 어디로 다니는지 기록해요',
+  more:'위성 신호로 위치를 재서 정해진 시간마다 저장해요. 점을 이으면 동물이 다니는 길과 도로를 건너는 곳이 보여요.',
+  limit:'목걸이를 단 몇 마리의 기록일 뿐, 섬의 모든 동물 위치를 알 수는 없어요. 숲이 깊으면 신호가 끊기기도 해요. 목걸이는 허가받은 연구자가 동물에게 무리가 없게 달아요.'},
+ {id:'roadkill',n:'로드킬과 서식지 단절',em:'🚧',m:1,one:'도로가 숲을 둘로 나누면 생기는 일',
+  more:'도로가 숲을 가르면 동물은 먹이, 물, 짝을 찾으러 도로를 건너야 해요. 동물이 다니는 길과 차가 빠른 길이 겹치는 곳에서 사고가 많이 나요.',
+  fact:'2019~2023년 우리나라 고속도로 로드킬 6,078건 가운데 84%가 고라니였고, 5~6월과 자정~아침 8시에 가장 많았어요. (한국도로공사 자료)'},
+ {id:'twin',n:'디지털 트윈',em:'🗺️',m:2,one:'실제 땅과 생태 자료를 옮긴 쌍둥이 지도',
+  more:'실제 땅의 높낮이, 숲, 물길, 도로와 동물 조사 자료를 컴퓨터 속 가상 공간에 똑같이 옮긴 지도예요. 자료를 층처럼 겹쳐 보고, 공사하기 전에 여러 자리를 미리 비교해 볼 수 있어요. AI는 겹친 자료로 위험도와 숲의 연결을 계산해 후보를 제안해요.',
+  limit:'넣어 준 자료만큼만 정확해요. 조사하지 않은 동물이나 새로 바뀐 환경은 몰라요. AI 분석도 제안일 뿐이라 현장 확인과 사람의 판단이 꼭 필요해요.'},
+ {id:'overpass',n:'육교형 생태통로',em:'🌉',m:3,one:'도로 위로 숲을 잇는 다리',
+  more:'도로 위에 흙을 덮고 나무와 풀을 심은 다리예요. 숲이 그대로 이어진 것처럼 보여서 고라니처럼 큰 동물도 잘 건너요.',
+  limit:'공사비가 많이 들고, 길 양쪽 땅 높이가 맞아야 지을 수 있어요. 다리 위 차 불빛과 소음을 막지 않으면 겁 많은 동물이 꺼려요.'},
+ {id:'tunnel',n:'터널형 생태통로',em:'🕳️',m:3,one:'도로 아래로 지나는 길',
+  more:'도로 아래로 뚫은 굴이나 상자 모양 통로예요. 너구리, 삵, 두꺼비처럼 작은 동물이 잘 이용하고, 개울 물길과 함께 만들기도 해요.',
+  limit:'어둡고 좁으면 고라니 같은 큰 동물은 잘 들어가지 않아요. 물이 차거나 흙이 쌓여 막히지 않게 관리해야 해요.'},
+ {id:'fence',n:'유도 울타리',em:'🚧',m:3,one:'동물을 통로 입구로 안내하는 울타리',
+  more:'도로 가장자리에 세워서 동물이 도로로 들어가지 않고 울타리를 따라 통로 입구로 걸어가게 해요. 통로 양옆으로 끊김 없이 이어져야 효과가 커요.',
+  limit:'울타리가 끝나는 곳이나 망가진 틈으로 동물이 도로에 들어갈 수 있어요. 쓰러진 나무나 찢어진 곳을 자주 점검해야 해요.'},
+ {id:'warn',n:'야생동물 경고 시스템',em:'🚨',m:4,one:'동물이 다가오면 운전자에게 알려요',
+  more:'길가 카메라나 센서가 동물을 찾으면, 도로와의 거리와 차가 오는 정도로 위험도를 계산해요. 위험하면 앞쪽 전광판에 불이 켜져 운전자가 미리 속도를 줄여요. 시간대와 계절별 기록을 모으면 위험한 때를 미리 알 수도 있어요.',
+  limit:'AI가 비닐봉지나 그림자를 동물로 착각하기도 하고, 너무 자주 켜지면 운전자가 무시하게 돼요. 경고는 사고를 줄여 줄 뿐 다 막지는 못해요. 게임 속 장치는 가상 시뮬레이션이고 실제 도로와 연결되어 있지 않아요.'},
+ {id:'monitor',n:'생태 모니터링',em:'📊',m:5,one:'지은 뒤에도 계속 지켜보고 고쳐요',
+  more:'통로에 카메라를 두고 어떤 동물이 언제 지나가는지 기록해요. 계절마다 숫자를 비교하고, 울타리가 끊기거나 나무가 마르면 바로 고쳐요. 동물들은 새 통로에 천천히 익숙해져서 이용이 몇 년에 걸쳐 늘어요.',
+  limit:'카메라 기록은 같은 동물을 여러 번 셀 수 있고, 렌즈가 더럽거나 AI가 틀리면 빠지는 기록도 생겨요. 그래서 사람이 확인하고 오래 지켜봐야 해요.',
+  fact:'국립공원공단 발표에 따르면 국립공원 생태통로 18곳은 지은 뒤 동물 이용이 꾸준히 늘었고, 5년쯤 지나서 이용이 자리를 잡았어요.'}
+];
+/* =====================================================================
+   p4 · SCENES: Title, Prologue (side-view road), Island map, Notebook
+   A scene is { enter, update(dt), draw, down(x,y), move(x,y), up(x,y) };
+   go(scene) swaps it.
+   ===================================================================== */
+function go(s){ if(scene&&scene.leave) scene.leave(); FX=[]; FLOAT=[]; setHud(''); $('#titleUI').hidden=true; $('#tip').hidden=true; scene=s; s.enter&&s.enter(); }
+
+/* ---------- side-view road (title, prologue; later mission 4) ---------- */
+function sideRoad(night,cars,extra){
+  const sky=g.createLinearGradient(0,0,0,H*.6);
+  if(night){ sky.addColorStop(0,'#3e4a78'); sky.addColorStop(1,'#8a8fc0'); } else { sky.addColorStop(0,'#ffc9a8'); sky.addColorStop(.6,'#ffe2b8'); sky.addColorStop(1,'#d8e8c4'); }
+  g.fillStyle=sky; g.fillRect(0,0,W,H);
+  if(night){ const r=rng(7); for(let i=0;i<40;i++){ const x=r()*W,y=r()*H*.4; g.globalAlpha=.4+.4*Math.sin(T*2+i); star4(x,y,1.8,'#fff'); } g.globalAlpha=1; E(W*.8,H*.13,16,16,'#fff6d0',0,1); }
+  else { E(W*.78,H*.2,26,26,'rgba(255,240,190,.9)',0,1); }
+  // hills
+  g.fillStyle=night?'#56638e':'#bfe0b5'; g.beginPath(); g.moveTo(0,H*.5); for(let x=0;x<=W;x+=W/12) g.lineTo(x,H*.42+Math.sin(x/W*6)*H*.03); g.lineTo(W,H*.6); g.lineTo(0,H*.6); g.fill();
+  // far forest (north side, across the road)
+  const r2=rng(11); for(let i=0;i<16;i++){ const x=i/15*W+r2()*14-7; tree(x,H*.6,36+r2()*20,r2()>.4,night?'#4f7a78':'#7fc49a'); }
+  if(extra&&extra.far) extra.far();
+  g.fillStyle=night?'#4d6f63':'#9fd4a2'; g.fillRect(0,H*.585,W,H*.04);
+  // road
+  g.fillStyle=night?'#6c6a74':'#cfc6b8'; g.fillRect(0,H*.62,W,H*.13);
+  g.fillStyle=night?'#8b8994':'#e2dbcf'; g.fillRect(0,H*.62,W,3); g.fillRect(0,H*.75-3,W,3);
+  g.fillStyle='rgba(255,255,255,.8)'; for(let x=-((T*0)%40);x<W;x+=44) g.fillRect(x,H*.683,24,4);
+  if(extra&&extra.road) extra.road();
+  for(const c of cars||[]) drawCar(c.x,c.y,c.s,c.dir,night,c.slow);
+  // front grass
+  g.fillStyle=night?'#5d8a74':'#a9dcae'; g.fillRect(0,H*.75,W,H*.25);
+  const r3=rng(5); for(let i=0;i<10;i++){ bush(r3()*W,H*(.82+r3()*.16),20+r3()*16,night?'#6e9e86':'#9bd8a6'); }
+}
+/* small cute car; dir = 1 → right, -1 → left */
+function drawCar(x,y,s,dir,night,slow){ g.save(); g.translate(x,y); g.scale(dir*s/60,s/60);
+  if(night){ const gr=g.createLinearGradient(30,0,150,0); gr.addColorStop(0,'rgba(255,245,190,.55)'); gr.addColorStop(1,'rgba(255,245,190,0)'); g.fillStyle=gr; g.beginPath(); g.moveTo(28,-14); g.lineTo(150,-34); g.lineTo(150,10); g.closePath(); g.fill(); }
+  RR(-30,-26,58,20,9,'#ff9f80',0); RR(-18,-40,32,18,8,'#ffb79e',0); RR(-13,-36,10,10,3,'#cfeefb'); RR(1,-36,10,10,3,'#cfeefb');
+  E(-17,-6,7,7,'#4b4b55'); E(15,-6,7,7,'#4b4b55'); E(-17,-6,3,3,'#ccc',0,1); E(15,-6,3,3,'#ccc',0,1);
+  E(27,-18,3,3,night?'#fff7c0':'#ffe28a',0,1); if(slow) E(-29,-18,3,3,'#ff5a5a',0,1);
+  g.restore(); }
+
+/* ================= TITLE ================= */
+function Title(){
+  let cars=[], armed=false;
+  return {
+    enter(){ bar('title'); $('#titleUI').hidden=false;
+      const b=$('#tBtns'); const cont=hasSave();
+      b.innerHTML=`<button class="big sun" id="tGo">${cont?'이어하기':'시작하기'}</button>${cont?'<button class="link" id="tNew">처음부터 다시 하기</button>':''}`;
+      $('#tGo').onclick=()=>{ sfx.tap(); if(!S.seen.prologue) go(Prologue()); else if(S.at==='m1'&&S.m[0].st===1) go(M1Hub()); else if(S.at==='m2'&&S.m[1].st===1) go(M2Lab()); else if(S.at==='m3'&&S.m[2].st===1) go(M3Build()); else if(S.at==='m4'&&S.m[3].st===1) go(M4Ctrl()); else if(S.at==='m5'&&S.m[4].st===1) go(M5Center()); else if(S.at==='end'&&!S.ended) go(Ending()); else go(MapScene()); };
+      const n=$('#tNew'); if(n) n.onclick=()=>{ sfx.tap(); if(!armed){ armed=true; n.textContent='한 번 더 누르면 기록이 지워져요'; return; } S=freshState(); save(); go(Title()); };
+    },
+    update(dt){ if(Math.random()<dt*.5&&cars.length<2) cars.push({x:-60,y:H*.7,s:46,dir:1,v:rand(90,140)}); for(const c of cars) c.x+=c.v*dt; cars=cars.filter(c=>c.x<W+80); },
+    draw(){ const built=S.m[2].st===2;
+      sideRoad(false,cars,{ far:()=>{ drawChar('mom',W*.72,H*.6,60,{flip:1}); },
+        road:()=>{} });
+      if(built) drawPassSide(W*.5,(S.m3&&S.m3.type)||'ov',S.ended?2:1);
+      drawChar('soli',W*.3,H*.86,74,{walk:0}); },
+  };
+}
+
+/* ================= PROLOGUE ================= */
+function Prologue(){
+  let car=null, t=0;
+  return {
+    enter(){ bar('title');
+      talk([[null,'솔바람섬의 밤이에요. 숲 한가운데로 큰 도로가 지나가요.'],
+            ['soli','엄마는 길 건너 솔숲에 있어요. 저도 건너가고 싶어요…']],()=>{
+        car={x:-80}; sfx.car();
+        setTimeout(()=>talk([[null,'쌩! 자동차 불빛이 눈앞을 지나가요.'],
+          ['owl','멈춰서 다행이다, 솔이야. 저 길은 밤에 특히 위험하단다.'],
+          ['owl','나는 솔바람섬 생태 조사단장 부엉 박사야. 조사단원, 와 줘서 고마워!'],
+          ['owl','동물들이 어디서 길을 건너는지, 어디가 위험한지부터 조사해 보자.'],
+          ['soli','저도 도울게요! 엄마한테 갈 안전한 길을 꼭 찾아 주세요.']],()=>{ S.seen.prologue=1; save(); go(MapScene()); }),1300);
+      });
+    },
+    update(dt){ t+=dt; if(car) car.x+=dt*W*.9; },
+    draw(){ sideRoad(true,car?[{x:car.x,y:H*.705,s:54,dir:1}]:[],{far:()=>drawChar('mom',W*.75,H*.6,56,{flip:1})});
+      const startle=car&&car.x>W*.1&&car.x<W*.8; drawChar('soli',W*.3+(startle?-6:0),H*.86,74,{happy:0,sleep:0});
+      if(startle) txt('!',W*.36,H*.7,26,'#ff6b6b'); if(car&&car.x>W*.9||TALK&&TALK.i>0) drawChar('owl',W*.8,H*.8,70,{flip:1}); }
+  };
+}
+
+/* ================= ISLAND MAP (hub) ================= */
+const MAPB=[ // buildings (normalized positions), one per mission
+ {i:0,id:'tent',n:'조사 텐트',x:.24,y:.33},
+ {i:1,id:'lab',n:'디지털 트윈 연구소',x:.76,y:.27},
+ {i:2,id:'site',n:'공사장',x:.53,y:.505},
+ {i:3,id:'ctrl',n:'도로 관제소',x:.84,y:.63},
+ {i:4,id:'center',n:'모니터링 센터',x:.27,y:.76}];
+const mapRoadY=x=>H*(.5+.028*Math.sin(x/W*Math.PI*1.8+.6));
+function islandPath(){ const cx=W*.5, cy=H*.52, rx=W*.47, ry=H*.45, r=rng(3), n=22, pts=[];
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, k=.9+r()*.1; pts.push([cx+Math.cos(a)*rx*k, cy+Math.sin(a)*ry*k]); }
+  g.beginPath(); for(let i=0;i<=n;i++){ const p=pts[i%n], q=pts[(i+1)%n], mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2; if(i===0) g.moveTo(mx,my); else g.quadraticCurveTo(p[0],p[1],mx,my); } g.closePath(); }
+function bx(b){ return b.id==='site'&&S.m2.site?SITE_MAPX[S.m2.site]:b.x; }
+function drawBuilding(b,lock){ const x=bx(b)*W, y=b.y*H, s=Math.min(W,H)*.11; g.save(); if(lock) g.globalAlpha=.5;
+  if(b.id==='tent'){ P([x-s*.7,y,x,y-s*.85,x+s*.7,y],'#ffd86f'); P([x-s*.18,y,x,y-s*.45,x+s*.18,y],'#8a6a4a'); Ln(x,y-s*.85,x,y-s*1.15,'#7a5a46',2); P([x,y-s*1.15,x+s*.3,y-s*1.05,x,y-s*.95],'#ff9fb2'); }
+  if(b.id==='lab'){ RR(x-s*.7,y-s*.25,s*1.4,s*.3,5,'#e8eef6',0); g.beginPath(); g.arc(x,y-s*.25,s*.62,Math.PI,0); g.fillStyle='#cfeefb'; g.fill(); sh(); Ln(x,y-s*.87,x,y-s*.25,'rgba(61,74,62,.25)',1.4); Ln(x-s*.5,y-s*.55,x+s*.5,y-s*.55,'rgba(61,74,62,.25)',1.4); E(x+s*.2,y-s*.62,s*.1,s*.06,'#fff',0,1); }
+  if(b.id==='site'){ if(S.m[2].st===2){ const ry=mapRoadY(x); if(S.m3&&S.m3.type==='tu'){ E(x,ry-11,s*.22,s*.12,'#4b4250'); E(x,ry+11,s*.22,s*.12,'#4b4250'); bush(x-s*.35,ry-14,s*.25); bush(x+s*.35,ry+16,s*.25); } else { RR(x-s*.3,ry-s*.42,s*.6,s*.84,8,'#8fd3a0',0); tree(x-s*.1,ry+s*.1,s*.4); tree(x+s*.12,ry-s*.12,s*.35,1); } }
+    else { for(const d of [-.45,0,.45]) P([x+s*d-s*.12,y+s*.12,x+s*d,y-s*.25,x+s*d+s*.12,y+s*.12],'#ffa06b'); RR(x-s*.3,y-s*.65,s*.6,s*.3,4,'#ffd86f',0); txt('공사 예정',x,y-s*.5,s*.15,'#6b5a3a'); } }
+  if(b.id==='ctrl'){ RR(x-s*.4,y-s*.75,s*.8,s*.75,6,'#e9e4f7',0); RR(x-s*.3,y-s*.65,s*.6,s*.25,4,'#3e4a78'); E(x-s*.12,y-s*.53,s*.05,s*.05,'#ffd86f',0,1); E(x+s*.1,y-s*.53,s*.05,s*.05,'#8edcbc',0,1); Ln(x,y-s*.75,x,y-s*1.05,'#7a7a88',2); E(x,y-s*1.07,4,4,'#ff6b6b',0,1); }
+  if(b.id==='center'){ P([x-s*.6,y-s*.45,x,y-s*.9,x+s*.6,y-s*.45],'#c98b6a'); RR(x-s*.5,y-s*.45,s,s*.45,4,'#f3e1c3',0); RR(x-s*.12,y-s*.3,s*.24,s*.3,3,'#a67650'); RR(x+s*.2,y-s*.38,s*.18,s*.14,2,'#cfeefb'); Ln(x+s*.35,y-s*.7,x+s*.35,y-s*1.0,'#7a7a88',2); g.beginPath(); g.arc(x+s*.35,y-s*1.0,s*.12,Math.PI*1.1,Math.PI*1.9); g.lineWidth=2; g.strokeStyle='#7a7a88'; g.stroke(); }
+  g.restore();
+  label(b.n,x,y+s*.32,12.5,lock?'#9aa39a':'#3d4a3e');
+  if(b.id==='site'&&S.m2.site&&S.m[2].st!==2){ Ln(x+s*.5,y-s*.1,x+s*.5,y-s*.7,'#7a5a46',2); P([x+s*.5,y-s*.7,x+s*.8,y-s*.6,x+s*.5,y-s*.5],'#5fc27e'); }
+  if(lock) emoji('🔒',x+s*.55,y-s*.55,s*.32);
+}
+/* road segments on the island map where mission 1 flags will appear */
+function mapFlagXs(){ return [.20,.46,.78].map(k=>k*W); }
+
+function MapScene(){
+  let cars=[{x:W*.2,v:60,dir:1},{x:W*.8,v:-50,dir:-1}], anim=-1, at=0;
+  const owl={x:.5,y:.2}, soli={x:.45,y:.64};
+  function next(){ return S.m.findIndex(m=>m.st===1); }
+  return {
+    enter(){ S.at='map'; save(); bar('map');
+      if(S.mapAnim>=0){ anim=S.mapAnim; at=0; S.mapAnim=-1; save(); }
+      const n=next(); if(n===0&&!S.m1.done.thermal) setHud('<span class="chip">🏕️ 조사 텐트에서 조사를 시작해요</span>');
+      else if(n>0) setHud(`<span class="chip">✨ 반짝이는 곳: ${MAPB[n].n}</span>`);
+    },
+    update(dt){ for(const c of cars){ c.x+=c.v*dt; if(c.x>W*1.05) c.x=-W*.05; if(c.x<-W*.05) c.x=W*1.05; } if(anim>=0){ at+=dt; if(at>2.6) anim=-1; } },
+    draw(){
+      // sea
+      g.fillStyle='#bfe7f3'; g.fillRect(0,0,W,H);
+      g.strokeStyle='rgba(255,255,255,.6)'; g.lineWidth=2; for(let i=0;i<9;i++){ const y=(i*.13+.03)*H, x=((i*97)%W); g.beginPath(); g.arc(x+Math.sin(T+i)*6,y,10,Math.PI*1.1,Math.PI*1.9); g.stroke(); }
+      // island
+      g.save(); islandPath(); g.fillStyle='#f3e8c8'; g.fill(); g.lineWidth=6; g.strokeStyle='#fff8e4'; g.stroke(); g.clip();
+      g.save(); g.translate(0,0); g.scale(.96,.96); g.translate(W*.02,H*.02); islandPath(); g.fillStyle='#cdebb8'; g.fill(); g.restore();
+      // north forest band
+      g.beginPath(); g.moveTo(0,0); g.lineTo(W,0); for(let x=W;x>=0;x-=W/20) g.lineTo(x,mapRoadY(x)-10); g.closePath(); g.fillStyle='#b4e0b6'; g.fill();
+      // creek (south) + village + field
+      g.beginPath(); g.moveTo(W*.56,mapRoadY(W*.56)); g.bezierCurveTo(W*.62,H*.62,W*.48,H*.72,W*.56,H*.98); g.lineWidth=7; g.strokeStyle='#9fd8f0'; g.stroke();
+      g.beginPath(); g.moveTo(W*.56,mapRoadY(W*.56)); g.bezierCurveTo(W*.5,H*.4,W*.6,H*.3,W*.55,H*.06); g.lineWidth=5; g.strokeStyle='#9fd8f0'; g.stroke();
+      RR(W*.6,H*.74,W*.18,H*.07,8,'#f4e2a6'); for(let i=0;i<4;i++) Ln(W*.62,H*(.755+i*.016),W*.76,H*(.755+i*.016),'rgba(180,150,80,.4)',1.5);
+      for(const [hx,hy] of [[.68,.86],[.75,.88],[.62,.9]]){ const x=hx*W,y=hy*H; RR(x-9,y-8,18,12,2,'#fff7ea',0); P([x-12,y-8,x,y-18,x+12,y-8],'#ff9f80'); }
+      // trees
+      const r=rng(21); for(let i=0;i<80;i++){ const x=r()*W, y=r()*H; const ry=mapRoadY(x); if(Math.abs(y-ry)<24) continue;
+        if(MAPB.some(b=>dist(x,y,b.x*W,b.y*H)<Math.min(W,H)*.12)||dist(x,y,owl.x*W,owl.y*H)<30||dist(x,y,soli.x*W,soli.y*H)<34) continue;
+        if(y>H*.7&&x>W*.58&&x<W*.82) continue; if(y<ry) tree(x,y,16+r()*8,r()>.35,r()>.5?'#6fb98c':'#86c99a'); else if(r()>.5) bush(x,y,12+r()*5); }
+      // road scar (bare earth on both edges until the passage is built and monitored)
+      g.beginPath(); for(let x=0;x<=W;x+=6) g.lineTo(x,mapRoadY(x)); g.lineWidth=30; g.strokeStyle=S.m[4].st===2?'rgba(170,210,160,.6)':'rgba(196,170,140,.55)'; g.stroke();
+      g.beginPath(); for(let x=0;x<=W;x+=6) g.lineTo(x,mapRoadY(x)); g.lineWidth=16; g.strokeStyle='#cfc6b8'; g.stroke();
+      g.setLineDash([8,8]); g.beginPath(); for(let x=0;x<=W;x+=6) g.lineTo(x,mapRoadY(x)); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke(); g.setLineDash([]);
+      for(const c of cars) drawCar(c.x,mapRoadY(c.x)+(c.dir>0?4:-2),16,c.dir,false);
+      g.restore();
+      // mission 1 result: red danger flags on the road
+      if(S.m[0].st===2){ const k=anim===0?clamp(at/1.2,0,1):1; mapFlagXs().forEach((x,i)=>{ const y=mapRoadY(x); g.save(); g.globalAlpha=clamp(k*3-i,0,1); Ln(x,y,x,y-22,'#7a5a46',2); P([x,y-22,x+14,y-17,x,y-12],'#ff6b6b'); g.restore(); if(anim===0&&at<2.2) twinkle(x,y-26,8); }); }
+      // mission 2 result: faint digital-twin grid over the island
+      if(S.m[1].st===2){ const k=anim===1?clamp(at/1.5,0,1):1; g.save(); islandPath(); g.clip(); g.globalAlpha=.22*k; for(let x=0;x<W;x+=W/12) Ln(x,0,x,H,'#4fb8e8',1); for(let y=0;y<H;y+=W/12) Ln(0,y,W,y,'#4fb8e8',1); g.restore(); if(anim===1&&at<2.2){ const x=SITE_MAPX[S.m2.site]*W; twinkle(x,mapRoadY(x)-30,10); } }
+      // mission 4 result: yellow warning lights beside the road near the passage
+      if(S.m[3].st===2){ const sx=SITE_MAPX[S.m2.site||'A']*W, k=anim===3?clamp(at/1,0,1):1; for(const dx of [-.17,.17]){ const x=sx+dx*W, y=mapRoadY(x)+16; g.save(); g.globalAlpha=k; Ln(x,y,x,y-16,'#7a7a88',2); RR(x-7,y-24,14,10,3,'#4b4b55'); E(x,y-19,3.5,3.5,Math.sin(T*6+dx*9)>0?'#ffd23f':'#8a7a3a',0,1); g.restore(); } if(anim===3&&at<2.2) twinkle(sx,mapRoadY(sx)-30,10); }
+      // mission 5 result: forests joined by a green line with footprints over the passage
+      if(S.m[4].st===2){ const sx=SITE_MAPX[S.m2.site||'A']*W, ry=mapRoadY(sx), k=anim===4?clamp(at/1.5,0,1):1; g.save(); g.globalAlpha=k; g.setLineDash([2,7]); Ln(sx,ry-H*.16,sx,ry+H*.14,'#5fc27e',4); g.setLineDash([]);
+        for(let i=0;i<5;i++) emoji('🐾',sx+(i%2?7:-7),ry-H*.12+i*H*.055,10); g.restore(); if(anim===4&&at<2.4) for(let i=0;i<3;i++) twinkle(sx+(i-1)*24,ry-40,9); }
+      // buildings
+      for(const b of MAPB) drawBuilding(b,S.m[b.i].st===0);
+      const n=next(); if(n>=0){ const b=MAPB[n]; twinkle(bx(b)*W,b.y*H-Math.min(W,H)*.15+Math.sin(T*3)*3,10); }
+      // mom far across the road, owl, soli
+      drawChar('mom',W*.62,H*.4,30,{flip:1});
+      tree(owl.x*W,owl.y*H+30,46,1,'#5fae80'); drawChar('owl',owl.x*W,owl.y*H,34);
+      if(Object.keys(S.newc).length){ E(owl.x*W+14,owl.y*H-34,5,5,'#ff6b6b',0,1); }
+      label('📖 수첩',owl.x*W,owl.y*H+12,11.5);
+      if(S.ended){ drawChar('soli',W*.67,H*.405,22,{flip:1,happy:1}); label('🎬 솔이',W*.65,H*.43,10.5); } else drawChar('soli',soli.x*W,soli.y*H,34,{flip:0});
+      fxDraw();
+    },
+    down(x,y){
+      if(dist(x,y,owl.x*W,owl.y*H-6)<44){ sfx.tap(); openNotebook(); return; }
+      if(S.ended?dist(x,y,W*.66,H*.4)<30:dist(x,y,soli.x*W,soli.y*H-14)<30){ sfx.tap(); soliHint(); return; }
+      const s=Math.min(W,H)*.13;
+      for(const b of MAPB){ if(dist(x,y,bx(b)*W,b.y*H-s*.3)<s){ sfx.tap(); enterMission(b.i); return; } }
+    }
+  };
+}
+function soliHint(){ if(S.ended){ go(Ending()); return; } const n=S.m.findIndex(m=>m.st===1);
+  const L=['조사 텐트에서 박사님이 기다려요!','연구소에서 통로 자리를 골라요!','공사장에서 통로를 지어요!','도로 관제소에 가 봐요!','모니터링 센터에서 친구들을 지켜봐요!'];
+  toast('솔이: '+(n>=0?L[n]:'엄마랑 다시 만났어요. 고마워요!')); }
+function enterMission(i){
+  if(S.m[i].st===0){ toast(`🔒 미션 ${i} '${MAPB[i-1].n}'을 마치면 열려요`); return; }
+  if(i===0){ go(M1Hub()); return; }
+  if(i===1){ go(M2Lab()); return; }
+  if(i===2){ go(M3Build()); return; }
+  if(i===3){ go(M4Ctrl()); return; }
+  go(M5Center());
+}
+
+/* ================= NOTEBOOK (탐정 수첩) ================= */
+let nbTab='friends';
+function openNotebook(tab){ if(tab) nbTab=tab;
+  const items=nbTab==='friends'?FRIENDS:TECH;
+  const html=`<div class="tabs"><button data-t="friends" class="${nbTab==='friends'?'on':''}">🦌 숲속 친구</button><button data-t="tech" class="${nbTab==='tech'?'on':''}">🛠️ 기술 카드</button></div>
+   <div class="grid">${items.map(c=>{ const on=S.cards[c.id];
+     return `<div class="card ${on?'':'lock'}" data-id="${c.id}">${S.newc[c.id]?'<i class="dot"></i>':''}${nbTab==='friends'?(on?`<canvas width="128" height="128" data-p="${c.id}"></canvas>`:'<span class="em">❔</span>'):`<span class="em">${on?c.em:'❔'}</span>`}<span class="nm">${on?c.n:(c.m?`미션 ${c.m}`:'아직 못 만남')}</span></div>`; }).join('')}</div>`;
+  sheet('📖 탐정 수첩',html);
+  $('#shB').querySelectorAll('canvas[data-p]').forEach(c=>portrait(c,c.dataset.p));
+  $('#shB').querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ sfx.tap(); openNotebook(b.dataset.t); });
+  $('#shB').querySelectorAll('.card').forEach(el=>el.onclick=()=>{ const id=el.dataset.id; if(!S.cards[id]){ sfx.bad(); toast(nbTab==='friends'?'조사하다 만나면 열려요':'미션을 하면 열려요'); return; } sfx.tap(); cardDetail(id); });
+}
+function cardDetail(id){ const f=FRIENDS.find(c=>c.id===id), t=TECH.find(c=>c.id===id), c=f||t; delete S.newc[id]; save();
+  const top=f?`<canvas width="192" height="192" id="dpc"></canvas>`:`<span class="em">${c.em}</span>`;
+  const html=`<div class="det"><button class="pill" id="nbBack" style="align-self:flex-start">← 목록</button>
+   <div class="dtop">${top}<div><h3>${c.n}${c.tag?`<span class="tag">${c.tag}</span>`:''}</h3>${f?`<div class="sci">${c.sci}</div>`:''}<p>${c.one}</p></div></div>
+   ${c.more?`<p>${c.more}</p>`:''}
+   ${f&&c.road?`<div class="box"><b>🚗 도로와 만나면</b><br>${c.road}</div>`:''}
+   ${t&&c.limit?`<div class="box warn"><b>⚠️ 이런 점은 잘 못 해요</b><br>${c.limit}</div>`:''}
+   ${t&&c.fact?`<div class="box"><b>📊 실제 자료</b><br>${c.fact}</div>`:''}</div>`;
+  sheet('📖 탐정 수첩',html); if(f) portrait($('#dpc'),id);
+  $('#nbBack').onclick=()=>{ sfx.tap(); openNotebook(); };
+}
+/* =====================================================================
+   p5 · MISSION 1 — 야생동물 탐정단 (survey)
+   Hub (survey map + equipment table) and four activities:
+     Thermal  : drag a thermal lens over the night forest, tap heat signals
+     AICam    : drag camera-trap photos into species baskets, fix AI mistakes
+     GPS      : scrub time to reveal collar fixes, connect dots into routes
+     Flag     : read all layers and flag the 3 risky road segments
+   Field coordinates are normalized (0..1) inside a rect R = {x,y,w,h}.
+   ===================================================================== */
+const roadN=nx=>.5+.05*Math.sin(nx*Math.PI*1.6+.4);       // road centre line (normalized)
+const HOT=[1,4,6];                                         // risky road segments (of 8)
+const SEGTXT=['동물 기록이 거의 없어요.','너구리가 자주 건너고 차가 빨라요!','마을 앞이라 차가 천천히 다니고 동물 기록도 적어요.','마을 앞이라 차가 천천히 다니고 동물 기록도 적어요.',
+  '고라니 경로가 두 번 지나고, 열화상과 카메라 기록도 많아요!','동물 경로가 지나지 않아요.','고라니가 자주 건너고, 굽은 길이라 차가 동물을 늦게 봐요!','동물 기록이 거의 없어요.'];
+const FAST=[1,1,0,0,1,1,1,1];
+/* GPS collar routes (normalized field coords) — only 3 collared animals */
+const ROUTES=[
+ {id:'g1',n:'고라니 1호',a:'gorani',col:'#ff8a5c',pts:[[.30,.20],[.38,.27],[.46,.33],[.56,.40],[.59,.60],[.64,.71],[.58,.81],[.53,.67],[.50,.38],[.40,.31]]},
+ {id:'g2',n:'고라니 2호',a:'gorani',col:'#b07ae0',pts:[[.92,.18],[.87,.28],[.82,.38],[.81,.60],[.86,.71],[.91,.83],[.84,.76],[.77,.60],[.77,.42],[.90,.31]]},
+ {id:'r1',n:'너구리 1호',a:'raccoon',col:'#3fa7c9',pts:[[.10,.82],[.16,.71],[.17,.62],[.165,.41],[.22,.29],[.13,.22],[.24,.40],[.235,.62],[.12,.67],[.15,.79]]}];
+const THERMAL_PTS=[[.53,.39],[.58,.63],[.80,.40],[.82,.62],[.17,.39],[.36,.22]];
+const CAMS=[{x:.49,y:.37,n:14},{x:.86,y:.64,n:11},{x:.13,y:.60,n:9},{x:.33,y:.72,n:1}];
+
+function fp(R,nx,ny){ return [R.x+nx*R.w, R.y+ny*R.h]; }
+function segOf(R,x){ return clamp(Math.floor((x-R.x)/R.w*8),0,7); }
+/* road crossings of a polyline: returns normalized x where it crosses the road */
+function crossings(pts){ const out=[]; for(let i=1;i<pts.length;i++){ const [ax,ay]=pts[i-1],[bx,by]=pts[i]; const fa=ay-roadN(ax), fb=by-roadN(bx);
+  if(fa*fb<0){ let lo=0,hi=1; for(let k=0;k<20;k++){ const m=(lo+hi)/2, x=lerp(ax,bx,m), y=lerp(ay,by,m); if((y-roadN(x))*fa>0) lo=m; else hi=m; } out.push([lerp(ax,bx,lo),lerp(ay,by,lo)]); } } return out; }
+
+/* ---------- survey field drawing (shared by hub, GPS, flag; mission 2 will reuse) ---------- */
+function drawField(R,L={}){
+  g.save(); rr(R.x,R.y,R.w,R.h,16); g.clip();
+  g.fillStyle='#cdebb8'; g.fillRect(R.x,R.y,R.w,R.h);
+  g.beginPath(); g.moveTo(R.x,R.y); g.lineTo(R.x+R.w,R.y); for(let k=1;k>=0;k-=.02){ const [x,y]=fp(R,k,roadN(k)); g.lineTo(x,y); } g.closePath(); g.fillStyle='#b4e0b6'; g.fill();
+  // cliff (steep slope) north-east
+  { const [x,y]=fp(R,.81,.36); E(x,y,R.w*.09,R.h*.07,'#dccfbb',0,1); for(let i=0;i<4;i++) Ln(x-R.w*.06+i*R.w*.035,y-R.h*.04,x-R.w*.04+i*R.w*.035,y+R.h*.04,'rgba(140,110,80,.35)',2); }
+  // creek
+  g.beginPath(); let [cx,cy]=fp(R,.56,1.02); g.moveTo(cx,cy); [cx,cy]=fp(R,.56,roadN(.56)); const [c1x,c1y]=fp(R,.5,.8); g.quadraticCurveTo(c1x,c1y,cx,cy); const [c2x,c2y]=fp(R,.6,.25),[c3x,c3y]=fp(R,.52,-.02); g.quadraticCurveTo(c2x,c2y,c3x,c3y); g.lineWidth=Math.max(4,R.w*.014); g.strokeStyle='#9fd8f0'; g.stroke();
+  // village + field
+  { const [x,y]=fp(R,.27,.66); RR(x,y,R.w*.14,R.h*.1,6,'#f4e2a6'); for(const [hx,hy] of [[.31,.82],[.38,.86],[.25,.86],[.40,.72]]){ const [a,b]=fp(R,hx,hy); RR(a-8,b-7,16,11,2,'#fff7ea',0); P([a-11,b-7,a,b-16,a+11,b-7],'#ff9f80'); } }
+  // trees
+  const r=rng(42); for(let i=0;i<70;i++){ const nx=r(), ny=r(), s=r(); if(Math.abs(ny-roadN(nx))<.08) continue; if(nx>.22&&nx<.44&&ny>.6&&ny<.92) continue; if(nx>.72&&nx<.9&&ny>.28&&ny<.44) continue; if(Math.abs(nx-.56)<.03) continue;
+    const [x,y]=fp(R,nx,ny); if(ny<.5) tree(x,y,R.h*.07+s*R.h*.03,s>.35,s>.6?'#6fb98c':'#86c99a',L.dim); else bush(x,y,R.h*.04+s*R.h*.02,undefined); }
+  // road
+  const rw=R.h*.07;
+  g.beginPath(); for(let k=0;k<=1.001;k+=.02){ const [x,y]=fp(R,k,roadN(k)); k?g.lineTo(x,y):g.moveTo(x,y); } g.lineWidth=rw+8; g.strokeStyle='rgba(196,170,140,.55)'; g.stroke(); g.lineWidth=rw; g.strokeStyle='#cfc6b8'; g.stroke();
+  g.setLineDash([9,9]); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke(); g.setLineDash([]);
+  if(L.segs){ for(let i=0;i<8;i++){ const k=(i+.5)/8, [x,y]=fp(R,k,roadN(k));
+      if(L.hi===i){ g.save(); g.globalAlpha=.35+.2*Math.sin(T*6); E(x,y,R.w/16,rw*.75,'#fff3a0',0,1); g.restore(); }
+      if(i>0){ const [bx,by]=fp(R,i/8,roadN(i/8)); Ln(bx,by-rw*.5,bx,by+rw*.5,'rgba(255,255,255,.9)',2); } } }
+  if(L.speed){ for(let i=0;i<8;i++){ const k=(i+.5)/8, [x,y]=fp(R,k,roadN(k)); emoji(FAST[i]?'💨':'🐢',x,y+rw*.95,13); } }
+  if(L.thermal){ for(const [nx,ny] of THERMAL_PTS){ const [x,y]=fp(R,nx,ny); const gr=g.createRadialGradient(x,y,1,x,y,12); gr.addColorStop(0,'rgba(255,230,90,.95)'); gr.addColorStop(1,'rgba(255,140,60,0)'); g.fillStyle=gr; g.beginPath(); g.arc(x,y,12,0,7); g.fill(); } }
+  if(L.ai){ for(const c of CAMS){ const [x,y]=fp(R,c.x,c.y); label('📷'+c.n,x,y,11.5); } }
+  if(L.gps){ ROUTES.slice(0,L.gps).forEach(rt=>{ g.beginPath(); rt.pts.forEach(([nx,ny],j)=>{ const [x,y]=fp(R,nx,ny); j?g.lineTo(x,y):g.moveTo(x,y); }); g.lineWidth=3; g.lineJoin='round'; g.strokeStyle=rt.col; g.globalAlpha=.85; g.stroke(); g.globalAlpha=1;
+     if(L.cross) for(const [nx,ny] of crossings(rt.pts)){ const [x,y]=fp(R,nx,ny); E(x,y,6,6,'#fff',0,1); txt('✕',x,y+.5,11,'#e5484d'); } }); }
+  if(L.flags){ for(const i of L.flags){ const k=(i+.5)/8, [x,y]=fp(R,k,roadN(k)); Ln(x,y,x,y-26,'#7a5a46',2.4); P([x,y-26,x+16,y-20,x,y-14],'#ff6b6b'); } }
+  g.restore();
+  rr(R.x,R.y,R.w,R.h,16); g.lineWidth=2; g.strokeStyle='rgba(61,74,62,.18)'; g.stroke();
+}
+
+/* ================= M1 HUB ================= */
+const M1ACT=[ {k:'thermal',n:'열화상 카메라'}, {k:'ai',n:'AI 카메라'}, {k:'gps',n:'GPS 수신기'}, {k:'flag',n:'위험 깃발'} ];
+function m1Count(){ return M1ACT.filter(a=>S.m1.done[a.k]).length; }
+function m1Next(){ return M1ACT.findIndex(a=>!S.m1.done[a.k]); }
+function M1Hub(){
+  let R, slots=[];
+  function layout(){ R={x:8,y:8,w:W-16,h:H*.64}; const ty=H*.7, sw=(W-24)/4; slots=M1ACT.map((a,i)=>({x:12+sw*i+sw/2,y:ty+(H-ty)*.4,r:Math.min(sw*.44,(H-ty)*.38)})); }
+  function drawDevice(k,x,y,s){
+    if(k==='thermal'){ RR(x-s*.6,y-s*.4,s*1.2,s*.7,s*.14,'#8a93a6',0); RR(x-s*.45,y-s*.3,s*.6,s*.5,s*.08,'#2b1a5e'); const gr=g.createLinearGradient(x-s*.45,0,x+s*.15,0); gr.addColorStop(0,'#5b2ca0'); gr.addColorStop(.5,'#ff7a3c'); gr.addColorStop(1,'#ffe27a'); g.fillStyle=gr; g.fillRect(x-s*.38,y-s*.12,s*.46,s*.12); E(x+s*.38,y-s*.05,s*.14,s*.14,'#ff9f6b'); }
+    if(k==='ai'){ RR(x-s*.45,y-s*.5,s*.9,s*.9,s*.16,'#7aa874',0); E(x,y-s*.12,s*.22,s*.22,'#2e3a40'); E(x-s*.06,y-s*.18,s*.06,s*.06,'#cfeefb',0,1); RR(x-s*.3,y+s*.2,s*.6,s*.14,4,'#ffd86f'); txt('AI',x,y+s*.27,s*.14,'#5b4636'); }
+    if(k==='gps'){ RR(x-s*.3,y-s*.3,s*.6,s*.7,s*.12,'#ffcfb6',0); RR(x-s*.2,y-s*.2,s*.4,s*.28,4,'#cfeefb'); Ln(x+s*.15,y-s*.3,x+s*.25,y-s*.65,'#7a7a88',3); E(x+s*.25,y-s*.67,4,4,'#ff6b6b',0,1); g.beginPath(); g.ellipse(x-s*.5,y+s*.15,s*.2,s*.26,0,0,7); g.lineWidth=5; g.strokeStyle='#ff8a5c'; g.stroke(); }
+    if(k==='flag'){ RR(x-s*.3,y,s*.6,s*.38,6,'#c98b6a',0); for(const d of [-.15,.05,.22]){ Ln(x+s*d,y,x+s*d,y-s*.62,'#7a5a46',2.4); P([x+s*d,y-s*.62,x+s*d+s*.26,y-s*.52,x+s*d,y-s*.42],'#ff6b6b'); } }
+  }
+  return {
+    enter(){ S.at='m1'; save(); layout(); bar('mission','미션 1 · 야생동물 탐정단',`<span class="pill flat">🔍 ${m1Count()}/4</span>`);
+      talkOnce('m1intro',[['owl','여기는 도로 둘레 조사 구역이야. 위쪽은 솔숲, 아래쪽은 개울과 마을이지.'],
+        ['owl','탁자 위 장비 네 가지를 차례로 써서, 동물이 어디서 길을 건너는지 알아내자. 반짝이는 장비부터 눌러 봐!']]);
+    },
+    resize(){ layout(); },
+    draw(){
+      g.fillStyle='#e9f3df'; g.fillRect(0,0,W,H);
+      const d=S.m1.done; drawField(R,{thermal:d.thermal,ai:d.ai,gps:d.gps?3:0,cross:d.gps,flags:d.flag?HOT:null});
+      if(!d.thermal&&!d.ai) label('아직 조사 자료가 없어요',W/2,R.y+R.h*.12,13);
+      // table
+      const ty=H*.68; RR(0,ty,W,H-ty,0,'#e8cfa8'); RR(0,ty,W,8,0,'#d6b88c');
+      const nx=m1Next();
+      M1ACT.forEach((a,i)=>{ const s=slots[i], lock=i>nx&&nx>=0, done=d[a.k];
+        g.save(); if(lock) g.globalAlpha=.45; const bob=i===nx?Math.sin(T*4)*2:0; drawDevice(a.k,s.x,s.y+bob,s.r); g.restore();
+        label(a.n,s.x,s.y+s.r*.85,12, lock?'#9aa39a':'#3d4a3e');
+        if(done) emoji('✅',s.x+s.r*.6,s.y-s.r*.6,16); else if(lock) emoji('🔒',s.x+s.r*.6,s.y-s.r*.6,15); else if(i===nx) twinkle(s.x,s.y-s.r*.85,9); });
+      drawChar('owl',W-34,ty-4,40,{flip:1});
+    },
+    down(x,y){ const nx=m1Next(); slots.forEach((s,i)=>{ if(dist(x,y,s.x,s.y)<s.r*1.1){ const a=M1ACT[i];
+        if(nx>=0&&i>nx){ sfx.bad(); toast(`🔒 먼저 '${M1ACT[nx].n}'을 써 봐요`); return; }
+        sfx.tap(); go([Thermal,AICam,GPSScene,FlagScene][i]()); } }); }
+  };
+}
+function backToHub(msg){ go(M1Hub()); if(msg) toast(msg,3200); }
+
+/* ================= ACTIVITY 1: THERMAL CAMERA ================= */
+function Thermal(){
+  const TG=[ // targets: a = animal, heat = signal strength (0..1), why = limit lesson
+    {id:'g1',a:'gorani',x:.30,y:.60,s:.17,heat:1},
+    {id:'g2',a:'gorani',x:.72,y:.52,s:.14,heat:.42,bush:1,why:'덤불 뒤에 있어서 신호가 흐릿했어요.'},
+    {id:'r1',a:'raccoon',x:.2,y:.86,s:.12,heat:1},
+    {id:'l1',a:'leopard',x:.58,y:.28,s:.07,heat:.5,why:'멀리 있어서 작고 흐릿하게 보였어요.'},
+    {id:'m1',a:'marten',x:.84,y:.82,s:.12,heat:1},
+    {id:'rock',x:.46,y:.80,s:.09,heat:.7,decoy:1},
+    {id:'toad',a:'toad',x:.6,y:.93,s:.07,heat:.12,cold:1}];
+  let L={x:0,y:0}, R0=60, drag=null, sprites={}, idle=0, found=new Set(S.m1.found), done=false;
+  const need=['g1','g2','r1','l1','m1'];
+  const P0=t=>[t.x*W,t.y*H];
+  /* heat sprite: the animal silhouette filled with a white→yellow→orange→red gradient */
+  function makeSprites(){ for(const t of TG){ const sz=Math.min(W,H)*t.s*2.2, c=document.createElement('canvas'); c.width=c.height=Math.ceil(sz*DPR); const x=c.getContext('2d'); x.scale(DPR,DPR);
+      drawOn(x,()=>{ if(t.decoy){ E(sz/2,sz*.7,sz*.36,sz*.2,'#000',0,1); } else drawChar(t.a,sz*.46,sz*.86,sz*.62,{t:1}); });
+      x.globalCompositeOperation='source-in'; const gr=x.createRadialGradient(sz*.5,sz*.55,sz*.04,sz*.5,sz*.6,sz*.42);
+      if(t.decoy){ gr.addColorStop(0,'#ff9a3c'); gr.addColorStop(1,'#c2408a'); } else { gr.addColorStop(0,'#fffbe0'); gr.addColorStop(.35,'#ffd54a'); gr.addColorStop(.7,'#ff7a2c'); gr.addColorStop(1,'#d8306a'); }
+      x.fillStyle=gr; x.fillRect(0,0,sz,sz); sprites[t.id]={c,sz}; } }
+  function scenery(thermal){ // night forest; in thermal mode drawn in cool purples
+    const r=rng(9);
+    for(let i=0;i<14;i++){ const x=r()*W, y=H*(.18+r()*.75), s=40+r()*50; tree(x,y,s,r()>.5,thermal?'#3b2a7a':'#22403f',0,thermal?'#35266e':'#2b3a38'); }
+    for(let i=0;i<10;i++){ const x=r()*W, y=H*(.3+r()*.7); bush(x,y,26+r()*20,thermal?'#40308a':'#2a4a45'); }
+  }
+  return {
+    enter(){ L={x:W*.5,y:H*.5}; R0=Math.min(W,H)*.21; makeSprites();
+      bar('sub','열화상 카메라',`<span class="pill flat" id="bExtra">🦌 ${need.filter(i=>found.has(i)).length}/5</span>`);
+      setHud('<span class="chip">🟣 차가움 → 🟡 따뜻함</span><span class="chip note">렌즈를 끌어 숲을 비추고, 밝게 빛나는 곳을 눌러요</span>');
+      talkOnce('thermal',[['owl','깜깜해서 아무것도 안 보이지? 열화상 카메라는 몸에서 나오는 열을 색으로 보여 줘.'],
+        ['owl','렌즈를 끌어서 숲을 비춰 봐. 따뜻한 곳이 노랗게 빛나면 눌러서 기록하자. 동물 다섯 마리를 찾아 줘!']]);
+    },
+    resize(){ makeSprites(); R0=Math.min(W,H)*.21; },
+    update(dt){ idle+=dt; if(idle>10&&!done){ idle=0; toast('🦉 렌즈를 천천히 움직이며 구석구석 비춰 봐요'); } },
+    draw(){
+      const sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#1d2a44'); sky.addColorStop(1,'#203a36'); g.fillStyle=sky; g.fillRect(0,0,W,H);
+      scenery(false);
+      { const m=g.createLinearGradient(0,H*.08,0,H*.4); m.addColorStop(0,'rgba(200,210,230,0)'); m.addColorStop(.5,'rgba(200,210,230,.13)'); m.addColorStop(1,'rgba(200,210,230,0)'); g.fillStyle=m; g.fillRect(0,H*.08,W,H*.32); } // distant mist
+      // thermal lens
+      g.save(); g.beginPath(); g.arc(L.x,L.y,R0,0,7); g.clip();
+      const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#24124f'); bg.addColorStop(1,'#331a6a'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+      scenery(true);
+      for(const t of TG){ const sp=sprites[t.id]; if(!sp) continue; const [x,y]=P0(t), br=.9+.1*Math.sin(T*3+x);
+        g.save(); g.globalAlpha=t.heat*br; g.drawImage(sp.c,x-sp.sz/2,y-sp.sz*.86,sp.sz,sp.sz); g.restore();
+        if(t.bush){ g.save(); g.globalAlpha=.75; bush(x,y+4,Math.min(W,H)*.16,'#40308a'); g.restore(); } }
+      { const m=g.createLinearGradient(0,H*.08,0,H*.4); m.addColorStop(0,'rgba(120,100,200,0)'); m.addColorStop(.5,'rgba(120,100,200,.25)'); m.addColorStop(1,'rgba(120,100,200,0)'); g.fillStyle=m; g.fillRect(0,H*.08,W,H*.32); }
+      g.restore();
+      g.beginPath(); g.arc(L.x,L.y,R0,0,7); g.lineWidth=6; g.strokeStyle='#8a93a6'; g.stroke(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke();
+      Ln(L.x+R0*.72,L.y+R0*.72,L.x+R0*1.05,L.y+R0*1.05,'#8a93a6',10);
+      // found pins (visible outside the lens too)
+      for(const t of TG){ if(!found.has(t.id)) continue; const [x,y]=P0(t), s=Math.min(W,H)*t.s; g.beginPath(); g.arc(x,y-s*.4,s*.55,0,7); g.lineWidth=2; g.setLineDash([4,4]); g.strokeStyle='#fff'; g.stroke(); g.setLineDash([]);
+        label(t.decoy?'바위':t.id==='toad'?'두꺼비':FRIENDS.find(f=>f.id===t.a).n,x,y-s*1.05,12); }
+      fxDraw(); floatDraw(1/60);
+    },
+    down(x,y){ idle=0; drag={sx:x,sy:y,ox:L.x-x,oy:L.y-y,t:performance.now(),moved:0}; if(dist(x,y,L.x,L.y)>R0){ drag.ox=0; drag.oy=0; } },
+    move(x,y){ if(!drag) return; if(dist(x,y,drag.sx,drag.sy)>8) drag.moved=1; if(drag.moved){ L.x=clamp(x+drag.ox,0,W); L.y=clamp(y+drag.oy,0,H); } },
+    up(x,y){ if(!drag) return; const tap=!drag.moved; drag=null; if(!tap||done) return;
+      if(dist(x,y,L.x,L.y)>R0){ L.x=x; L.y=y; return; }
+      for(const t of TG){ const [tx,ty]=P0(t), s=Math.min(W,H)*t.s; if(dist(x,y,tx,ty-s*.4)<Math.max(s*.75,26)){
+        if(found.has(t.id)) return;
+        found.add(t.id); S.m1.found=[...found]; save(); fx('star',tx,ty-s*.5,8);
+        if(t.decoy){ sfx.bad(); toast('따뜻하지만 동물이 아니에요. 낮에 햇볕을 받아 데워진 바위예요.',3800); return; }
+        if(t.cold){ sfx.good(); unlockCard('toad'); toast('아주 희미한 신호… 두꺼비예요! 몸이 주변 온도와 비슷해서 잘 안 보여요.',4200); return; }
+        sfx.good(); unlockCard(t.a); floatText('+1 '+FRIENDS.find(f=>f.id===t.a).n,tx,ty-s*1.3);
+        if(t.why) toast(t.why,3200);
+        const n=need.filter(i=>found.has(i)).length; barExtra(`<span class="pill flat" id="bExtra">🦌 ${n}/5</span>`);
+        if(n>=5){ done=true; setTimeout(()=>talk([['owl','다섯 마리를 모두 찾았어! 깜깜한 밤에도 몸의 열로 동물을 찾을 수 있지.'],
+          ['owl','하지만 덤불 뒤나 멀리 있는 동물은 흐리게 보이고, 데워진 바위도 따뜻하게 보여. 두꺼비처럼 몸이 차가운 동물은 거의 안 보이고.'],
+          ['owl','그래서 다른 조사 방법도 함께 써야 해. 다음은 AI 카메라야!']],()=>{ S.m1.done.thermal=1; unlockCard('thermal'); save(); backToHub("📖 수첩에 '열화상 카메라' 카드가 생겼어요"); }),700); }
+        return; } }
+    }
+  };
+}
+
+/* ================= ACTIVITY 2: AI CAMERA ================= */
+const PHOTOS=[ // truth a, AI guess ai with confidence p; mode ir = night infrared (grey), day = colour
+ {a:'gorani',ai:'gorani',p:97,mode:'ir',cam:2,time:'03:12'},
+ {a:'raccoon',ai:'raccoon',p:91,mode:'ir',cam:1,time:'22:40'},
+ {a:'cat',ai:'leopard',p:64,mode:'day',cam:3,time:'16:05',hint:'줄무늬와 이마를 보세요. 삵은 점무늬가 있고 이마에 흰 줄이 있어요.'},
+ {a:'gorani',ai:'gorani',p:71,mode:'ir',cam:2,time:'04:51',blur:1},
+ {a:'raccoon',ai:'leopard',p:52,mode:'ir',cam:3,time:'01:27',back:1,hint:'통통한 꼬리와 짧고 까만 다리를 보세요.'},
+ {a:'leopard',ai:'leopard',p:88,mode:'day',cam:1,time:'06:30'},
+ {a:'gorani',ai:'raccoon',p:48,mode:'ir',cam:2,time:'02:03',part:1,hint:'가늘고 긴 다리와 엉덩이의 흰 털을 보세요.'},
+ {a:'gorani',ai:'gorani',p:93,mode:'day',cam:1,time:'18:44'}];
+const BASK=[{a:'gorani',n:'고라니'},{a:'raccoon',n:'너구리'},{a:'leopard',n:'삵'},{a:'cat',n:'고양이'}];
+const AN_N={gorani:'고라니',raccoon:'너구리',leopard:'삵',cat:'고양이'};
+function AICam(){
+  let i=S.m1.photos.length, img=null, F, bk=[], drag=null, pos=null, fixed=S.m1.photos.filter(p=>p.fixed).length, shake=0, done=false;
+  function layout(){ const fw=Math.min(W-32,H*.52); F={w:fw,h:fw*.66,x:(W-fw)/2,y:H*.1}; const bh=Math.min(H*.22,170), by=Math.min(H-bh/2-14,F.y+F.h+70+bh/2), bw=(W-20)/4; bk=BASK.map((b,j)=>({...b,x:10+bw*j+bw/2,y:by,w:bw-8,h:bh})); render(); }
+  /* render the current photo into an offscreen canvas */
+  function render(){ const ph=PHOTOS[i]; if(!ph){ img=null; return; } const w=F.w, h=F.h, c=document.createElement('canvas'); c.width=Math.ceil(w*DPR); c.height=Math.ceil(h*DPR); const x=c.getContext('2d'); x.scale(DPR,DPR);
+    drawOn(x,()=>{ const day=ph.mode==='day'; const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,day?'#cfe9c0':'#6a6f6a'); gr.addColorStop(1,day?'#9bcf8f':'#4a4f4a'); g.fillStyle=gr; g.fillRect(0,0,w,h);
+      const r=rng(ph.cam*7+ph.time.length); for(let k=0;k<6;k++) tree(r()*w,h*(.35+r()*.2),h*.5,r()>.5,day?'#7fc49a':'#8a8f8a');
+      g.fillStyle=day?'#a9d79a':'#5a5f5a'; g.fillRect(0,h*.78,w,h*.22);
+      const s=h*.62; let ax=w*.52, ay=h*.92, o={t:1.1};
+      if(ph.back){ o.flip=1; ax=w*.1; }
+      if(ph.part){ ax=w*1.02; }
+      drawChar(ph.a,ax,ay,s,o); });
+    if(ph.mode==='ir'){ const d=x.getImageData(0,0,c.width,c.height), p=d.data; for(let k=0;k<p.length;k+=4){ const l=.3*p[k]+.59*p[k+1]+.11*p[k+2]; p[k]=l*.95; p[k+1]=l; p[k+2]=l*.92; } x.putImageData(d,0,0); }
+    if(ph.blur){ const t=document.createElement('canvas'); t.width=Math.ceil(c.width/7); t.height=Math.ceil(c.height/7); const tx=t.getContext('2d'); tx.drawImage(c,0,0,t.width,t.height); x.setTransform(1,0,0,1,0,0); x.imageSmoothingEnabled=true; x.drawImage(t,0,0,c.width,c.height); }
+    img=c; }
+  function finish(){ done=true; S.m1.done.ai=1; unlockCard('aicam'); save();
+    talk([['owl',`AI가 8장 가운데 ${3}장을 틀렸어. 흐리거나, 몸의 일부만 찍히거나, 닮은 동물일 때였지.`],
+      ['owl','그래서 사람이 꼭 확인해. 바로잡은 사진으로 AI를 다시 가르치면 AI가 조금씩 나아져.'],
+      ['owl','카메라마다 동물이 몇 번 찍혔는지도 지도에 표시해 둘게. 다음은 GPS 목걸이 자료야!']],()=>backToHub("📖 수첩에 'AI 자동 인식 카메라' 카드가 생겼어요")); }
+  return {
+    enter(){ layout(); bar('sub','AI 자동 인식 카메라',`<span class="pill flat" id="bExtra">📷 ${i}/8</span>`);
+      setHud('<span class="chip note">사진을 알맞은 바구니로 끌어요. AI가 틀리면 바로잡아요</span>');
+      talkOnce('aicam',[['owl','무인 카메라는 움직임을 느끼면 저절로 사진을 찍어. 그리고 AI가 사진 속 동물 이름을 붙여 주지.'],
+        ['owl','그런데 AI도 틀릴 때가 있어. 사진을 잘 보고 진짜 동물 바구니로 끌어다 놓아 줘.']]);
+      if(i>=8&&!S.m1.done.ai) finish(); },
+    resize(){ layout(); },
+    update(dt){ shake=Math.max(0,shake-dt*3); },
+    draw(){ g.fillStyle='#eef6e6'; g.fillRect(0,0,W,H);
+      const ph=PHOTOS[i];
+      if(ph&&img){ const px=pos?pos.x-F.w*.3:F.x+Math.sin(shake*20)*shake*8, py=pos?pos.y-F.h*.3:F.y, sc=pos?.6:1;
+        if(!pos){ RR(F.x-8,F.y-8,F.w+16,F.h+40,14,'#fff',0); }
+        g.drawImage(img,px,py,F.w*sc,F.h*sc);
+        if(!pos){ txt(`📷 ${ph.cam}번 카메라 · ${ph.time}`,F.x+8,F.y+14,12,ph.mode==='ir'?'#fff':'#3d4a3e','left','Gowun Dodum');
+          const ok=ph.p>=80, tg=`🤖 AI: ${AN_N[ph.ai]} ${ph.p}%`; label(tg,W/2,F.y+F.h+16,15,ok?'#3d4a3e':'#a0522d',ok?'#e6f5e6':'#fff1d6'); } }
+      else { label('모든 사진을 나눴어요!',W/2,H*.35,16); }
+      for(const b of bk){ const hov=pos&&Math.abs(pos.x-b.x)<b.w/2&&pos.y>b.y-b.h/2-20;
+        RR(b.x-b.w/2,b.y-b.h/2,b.w,b.h,14,hov?'#fff3c4':'#f3e1c3',0); RR(b.x-b.w/2,b.y-b.h/2,b.w,10,6,'#d6b88c');
+        g.save(); rr(b.x-b.w/2,b.y-b.h/2,b.w,b.h,14); g.clip(); drawChar(b.a,b.x-b.w*.05,b.y+b.h*.2,b.h*.62,{t:1}); g.restore();
+        label(b.n,b.x,b.y+b.h*.38,13); }
+      fxDraw(); floatDraw(1/60);
+    },
+    down(x,y){ if(!PHOTOS[i]||done) return; if(x>F.x&&x<F.x+F.w&&y>F.y&&y<F.y+F.h){ drag=1; pos={x,y}; sfx.tap(); } },
+    move(x,y){ if(drag) pos={x,y}; },
+    up(x,y){ if(!drag) return; drag=0; const ph=PHOTOS[i]; const b=bk.find(b=>Math.abs(x-b.x)<b.w/2&&y>b.y-b.h/2-20); pos=null;
+      if(!b) return;
+      if(b.a===ph.a){ const fix=ph.ai!==ph.a; sfx.good(); fx('star',b.x,b.y-b.h/2,8);
+        if(fix){ fixed++; floatText('✏️ AI 실수 바로잡기!',b.x,b.y-b.h/2-10,'#a0522d'); } else floatText('✅ 맞아요',b.x,b.y-b.h/2-10);
+        if(ph.a!=='cat') unlockCard(ph.a);
+        S.m1.photos.push({id:i,fixed:fix}); i++; save(); render(); barExtra(`<span class="pill flat" id="bExtra">📷 ${i}/8</span>`);
+        if(i>=8) setTimeout(finish,600);
+      } else { sfx.bad(); shake=1; toast(ph.hint||'사진을 다시 자세히 보세요.',3400); }
+    }
+  };
+}
+
+/* ================= ACTIVITY 3: GPS ROUTES ================= */
+function GPSScene(){
+  let R, k=S.m1.routes, slide=0, conn=1, drag=null, tr=null, celebrate=0, done=false;
+  function layout(){ R={x:8,y:44,w:W-16,h:H*.79-44}; tr={x1:40,x2:W-40,y:H*.875}; }
+  function rt(){ return ROUTES[k]; }
+  function reveal(){ return Math.floor(slide*(rt().pts.length-1)+1e-6)+1; }
+  return {
+    enter(){ layout(); bar('sub','GPS 이동 경로',`<span class="pill flat" id="bExtra">📡 ${k}/3</span>`); this.hud();
+      talkOnce('gps',[['owl','조사 대상 동물 세 마리에게 GPS 목걸이를 달아 두었어. 목걸이가 몇 시간마다 위치를 기록해.'],
+        ['owl','아래 막대를 끌어 일주일을 넘겨 봐. 점이 다 나오면 1번 점부터 손가락으로 차례로 이어 줘.'],
+        ['owl','이건 목걸이를 단 세 마리만의 기록이야. 섬의 모든 동물이 어디 있는지 아는 건 아니란다.']]); },
+    hud(){ if(k<3) setHud(`<span class="chip" style="border-left:5px solid ${rt().col}">📡 ${rt().n}</span><span class="chip note">GPS 목걸이를 단 3마리만의 기록이에요</span>`); },
+    resize(){ layout(); },
+    update(dt){ if(celebrate>0){ celebrate-=dt; if(celebrate<=0) this.nextRoute(); } },
+    nextRoute(){ k++; S.m1.routes=k; save(); barExtra(`<span class="pill flat" id="bExtra">📡 ${k}/3</span>`);
+      if(k>=3){ done=true; S.m1.done.gps=1; unlockCard('gps'); save();
+        talk([['owl','세 마리의 길을 모두 그렸어! 빨간 ✕가 도로를 건넌 곳이야.'],
+          ['owl','동물은 먹이와 물, 쉴 곳을 찾아 도로 양쪽을 오가. 그런데 몇 곳에서 유난히 자주 건너지?'],
+          ['owl','이제 모은 자료를 한 지도에 겹쳐 위험한 곳을 찾아보자!']],()=>backToHub("📖 수첩에 'GPS 목걸이' 카드가 생겼어요")); return; }
+      slide=0; conn=1; this.hud(); },
+    draw(){ g.fillStyle='#eef6e6'; g.fillRect(0,0,W,H);
+      drawField(R,{gps:k,cross:true});
+      if(k<3){ const r=rt(), n=reveal();
+        // connected path
+        g.beginPath(); for(let j=0;j<conn;j++){ const [x,y]=fp(R,...r.pts[j]); j?g.lineTo(x,y):g.moveTo(x,y); } if(drag&&drag.p) g.lineTo(drag.p.x,drag.p.y); g.lineWidth=4; g.lineJoin='round'; g.lineCap='round'; g.strokeStyle=r.col; g.stroke();
+        for(const [nx,ny] of crossings(r.pts.slice(0,conn))){ const [x,y]=fp(R,nx,ny); E(x,y,7,7,'#fff',0,1); txt('✕',x,y+.5,12,'#e5484d'); }
+        for(let j=0;j<n;j++){ const [x,y]=fp(R,...r.pts[j]); const nextP=j===conn&&n===r.pts.length;
+          if(nextP){ g.save(); g.globalAlpha=.4+.3*Math.sin(T*6); E(x,y,16,16,r.col,0,1); g.restore(); }
+          E(x,y,j<conn?6:8,j<conn?6:8,j<conn?r.col:'#fff'); txt(String(j+1),x,y+.5,10,j<conn?'#fff':'#3d4a3e'); }
+        if(n===r.pts.length&&conn===1&&!drag){ const [x,y]=fp(R,...r.pts[0]); emoji('👆',x+16,y+18+Math.sin(T*5)*4,22); }
+        // time slider
+        const ty=tr.y; RR(tr.x1,ty-5,tr.x2-tr.x1,10,5,'#dfe8d6'); RR(tr.x1,ty-5,(tr.x2-tr.x1)*slide,10,5,r.col);
+        for(let d=0;d<7;d++){ const x=lerp(tr.x1,tr.x2,d/6); txt(`${d+1}일`,x,ty+20,11,'#7a8a78'); }
+        const hx=lerp(tr.x1,tr.x2,slide); E(hx,ty,15,15,'#fff'); txt('⏱',hx,ty+1,14,'#3d4a3e');
+        if(slide<1&&!drag) emoji('👉',hx-30+Math.sin(T*5)*5,ty,20);
+        drawChar(r.a,W-36,R.y+R.h-6,40,{flip:1});
+      }
+      fxDraw();
+    },
+    down(x,y){ if(done||k>=3||celebrate>0) return; const r=rt();
+      if(Math.abs(y-tr.y)<30&&x>tr.x1-20&&x<tr.x2+20){ drag={type:'slide'}; this.move(x,y); return; }
+      if(reveal()===r.pts.length){ const [px,py]=fp(R,...r.pts[conn-1]); if(dist(x,y,px,py)<36){ drag={type:'line',p:{x,y}}; } else { toast(`${conn}번 점에서 손가락을 떼지 말고 다음 점으로 끌어요`); } }
+      else toast('먼저 아래 막대를 끌어 일주일을 넘겨요'); },
+    move(x,y){ if(!drag) return; const r=rt();
+      if(drag.type==='slide'){ slide=clamp((x-tr.x1)/(tr.x2-tr.x1),0,1); return; }
+      drag.p={x,y}; const [nx,ny]=fp(R,...r.pts[conn]);
+      if(dist(x,y,nx,ny)<28){ const before=crossings(r.pts.slice(0,conn)).length; conn++; sfx.pop(); const after=crossings(r.pts.slice(0,conn)).length;
+        if(after>before){ sfx.bad(); const [cx,cy]=fp(R,...crossings(r.pts.slice(0,conn))[after-1]); floatText('도로를 건넜어요!',cx,cy-14,'#e5484d'); }
+        if(conn>=r.pts.length){ drag=null; sfx.good(); const n=crossings(r.pts).length; toast(`${r.n}는 일주일 동안 도로를 ${n}번 건넜어요`,3000); fx('star',W/2,H*.4,10); celebrate=1.8; } } },
+    up(){ drag=null; }
+  };
+}
+
+/* ================= ACTIVITY 4: RISK FLAGS ================= */
+function FlagScene(){
+  let R, hi=-1, flags=S.m1.flags.slice(), wrong=S.m1.wrong, done=false;
+  function layout(){ R={x:8,y:46,w:W-16,h:H-54}; }
+  return {
+    enter(){ layout(); bar('sub','위험 지점 찾기',`<span class="pill flat" id="bExtra">🚩 ${flags.length}/3</span>`);
+      setHud('<span class="chip" style="font-size:12.5px">🟡 열화상 · 📷 카메라 · ✕ 건넌 곳 · 💨 빠른 차 · 🐢 느린 차</span>');
+      talkOnce('flag',[['owl','지금까지 모은 자료를 한 지도에 겹쳤어. 도로는 여덟 구간으로 나뉘어 있어.'],
+        ['owl','동물이 자주 건너고, 차가 빨리 달리는 구간이 가장 위험해. 위험한 구간 세 곳을 눌러 깃발을 꽂아 줘!']]); },
+    resize(){ layout(); },
+    draw(){ g.fillStyle='#eef6e6'; g.fillRect(0,0,W,H); drawField(R,{segs:1,hi,thermal:1,ai:1,gps:3,cross:1,speed:1,flags}); fxDraw(); floatDraw(1/60); },
+    down(x,y){ if(done) return; const s=segOf(R,x), [rx,ry]=fp(R,(s+.5)/8,roadN((s+.5)/8));
+      if(Math.abs(y-ry)>R.h*.09) { toast('도로 구간을 눌러요'); return; }
+      hi=s; if(flags.includes(s)) return;
+      if(HOT.includes(s)){ flags.push(s); sfx.good(); fx('star',rx,ry-20,8); toast('🚩 '+SEGTXT[s],3200); }
+      else { wrong++; sfx.bad(); toast('🤔 '+SEGTXT[s],3200); }
+      S.m1.flags=flags; S.m1.wrong=wrong; save(); barExtra(`<span class="pill flat" id="bExtra">🚩 ${flags.length}/3</span>`);
+      if(flags.length>=3){ done=true; setTimeout(finishM1,900); } }
+  };
+}
+function finishM1(){
+  const stars=S.m1.wrong===0?3:S.m1.wrong<=2?2:1;
+  S.m1.done.flag=1; unlockCard('roadkill'); save();
+  talk([['owl','찾았다! 동물의 길과 빠른 차의 길이 겹치는 곳, 바로 여기가 로드킬 위험 지점이야.'],
+    ['owl','도로가 숲을 둘로 나눠서 동물들은 먹이와 물, 짝을 찾으려면 길을 건널 수밖에 없어.'],
+    ['soli','엄마가 있는 솔숲으로 가는 길도 저 깃발 근처예요…'],
+    ['owl','걱정 마. 이 자료로 동물이 안전하게 건널 길, 생태통로를 놓을 자리를 찾을 거야.']],()=>{
+    S.m[0]={st:2,stars:Math.max(stars,S.m[0].stars)}; if(S.m[1].st===0) S.m[1].st=1; S.mapAnim=0; S.at='map'; save();
+    doneCard('🕵️','탐정 배지를 받았어요!',stars,'섬 지도의 도로에 위험 지점 깃발 3개가 꽂혀요.',()=>go(MapScene())); });
+}
+/* =====================================================================
+   p5b · MISSION 2 — AI 디지털 트윈 연구소 (site selection)
+   1) drag 4 data-layer cards onto the floating twin (habitat, routes, road, risk)
+   2) tap the AI analyser → scan → 3 candidates (A, B, C)
+   3) tap a candidate → virtual animals preview + comparison sheet → choose
+   The twin is the survey field drawn on a tilted plane (DOMMatrix M);
+   pointer positions are mapped back with M.inverse().
+   ===================================================================== */
+const LAYERS=[ {k:'hab',n:'서식지',em:'🌲'}, {k:'route',n:'동물 경로',em:'🐾'}, {k:'road',n:'도로·교통량',em:'🚗'}, {k:'risk',n:'위험 지점',em:'🚩'} ];
+/* candidate sites: nx on the road; scores 0..5 (cost bar = how affordable) */
+const SITES={
+ A:{n:'개울 골짜기',nx:.56,cost:3,costT:'보통',route:5,link:5,safe:4,stars:3,ai:92,
+    note:'고라니 경로가 모이고, 길 양쪽이 모두 숲이에요.',
+    res:[['owl','좋은 선택이야! 동물 경로가 모이고 길 양쪽이 모두 숲이라, 숲과 숲이 제대로 이어져.'],['owl','개울이 흐르는 골짜기라 땅 모양도 통로를 짓기에 알맞아.']]},
+ B:{n:'마을 옆 들판',nx:.33,cost:5,costT:'싸요',route:1,link:1,safe:2,stars:1,ai:31,
+    note:'가장 싸지만, 한쪽이 마을과 밭이에요.',
+    res:[['owl','공사비는 가장 싸. 그런데 한쪽이 마을과 밭이라, 동물이 건너가도 이어지는 숲이 없어.'],['owl','통로는 숲과 숲을 이어야 쓰여. 연구소에 다시 오면 언제든 다시 고를 수 있어.']]},
+ C:{n:'굽은 비탈길',nx:.80,cost:1,costT:'비싸요',route:4,link:3,safe:5,stars:2,ai:74,
+    note:'사고가 가장 많지만, 한쪽이 급경사예요.',
+    res:[['owl','사고가 가장 많은 곳이라 효과는 커. 하지만 한쪽이 급경사라 육교는 지을 수 없고 터널만 가능해.'],['owl','공사비도 많이 들어서 다른 시설에 쓸 예산이 줄어. 그래도 의미 있는 선택이야.']]}
+};
+const SITE_MAPX={A:.53,B:.36,C:.76};
+
+function M2Lab(){
+  const m2=S.m2; let S0=280, M=null, Mi=null, base=null, cards=[], drag=null, scan=-1, sel=null, orb={x:0,y:0,r:30}, dots=[], tw={cx:0,cy:0};
+  const step=()=>m2.layers.length<4?0:!m2.analyzed?1:2;
+  function layout(){
+    S0=Math.min(W*.94/1.26, H*.5/(.7*1.26)); tw={cx:W/2,cy:H*.3};
+    M=new DOMMatrix().translate(tw.cx,tw.cy).scale(1,.7).rotate(-18).translate(-S0/2,-S0/2); Mi=M.inverse();
+    orb={x:W*.86,y:Math.min(H*.66,tw.cy+S0*.62),r:Math.min(W,H)*.075};
+    const ch=Math.min(H*.2,120), cy=Math.min(H-ch/2-12,(orb.y+orb.r*2+H)/2), cw=(W-20)/4; cards=LAYERS.map((l,i)=>({...l,x:10+cw*i+cw/2,y:cy,w:cw-8,h:ch}));
+    base=document.createElement('canvas'); base.width=base.height=Math.ceil(S0*DPR); const x=base.getContext('2d'); x.scale(DPR,DPR);
+    drawOn(x,()=>drawField({x:0,y:0,w:S0,h:S0},{}));
+  }
+  const LR={x:0,y:0,get w(){return S0},get h(){return S0}};
+  const scr=(nx,ny)=>{ const p=M.transformPoint({x:nx*S0,y:ny*S0}); return [p.x,p.y]; };
+  function hud(){ const s=step();
+    setHud(`<span class="chip">${['🗂️ 카드를 끌어 트윈 위에 겹쳐요','🤖 AI 분석기를 눌러요','📍 후보를 눌러 비교하고 한 곳을 골라요'][s]}</span>`+(s===2?'<span class="chip note">AI는 제안만 해요. 정하는 건 우리예요</span>':''));
+    barExtra(`<span class="pill flat" id="bExtra">🗂️ ${m2.layers.length}/4</span>`); }
+  /* virtual animals for the preview: dots that walk along the GPS routes */
+  function makeDots(){ dots=[]; ROUTES.forEach((r,ri)=>{ for(let k=0;k<3;k++) dots.push({r:ri,t:k/3+ri*.1,flash:0,ok:0}); }); }
+  function along(pts,t){ const n=pts.length-1, f=(t%1)*n, i=Math.floor(f), u=f-i; const a=pts[i], b=pts[Math.min(n,i+1)]; return [lerp(a[0],b[0],u),lerp(a[1],b[1],u)]; }
+  function openSite(id){ sel=id; makeDots(); const s=SITES[id]; m2.viewed[id]=1; save();
+    const row=(em,lb,v,t)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="width:92px;font-family:var(--fd);font-size:14px">${em} ${lb}</span><div style="flex:1;height:12px;border-radius:8px;background:#e6ecdf;overflow:hidden"><i style="display:block;height:100%;width:${v*20}%;background:${v>=4?'#7fc49a':v>=3?'#ffd86f':'#ff9f80'};border-radius:8px"></i></div><span style="width:44px;text-align:right;font-family:var(--fd);font-size:13px;color:var(--ink2)">${t||v+'/5'}</span></div>`;
+    sheet(`후보 ${id} · ${s.n}`,`<div class="box" style="margin-bottom:6px">${id==='A'?'🤖 <b>AI 추천 1순위</b> · ':''}AI 점수 ${s.ai}점<br>${s.note}</div>
+      ${row('💰','비용',s.cost,s.costT)}${row('🐾','동물 경로',s.route)}${row('🌲','숲 연결',s.link)}${row('🛡️','안전 효과',s.safe)}
+      <p class="src" style="margin:6px 0 10px">트윈 위 점은 GPS 경로를 따라 움직이는 가상 동물이에요. 초록은 이 자리 통로를 쓸 수 있는 동물이에요.</p>
+      <button class="big" id="pick" style="width:100%">📍 여기로 정하기</button>`,()=>{ sel=null; });
+    $('#pick').onclick=()=>{ sfx.good(); closeSheetSilently(); choose(id); };
+  }
+  function choose(id){ const s=SITES[id]; m2.site=id; save();
+    talk([...s.res,['soli',id==='B'?'숲이 이어지지 않으면 엄마한테 갈 수 없어요…':'여기에 길이 생기면 엄마한테 갈 수 있겠죠?']],()=>{
+      unlockCard('twin'); const first=S.m[1].st!==2;
+      S.m[1]={st:2,stars:Math.max(s.stars,S.m[1].stars)}; if(S.m[2].st===0) S.m[2].st=1; S.mapAnim=first?1:-1; S.at='map'; save();
+      doneCard('🗺️',`후보 ${id} · ${s.n}`,s.stars,`섬 지도에 디지털 트윈 격자와 초록 깃발이 생겨요.${id!=='A'?' 연구소에서 언제든 다시 고를 수 있어요.':''}`,()=>go(MapScene())); });
+  }
+  return {
+    enter(){ S.at='m2'; save(); layout(); bar('mission','미션 2 · 디지털 트윈 연구소',`<span class="pill flat" id="bExtra">🗂️ ${m2.layers.length}/4</span>`); hud();
+      talkOnce('m2intro',[['owl','여기는 디지털 트윈 연구소야. 가운데 떠 있는 건 조사 구역을 컴퓨터 속에 똑같이 옮긴 쌍둥이 지도, 디지털 트윈이야.'],
+        ['owl','실제 땅 모양과 숲, 물길, 도로를 옮겨 와서, 공사 전에 여러 자리를 미리 비교해 볼 수 있어.'],
+        ['owl','미션 1에서 모은 자료를 카드에 담아 왔어. 하나씩 끌어서 트윈 위에 겹쳐 보자!']]); },
+    resize(){ layout(); },
+    _pt:(a,b)=>scr(a,b), _orb:()=>orb,
+    update(dt){ if(scan>=0){ scan+=dt/2.4; if(scan>=1){ scan=-1; m2.analyzed=1; save(); sfx.chime(); hud();
+          talk([['owl','AI가 위험도와 숲의 연결을 계산해서 후보지 세 곳을 찾았어.'],['owl','AI는 계산한 결과를 제안할 뿐이야. 정하는 건 우리지. 후보를 하나씩 눌러 비교해 봐!']]); } }
+      if(sel) for(const d of dots){ const r=ROUTES[d.r]; const before=along(r.pts,d.t); d.t+=dt*.06; const after=along(r.pts,d.t);
+        const fa=before[1]-roadN(before[0]), fb=after[1]-roadN(after[0]); if(fa*fb<0){ d.flash=1; d.ok=Math.abs(after[0]-SITES[sel].nx)<.07; } d.flash=Math.max(0,d.flash-dt*.8); } },
+    draw(){
+      // lab room
+      const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#eef0fb'); bg.addColorStop(1,'#e3e9f6'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+      for(let x=20;x<W;x+=W/6) Ln(x,0,x,H*.62,'rgba(160,170,210,.12)',2);
+      const fl=orb.y+orb.r*.9; RR(0,fl,W,H-fl,0,'#dfe3ef'); E(tw.cx,fl,S0*.4,S0*.07,'rgba(120,130,190,.25)',0,1);
+      RR(tw.cx-S0*.16,fl-S0*.05,S0*.32,S0*.08,8,'#c9cfe6',0); const pg=g.createLinearGradient(0,tw.cy+S0*.4,0,fl); pg.addColorStop(0,'rgba(127,214,255,0)'); pg.addColorStop(1,'rgba(127,214,255,.35)'); g.fillStyle=pg; g.beginPath(); g.moveTo(tw.cx-S0*.14,fl-S0*.05); g.lineTo(tw.cx-S0*.4,tw.cy+S0*.3); g.lineTo(tw.cx+S0*.4,tw.cy+S0*.3); g.lineTo(tw.cx+S0*.14,fl-S0*.05); g.fill();
+      // twin plane
+      g.save(); g.setTransform(new DOMMatrix([DPR,0,0,DPR,0,0]).multiply(M));
+      g.save(); g.globalAlpha=.94; g.drawImage(base,0,0,S0,S0); g.restore();
+      const L=m2.layers, R0={x:0,y:0,w:S0,h:S0};
+      if(L.includes('hab')){ g.save(); g.globalAlpha=.35;
+        g.beginPath(); g.moveTo(0,0); g.lineTo(S0,0); for(let k=1;k>=0;k-=.02) g.lineTo(k*S0,(roadN(k)-.05)*S0); g.closePath(); g.fillStyle='#2f9e5a'; g.fill();
+        g.beginPath(); g.moveTo(0,S0); g.lineTo(S0,S0); for(let k=1;k>=0;k-=.02) g.lineTo(k*S0,(roadN(k)+.05)*S0); g.closePath(); g.fillStyle='#38a3a0'; g.fill();
+        g.globalAlpha=.6; RR(.22*S0,.6*S0,.22*S0,.32*S0,10,'#9a9aa6'); E(.81*S0,.36*S0,.1*S0,.08*S0,'#a5734a',0,1); g.restore(); }
+      if(L.includes('road')){ for(let i=0;i<8;i++){ g.beginPath(); for(let k=i/8;k<=(i+1)/8+.001;k+=.01) g.lineTo(k*S0,roadN(k)*S0); g.lineWidth=S0*.05; g.lineCap='butt'; g.strokeStyle=FAST[i]?'rgba(255,90,90,.75)':'rgba(255,205,70,.8)'; g.stroke(); } }
+      if(L.includes('route')) ROUTES.forEach(rt=>{ g.beginPath(); rt.pts.forEach(([a,b],j)=>j?g.lineTo(a*S0,b*S0):g.moveTo(a*S0,b*S0)); g.lineWidth=2.5; g.lineJoin='round'; g.strokeStyle=rt.col; g.stroke(); });
+      if(L.includes('risk')) for(const i of HOT){ const k=(i+.5)/8; g.save(); g.globalAlpha=.25+.15*Math.sin(T*4+i); E(k*S0,roadN(k)*S0,S0*.07,S0*.07,'#ff3b3b',0,1); g.restore(); }
+      // cyan grid + scan line
+      g.save(); g.globalAlpha=.35; for(let k=0;k<=10;k++){ Ln(k*S0/10,0,k*S0/10,S0,'#7fd6ff',1); Ln(0,k*S0/10,S0,k*S0/10,'#7fd6ff',1); } g.restore();
+      if(scan>=0){ const x=scan*S0; const gr=g.createLinearGradient(x-40,0,x,0); gr.addColorStop(0,'rgba(127,214,255,0)'); gr.addColorStop(1,'rgba(127,214,255,.7)'); g.fillStyle=gr; g.fillRect(x-40,0,40,S0); Ln(x,0,x,S0,'#fff',2); }
+      rr(0,0,S0,S0,14); g.lineWidth=3; g.strokeStyle='rgba(127,214,255,.9)'; g.stroke();
+      g.restore();
+      // labels in screen space (not tilted)
+      if(m2.layers.includes('hab')){ const a=scr(.3,.15), b=scr(.7,.85), c=scr(.33,.75), d=scr(.9,.25); label('솔숲',a[0],a[1],11.5); label('개울 습지',b[0],b[1],11.5); label('마을·밭',c[0],c[1],11.5,'#666'); label('급경사',d[0],d[1],11.5,'#7a4a28'); }
+      // virtual animals (preview)
+      if(sel) for(const d of dots){ const [nx,ny]=along(ROUTES[d.r].pts,d.t); const [x,y]=scr(nx,ny); const c=d.flash>0?(d.ok?'#2fbf71':'#ff4d4d'):'#ffffff'; E(x,y,4.5+d.flash*3,4.5+d.flash*3,c); }
+      // candidates
+      if(m2.analyzed||scan>=0&&scan>.9) for(const id of 'ABC'){ const s=SITES[id], [x,y]=scr(s.nx,roadN(s.nx)); const on=sel===id||m2.site===id;
+        Ln(x,y,x,y-30,'#5b6a92',2); E(x,y,5,3,'#5b6a92',0,1);
+        E(x,y-38,15,15,on?'#7fc49a':id==='A'?'#ffd86f':'#fff'); txt(id,x,y-37,16,'#3d4a3e');
+        if(id==='A') label('AI 추천',x,y-64,11,'#5b4636','#fff1c9');
+        if(m2.site===id) emoji('🚩',x+16,y-50,14); }
+      // AI analyser orb
+      const s1=step(); g.save(); if(s1===0) g.globalAlpha=.45;
+      RR(orb.x-orb.r*.8,orb.y+orb.r*.6,orb.r*1.6,orb.r*.5,6,'#9aa3c4',0);
+      const og=g.createRadialGradient(orb.x-orb.r*.3,orb.y-orb.r*.3,2,orb.x,orb.y,orb.r); og.addColorStop(0,'#ffffff'); og.addColorStop(1,s1===1?`hsl(${190+Math.sin(T*3)*20},90%,70%)`:'#b9c6e8'); E(orb.x,orb.y,orb.r,orb.r,og);
+      eye(orb.x-orb.r*.3,orb.y,orb.r*.12,{happy:scan>=0}); eye(orb.x+orb.r*.3,orb.y,orb.r*.12,{happy:scan>=0}); g.restore();
+      label(s1===0?'AI 분석기 🔒':'AI 분석기',orb.x,orb.y+orb.r*1.45,11.5); if(s1===1) twinkle(orb.x+orb.r*.8,orb.y-orb.r*.8,9);
+      drawChar('owl',W*.13,orb.y+orb.r*1.2,48);
+      // layer cards
+      for(const c of cards){ const placed=m2.layers.includes(c.k), held=drag&&drag.c===c; if(held) continue;
+        g.save(); if(placed) g.globalAlpha=.4; RR(c.x-c.w/2,c.y-c.h/2,c.w,c.h,14,'#fff',0); emoji(c.em,c.x,c.y-c.h*.12,c.h*.3); txt(c.n,c.x,c.y+c.h*.28,12.5,'#3d4a3e'); if(placed) emoji('✅',c.x+c.w*.33,c.y-c.h*.36,14); g.restore();
+        if(!placed&&step()===0&&m2.layers.length===0&&c===cards[0]) emoji('👆',c.x+10,c.y-c.h*.6+Math.sin(T*5)*4,22); }
+      if(drag){ const c=drag.c; RR(drag.x-c.w/2,drag.y-c.h/2,c.w,c.h,14,'#fff8d8',0); emoji(c.em,drag.x,drag.y-c.h*.12,c.h*.3); txt(c.n,drag.x,drag.y+c.h*.28,12.5,'#3d4a3e'); }
+      fxDraw();
+    },
+    down(x,y){
+      for(const c of cards){ if(Math.abs(x-c.x)<c.w/2&&Math.abs(y-c.y)<c.h/2){ if(m2.layers.includes(c.k)){ toast('이미 겹친 자료예요'); return; } drag={c,x,y}; sfx.tap(); return; } }
+      if(dist(x,y,orb.x,orb.y)<orb.r*1.3){ const s=step(); if(s===0){ sfx.bad(); toast('🔒 자료 카드 네 장을 먼저 겹쳐요'); } else if(scan<0){ sfx.tap(); scan=0; m2.analyzed=0; hud(); } return; }
+      if(m2.analyzed){ for(const id of 'ABC'){ const [px,py]=scr(SITES[id].nx,roadN(SITES[id].nx)); if(dist(x,y,px,py-38)<28){ sfx.tap(); openSite(id); return; } } }
+    },
+    move(x,y){ if(drag){ drag.x=x; drag.y=y; } },
+    up(x,y){ if(!drag) return; const c=drag.c; drag=null; const p=Mi.transformPoint({x,y});
+      if(p.x>-30&&p.x<S0+30&&p.y>-30&&p.y<S0+30){ m2.layers.push(c.k); save(); sfx.good(); fx('star',x,y,8); hud();
+        const msg={hab:'숲은 초록, 습지는 청록, 마을·밭은 회색이에요.',route:'GPS 목걸이 3마리의 이동 경로예요.',road:'빨강은 차가 빠른 구간, 노랑은 느린 구간이에요.',risk:'미션 1에서 찾은 위험 지점 세 곳이에요.'}[c.k]; toast(c.em+' '+msg,3000);
+        if(m2.layers.length===4) setTimeout(()=>talk([['owl','자료가 다 겹쳐졌어! 따로 볼 땐 몰랐던 것이 한눈에 보이지?'],['owl','이제 AI 분석기를 눌러서 위험도와 숲의 연결을 계산해 달라고 하자.']]),900);
+      } else toast('트윈 위에 놓아요'); }
+  };
+}
+/* =====================================================================
+   p5c · MISSION 3 — 생태통로 건설 타이쿤
+   Phases (S.m3.phase):
+     plan   : pick passage type + slot on the road, draw fences, place facilities (budget)
+     build  : 5 hands-on steps (clear → foundation → structure → soil & plants → ribbon)
+     run    : 3 nights; animals use the passage, turn back at fences, or cross the road
+     result : score sheet, eco-point upgrades, run again / redesign / finish
+   Grid: 9 columns × 7 rows. Row 3 is the road; rows 2 and 4 touch the road edge.
+   Score model: per-species use chance =
+     type suitability × slot position × site link × fence × vegetation (+ cover/pond/screen bonuses)
+   ===================================================================== */
+const GC=9, GR=7, ROADR=3, EQUIP='8,6';
+const SP3=[ // species weight on the island and suitability for each passage type
+ {a:'gorani',n:'고라니',w:.32,ov:1,tu:.45,shy:0,small:0},
+ {a:'raccoon',n:'너구리',w:.2,ov:.7,tu:1,shy:0,small:1},
+ {a:'leopard',n:'삵',w:.14,ov:.8,tu:.9,shy:1,small:1},
+ {a:'marten',n:'담비',w:.1,ov:.9,tu:.6,shy:1,small:1},
+ {a:'toad',n:'두꺼비',w:.12,ov:.3,tu:.8,shy:0,small:1},
+ {a:'squirrel',n:'다람쥐',w:.12,ov:.9,tu:.4,shy:0,small:1}];
+const SITE3={ A:{best:4,link:1,ov:60,tu:35}, B:{best:2,link:.45,ov:50,tu:30}, C:{best:6,link:.85,ov:0,tu:50} };
+const ITEM={ // facility catalogue: cost (budget), where it can go
+ fence:{n:'울타리',em:'🚧',c:1,tip:'도로 가장자리를 따라 끌어서 세워요. 통로 입구까지 끊김 없이 이어야 해요.'},
+ tree:{n:'나무',em:'🌳',c:2,tip:'통로 입구 가까이 심으면 숨을 곳이 이어져서 동물이 안심해요.'},
+ shrub:{n:'덤불',em:'🌿',c:1,tip:'키 작은 덤불은 작은 동물이 숨어서 다가오는 길이 돼요.'},
+ cover:{n:'은신처',em:'🪵',c:3,tip:'통나무와 돌무더기는 너구리·삵·다람쥐가 쉬어 가는 곳이에요.'},
+ pond:{n:'웅덩이',em:'💧',c:3,tip:'두꺼비 같은 양서류가 통로 가까이 오게 해요.'},
+ sign:{n:'안내판',em:'🪧',c:2,tip:'사람이 통로에 드나들지 않게 알려서 동물을 덜 방해해요.'},
+ screen:{n:'방음벽',em:'🔇',c:5,tip:'육교 양옆에 세워 차 불빛과 소음을 막아요. 겁 많은 동물이 더 잘 건너요.'},
+ soil:{n:'흙 바닥',em:'🟫',c:3,tip:'터널 바닥에 흙을 깔면 두꺼비와 작은 동물이 더 잘 지나가요.'},
+ erase:{n:'치우기',em:'🧹',c:0,tip:'놓은 시설을 눌러 치우면 예산이 돌아와요.'} };
+const BSTEPS=['부지 정리','기초 공사','구조물 설치','흙·식생 덮기','완공'];
+const UPG={ fence:{n:'울타리 이어 붙이기',em:'🚧',p:3}, grow:{n:'나무 무럭무럭 키우기',em:'🌳',p:3}, wide:{n:'통로 넓히기',em:'↔️',p:4}, toad:{n:'두꺼비 작은 터널 추가',em:'🐸',p:4} };
+
+function m3Fresh(){ return {type:null,slot:null,items:{},fn:Array(GC).fill(0),fs:Array(GC).fill(0),addon:{screen:0,soil:0},phase:'plan',bstep:0,score:0,use:0,runs:0,pts:0,upg:{},best:0}; }
+function m3(){ if(!S.m3) S.m3=m3Fresh(); return S.m3; }
+function passCost(t){ const s=SITE3[S.m2.site||'A']; return t==='ov'?s.ov:s.tu; }
+function spent(){ const d=m3(); let c=d.type?passCost(d.type):0; for(const k in d.items) c+=ITEM[d.items[k]].c; c+=(d.fn.reduce((a,b)=>a+b,0)+d.fs.reduce((a,b)=>a+b,0))*ITEM.fence.c; if(d.addon.screen) c+=ITEM.screen.c; if(d.addon.soil) c+=ITEM.soil.c; return c; }
+/* fence segments that run unbroken outward from the passage (both sides, both edges, up to 3 columns) */
+function fenceContig(d){ let n=0; for(const arr of [d.fn,d.fs]) for(const dir of [-1,1]) for(let k=1;k<=3;k++){ const c=d.slot+dir*k; if(c<0||c>=GC) { n++; continue; } if(arr[c]||d.upg.fence) n++; else break; } return n; }
+/* per-species use chance and overall connection score (0..100) */
+function m3Model(){ const d=m3(); if(d.type==null||d.slot==null) return {score:0,u:{}};
+  const st=SITE3[S.m2.site||'A'], dpos=Math.abs(d.slot-st.best), pos=dpos===0?1:dpos<=2?.6:.35;
+  const fenceF=.4+.6*(fenceContig(d)/12);
+  let veg=0, cover=0, pond=0, sign=0;
+  for(const k in d.items){ const [c,r]=k.split(',').map(Number), it=d.items[k], near=Math.abs(c-d.slot);
+    if((it==='tree'||it==='shrub')&&near<=1) veg+=it==='tree'?1:.6; if(it==='cover'&&near<=2) cover++; if(it==='pond'&&near<=2) pond++; if(it==='sign'&&near<=2) sign=1; }
+  const vegF=d.upg.grow?1:.65+.35*Math.min(1,veg/5);
+  const u={}; let sum=0;
+  for(const s of SP3){ let suit=(d.type==='ov'?s.ov:s.tu)+(d.upg.wide?.1:0);
+    if(d.type==='tu'&&d.addon.soil&&s.small) suit+=.12;
+    let p=suit*pos*st.link*fenceF*vegF;
+    if(s.small) p+=.12*Math.min(1,cover/2)*pos*st.link;
+    if(s.a==='toad'&&(pond||d.upg.toad)) p+=(d.upg.toad?.35:.2)*st.link;
+    if(s.shy&&d.type==='ov'&&d.addon.screen) p+=.12*pos*st.link;
+    p+=sign*.03; u[s.a]=clamp(p,0,1); sum+=s.w*u[s.a]; }
+  return {score:Math.round(sum*100),u,fenceF,vegF,pos}; }
+/* one short hint about the weakest part of the design */
+function m3Hint(md){ const d=m3(); const st=SITE3[S.m2.site||'A'];
+  if(md.pos<1) return '통로가 동물이 다니는 길(초록 화살표)에서 떨어져 있어요. 자리를 옮겨 보세요.';
+  if(md.fenceF<.75) return '울타리가 짧아서 많은 동물이 입구를 못 찾고 도로로 갔어요. 통로 양옆으로 울타리를 이어 보세요.';
+  if(md.vegF<.85) return '통로 입구 가까이에 나무와 덤불이 부족해요. 숨을 곳이 이어져야 안심하고 건너요.';
+  if(st.link<1) return '이 자리는 숲이 한쪽만 이어져서 점수에 한계가 있어요. 연구소에서 자리를 다시 고를 수도 있어요.';
+  return '아주 잘 지었어요! 이제 통로를 꾸준히 돌보는 일이 남았어요.'; }
+
+function M3Build(){
+  const d=m3(); let G, tools=[], tool=null, drag=null, eq=null, tray=[], bst={}, run=null, cars=[{x:0,v:70,dir:1},{x:.6,v:-55,dir:-1}];
+  const site=S.m2.site||'A';
+  function layout(){ const top=92, bot=d.phase==='plan'?128:d.phase==='build'?110:64; const cw=(W-16)/GC, ch=Math.min((H-top-bot-8)/GR,cw*1.9);
+    G={x:8,y:top+Math.max(0,(H-top-bot-8-ch*GR)/2),cw,ch};
+    const tl=['ov','tu','fence','tree','shrub','cover','pond','sign',d.type==='tu'?'soil':'screen','erase'], tw=(W-16)/5, th=54;
+    tools=tl.map((k,i)=>({k,x:8+tw*(i%5)+tw/2,y:H-bot+6+th*Math.floor(i/5)+th/2,w:tw-6,h:th-6}));
+    eq={x:G.x+G.cw*8.5,y:G.y+G.ch*6.5}; }
+  const cx=c=>G.x+G.cw*(c+.5), cy=r=>G.y+G.ch*(r+.5);
+  const cellAt=(x,y)=>[Math.floor((x-G.x)/G.cw),Math.floor((y-G.y)/G.ch)];
+  const budget=()=>100-spent();
+  function hud(){ const md=m3Model(); const prog=d.phase==='plan'?0:d.phase==='build'?Math.round(d.bstep/5*100):100;
+    setHud(`<span class="chip ${budget()<10?'hot':''}">💰 예산 ${budget()}</span><span class="chip">🏗️ ${prog}%</span><span class="chip">🌿 연결 ${md.score}${d.phase==='plan'?' (예상)':''}</span><span class="chip">🐾 이용률 ${d.runs?d.use+'%':'–'}</span>`+
+      `<span class="chip note">${d.phase==='plan'?(d.type==null?'① 통로를 골라 도로 위 자리에 놓아요':'② 울타리·나무·은신처를 놓고, 굴착기를 눌러 공사를 시작해요'):d.phase==='build'?'공사 '+(d.bstep+1)+'단계 · '+['돌과 그루터기를 눌러 치워요','통로 자리를 꾹 눌러 콘크리트를 부어요','아래 조각을 끌어 빛나는 자리에 놓아요',(d.type==='tu'?'터널 입구 둘레를 문질러 흙을 다지고 풀을 심어요':'다리 위를 문질러 흙을 깔고 풀을 심어요'),'리본을 눌러 완공해요'][d.bstep]:d.phase==='run'?'밤마다 동물들이 어떻게 움직이는지 지켜봐요':'결과를 확인하고 업그레이드해 봐요'}</span>`); }
+  function canPlace(c,r){ return c>=0&&c<GC&&r>=0&&r<GR&&r!==ROADR&&`${c},${r}`!==EQUIP&&!(d.slot!=null&&c===d.slot&&(r===2||r===4)); }
+  /* ---------- build steps setup ---------- */
+  function setupStep(){ const pc=d.slot; bst={};
+    if(d.bstep===0){ const r=rng(7); bst.deb=[]; for(let i=0;i<6;i++) bst.deb.push({x:cx(pc)+(r()-.5)*G.cw*1.1,y:G.y+G.ch*(2.1+r()*2.8),kind:r()>.5?'rock':'stump',gone:0}); }
+    if(d.bstep===1) bst.fill=0;
+    if(d.bstep===2){ bst.tg=[2,3,4].map(r=>({x:cx(pc),y:cy(r),on:0})); tray=[0,1,2].map(i=>({x:W*(.25+i*.25),y:H-55,hx:W*(.25+i*.25),hy:H-55,used:0})); }
+    if(d.bstep===3){ bst.cov=[]; const r2=rng(5);
+      if(d.type==='ov'){ for(let r=0;r<3;r++) for(let k=0;k<3;k++) bst.cov.push({x:cx(pc)+(k-1)*G.cw*.36,y:G.y+G.ch*(2.9+r*.62),on:0,f:r2()}); }   // whole deck of the bridge
+      else { for(const side of [-1,1]){ const my=mouthY(side);                                                                             // only around the two tunnel mouths, never on the road
+        for(let k=0;k<5;k++){ const a=(k/4-.5)*Math.PI*.8; bst.cov.push({x:cx(pc)+Math.sin(a)*G.cw*.55,y:my+side*Math.cos(a)*G.ch*.34,on:0,f:r2()}); } } } }
+    hud(); }
+  function nextStep(){ sfx.good(); fx('star',cx(d.slot),cy(3),10); d.bstep++; save();
+    if(d.bstep>=5){ d.phase='run'; save(); layout(); unlockCard(d.type==='ov'?'overpass':'tunnel'); if(fenceContig(d)>0) unlockCard('fence');
+      talk([['owl','완공이야! 수고했어, 조사단원.'],['owl','이제 밤이 되면 동물들이 통로를 쓰는지 사흘 밤 동안 지켜보자.']],startRun); }
+    else setupStep(); }
+  /* ---------- operation (3 nights) ---------- */
+  function startRun(){ const md=m3Model(); run={t:0,night:1,spawned:0,an:[],used:0,back:0,risk:0,md,dark:0,end:false}; hud(); }
+  function spawn(){ const md=run.md; let r=Math.random(), s=SP3[0]; for(const q of SP3){ if((r-=q.w)<0){ s=q; break; } }
+    const north=Math.random()<.5, c=Math.floor(Math.random()*GC), y0=north?G.y+G.ch*.4:G.y+G.ch*6.6, y1=north?G.y+G.ch*6.6:G.y+G.ch*.4;
+    const eN=north?2:4, edgeY=north?G.y+G.ch*3:G.y+G.ch*4, fenceHere=(north?d.fn:d.fs)[c]||(d.upg.fence&&Math.abs(c-d.slot)<=3&&c!==d.slot);
+    const x0=cx(c), pts=[[x0,y0]]; let res;
+    if(Math.random()<md.u[s.a]){ res='use'; pts.push([x0,cy(eN)],[cx(d.slot),cy(eN)],[cx(d.slot),cy(north?4:2)],[cx(d.slot),y1]); }
+    else if(fenceHere){ res='back'; pts.push([x0,edgeY+(north?-G.ch*.35:G.ch*.35)],[x0+G.cw*.3,y0]); }
+    else { res='risk'; pts.push([x0,edgeY-(north?G.ch*.3:-G.ch*.3)],[x0,y1]); }
+    run.an.push({s,pts,i:0,x:pts[0][0],y:pts[0][1],res,flag:0,flip:0}); run.spawned++; }
+  function stepRun(dt){ run.t+=dt; run.dark=Math.min(1,run.dark+dt);
+    const per=8; if(run.spawned<run.night*per&&run.t>(run.spawned-(run.night-1)*per)*.45+ (run.night-1)*0+.3) spawn();
+    for(const a of run.an){ if(a.done) continue; const [tx,ty]=a.pts[a.i+1]||a.pts[a.i]; const sp=G.ch*(a.s.a==='toad'?2.2:3.4)*dt, dx=tx-a.x, dy=ty-a.y, L=Math.hypot(dx,dy);
+      if(dx) a.flip=dx<0; if(L<sp){ a.x=tx; a.y=ty; a.i++;
+        if(a.res==='risk'&&a.i===1){ run.risk++; floatText('⚠️ 도로 횡단',a.x,a.y,'#e5484d'); sfx.bad(); }
+        if(a.res==='back'&&a.i===1){ run.back++; floatText('↩ 울타리',a.x,a.y,'#7a5a46'); }
+        if(a.res==='use'&&a.i===3){ run.used++; fx('heart',a.x,a.y,3); sfx.pop(); if(a.s.a==='squirrel') unlockCard('squirrel'); }
+        if(a.i>=a.pts.length-1) a.done=1; }
+      else { a.x+=dx/L*sp; a.y+=dy/L*sp; } }
+    const allDone=run.an.every(a=>a.done);
+    if(run.spawned>=run.night*per&&allDone){ if(run.night<3){ run.night++; run.an=[]; run.t=0; run.spawned=(run.night-1)*per; } else if(!run.end){ run.end=true; finishRun(); } } }
+  function finishRun(){ const tot=run.used+run.back+run.risk; d.use=Math.round(run.used/Math.max(1,tot)*100); d.score=run.md.score; d.runs++; d.pts+=Math.round(d.score/12); d.best=Math.max(d.best,d.score); d.phase='result'; save(); hud(); showResult(); }
+  function showResult(){ const md=m3Model(), stars=d.best>=75?3:d.best>=50?2:1;
+    const up=Object.entries(UPG).filter(([k])=>!d.upg[k]&&!(k==='toad'&&d.type==='tu'&&d.addon.soil&&false)).map(([k,u])=>`<button class="pill" data-u="${k}" style="margin:3px">${u.em} ${u.n} · 🌱${u.p}</button>`).join('');
+    sheet('🌙 사흘 밤 운영 결과',`<div class="box"><b>🌿 생태 연결 점수 ${d.score}</b> · 🐾 통로 이용률 ${d.use}%<br>${run?`🌉 통로 이용 ${run.used} · ↩ 울타리에서 돌아감 ${run.back} · ⚠️ 도로 횡단 ${run.risk}`:''}</div>
+      <p style="margin:8px 0">🦉 ${m3Hint(md)}</p>
+      <div class="box" style="background:#eef7ff"><b>🌱 생태 포인트 ${d.pts}</b>로 업그레이드해요<br>${up||'모든 업그레이드를 마쳤어요!'}</div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="pill" id="rRun" style="flex:1;justify-content:center">🌙 다시 운영</button><button class="pill" id="rRe" style="flex:1;justify-content:center">✏️ 다시 설계</button></div>
+      <button class="big" id="rDone" style="width:100%;margin-top:10px">✅ 이대로 완료 (${'★'.repeat(stars)})</button>`);
+    $('#shB').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ const k=b.dataset.u, u=UPG[k]; if(d.pts<u.p){ sfx.bad(); toast('🌱 생태 포인트가 모자라요. 다시 운영하면 더 모여요'); return; } d.pts-=u.p; d.upg[k]=1; save(); sfx.good(); toast(`${u.em} ${u.n} 완료! 예상 연결 점수 ${m3Model().score}`); hud(); showResult(); });
+    $('#rRun').onclick=()=>{ sfx.tap(); closeSheetSilently(); d.phase='run'; save(); layout(); startRun(); };
+    $('#rRe').onclick=()=>{ sfx.tap(); closeSheetSilently(); const keep={runs:d.runs,best:d.best,pts:d.pts}; S.m3=Object.assign(m3Fresh(),keep); save(); go(M3Build()); };
+    $('#rDone').onclick=()=>{ sfx.tap(); closeSheetSilently(); finishM3(stars); }; }
+  function finishM3(stars){ talk([['owl','멋진 생태통로가 생겼어! 숲과 숲이 다시 이어졌어.'],['soli','저기로 가면 엄마한테 갈 수 있어요! 그런데… 아직 조금 무서워요.'],
+      ['owl','통로를 못 찾고 도로로 나오는 친구도 아직 있어. 다음엔 도로 쪽에서 동물을 지키는 장치를 만들자.']],()=>{
+      const first=S.m[2].st!==2; S.m[2]={st:2,stars:Math.max(stars,S.m[2].stars)}; if(S.m[3].st===0) S.m[3].st=1; S.mapAnim=first?2:-1; S.at='map'; save();
+      doneCard(d.type==='ov'?'🌉':'🕳️','생태통로 완공!',stars,`섬 지도의 도로 위에 ${d.type==='ov'?'초록 육교':'터널 입구'}가 생겨요.`,()=>go(MapScene())); }); }
+
+  /* ---------- drawing ---------- */
+  function mouthY(side){ return side<0?G.y+G.ch*2.95:G.y+G.ch*4.05; }
+  /* earth bank around a tunnel mouth (outward half-moon). col = soil or turf */
+  function bank(x,side,col,edge){ const my=mouthY(side); g.beginPath(); g.ellipse(x,my,G.cw*.82,G.ch*.6,0,side<0?Math.PI:0,side<0?Math.PI*2:Math.PI); g.closePath();
+    g.lineWidth=LW*2; g.strokeStyle=edge; g.stroke(); g.fillStyle=col; g.fill(); }
+  function mouth(x,side,w){ const my=mouthY(side); g.beginPath(); g.ellipse(x,my,w*.4,G.ch*.28,0,0,Math.PI*2); g.fillStyle='#4b4250'; g.fill();
+    g.beginPath(); g.ellipse(x,my,w*.4,G.ch*.28,0,side<0?Math.PI:0,side<0?Math.PI*2:Math.PI); g.lineWidth=4; g.strokeStyle='#8a8090'; g.stroke(); }
+  /* one tuft of grass (k = 0..1 growth) */
+  function tuft(x,y,r,k,f){ if(k<=0) return; const rr2=r*k;
+    for(let b=0;b<5;b++){ const ox=(b-2)*rr2*.32, lean=(b-2)*rr2*.18; g.beginPath(); g.moveTo(x+ox-rr2*.09,y); g.quadraticCurveTo(x+ox+lean*.4,y-rr2*.6,x+ox+lean,y-rr2*(.75+.25*((b*7+f*10|0)%3)/2)); g.quadraticCurveTo(x+ox+lean*.2,y-rr2*.5,x+ox+rr2*.09,y); g.fillStyle=b%2?'#6fbf84':'#59a96f'; g.fill(); }
+    if(f>.6) { const fx2=x+(f>.8?rr2*.35:-rr2*.3), fy=y-rr2*.85; for(let i=0;i<5;i++){ const an=i/5*Math.PI*2; E(fx2+Math.cos(an)*2.6*k,fy+Math.sin(an)*2.6*k,2.2*k,2.2*k,f>.8?'#fff':'#ffb3c4',0,1); } E(fx2,fy,1.8*k,1.8*k,'#ffd86f',0,1); } }
+  function drawPassage(stage){ const pc=d.slot; if(pc==null) return; const x=cx(pc), w=G.cw*(d.type==='ov'?1.25:.9)*(d.upg.wide?1.15:1), y2=G.y+G.ch*2.55, y4=G.y+G.ch*4.45;
+    const ghost=stage<0; g.save(); if(ghost){ g.globalAlpha=.55; g.setLineDash([6,5]); }
+    if(d.type==='ov'){ if(stage>=1||ghost){ RR(x-w/2,y2,w,y4-y2,10,stage>=3?'#9fd4a2':'#d9d3c7',0); }
+      if(stage>=2){ Ln(x-w/2,y2+6,x-w/2,y4-6,'#8a8f99',4); Ln(x+w/2,y2+6,x+w/2,y4-6,'#8a8f99',4); }
+      if(stage>=3&&d.addon.screen){ RR(x-w/2-5,G.y+G.ch*3,5,G.ch,2,'#a9c2d9'); RR(x+w/2,G.y+G.ch*3,5,G.ch,2,'#a9c2d9'); }
+      if(stage>=4){ /* deck greenery = the soil/grass layer laid in build step 4 (not the player's placed trees, which stay in their own cells). Kept low so it reads as part of the bridge. */
+        const sc=m3Model().score; g.save(); rr(x-w/2+3,y2+3,w-6,y4-y2-6,8); g.clip();
+        for(let r=0;r<3;r++) for(let k=0;k<3;k++) tuft(x+(k-1)*G.cw*.36,G.y+G.ch*(2.9+r*.62)+G.ch*.12,G.cw*.17,1,((r*3+k)*37%10)/10);
+        if(sc>=50) for(const r of [3.05,3.85]) bush(x-w*.2,G.y+G.ch*r,G.cw*.3);
+        if(sc>=75||d.upg.grow) for(const r of [3.45,4.25]) bush(x+w*.2,G.y+G.ch*r,G.cw*.28);
+        g.restore(); }
+      if(ghost){ rr(x-w/2,y2,w,y4-y2,10); g.lineWidth=2; g.strokeStyle='#5b6a92'; g.stroke(); } }
+    else { const ow=w*.8; if(stage>=4&&!ghost) for(const side of [-1,1]){ bank(x,side,'#a8dba9','#7fb98a'); const my=mouthY(side); for(let k=0;k<5;k++){ const a=(k/4-.5)*Math.PI*.8; tuft(x+Math.sin(a)*G.cw*.55,my+side*Math.cos(a)*G.ch*.36+G.ch*.08,G.cw*.2,1,((k*37+(side>0?3:0))%10)/10); } }
+      for(const yy of [G.y+G.ch*3-G.ch*.05,G.y+G.ch*4+G.ch*.05]){ if(stage>=1||ghost){ g.beginPath(); g.ellipse(x,yy,ow/2,G.ch*.28,0,0,Math.PI*2); g.fillStyle=stage>=2?'#4b4250':'#cfc6b8'; g.fill(); if(ghost){ g.lineWidth=2; g.strokeStyle='#5b6a92'; g.stroke(); } } }
+      if(stage>=2){ g.save(); g.globalAlpha=.35; RR(x-ow/2,G.y+G.ch*3,ow,G.ch,6,'#6b6070'); g.restore(); }
+      if(stage>=3&&d.addon.soil){ E(x,G.y+G.ch*4+G.ch*.05,ow*.3,G.ch*.1,'#a67650',0,1); }
+      if(stage>=4&&!ghost) for(const side of [-1,1]){ const yy=mouthY(side); g.beginPath(); g.ellipse(x,yy,ow/2,G.ch*.28,0,side<0?Math.PI:0,side<0?Math.PI*2:Math.PI); g.lineWidth=4; g.strokeStyle='#8a8090'; g.stroke(); } }
+    g.restore(); }
+  function drawItem(k,x,y){ const s=Math.min(G.cw,G.ch);
+    if(k==='tree') tree(x,y+s*.4,s*.85,(x*7|0)%2===0); if(k==='shrub') bush(x,y+s*.3,s*.55);
+    if(k==='cover'){ RR(x-s*.38,y,s*.76,s*.2,6,'#a67650',0); E(x-s*.38,y+s*.1,s*.1,s*.1,'#c9a27a'); E(x+s*.2,y-s*.08,s*.15,s*.11,'#b9b4ab'); E(x+s*.32,y+s*.05,s*.12,s*.09,'#a9a39a'); }
+    if(k==='pond'){ E(x,y+s*.1,s*.4,s*.22,'#9fd8f0'); E(x-s*.12,y+s*.05,s*.08,s*.04,'#fff',0,1); }
+    if(k==='sign'){ Ln(x,y+s*.35,x,y-s*.05,'#7a5a46',3); RR(x-s*.3,y-s*.3,s*.6,s*.3,4,'#ffe7a8',0); txt('출입 자제',x,y-s*.15,s*.13,'#6b5a3a'); } }
+  function drawGround(){ const st=site;
+    for(let r=0;r<GR;r++) for(let c=0;c<GC;c++){ if(r===ROADR) continue; let col=r<ROADR?'#b4e0b6':'#cdebb8';
+      if(st==='B'&&r>ROADR) col=c<5?'#f4e2a6':'#e6eccf'; if(st==='C'&&r<2&&c>=5) col='#dccfbb';
+      RR(G.x+G.cw*c,G.y+G.ch*r,G.cw+.5,G.ch+.5,0,col); }
+    // background scenery per site
+    const r1=rng(31); for(let i=0;i<10;i++){ const c=Math.floor(r1()*GC), r=Math.floor(r1()*2); if(st==='C'&&c>=5) continue; tree(G.x+G.cw*(c+r1()),G.y+G.ch*(r+.9),G.ch*.5,r1()>.4,'#86c99a',.55); }
+    if(st==='B') for(const c of [1,3]) { const x=cx(c), y=cy(6); RR(x-12,y-10,24,16,3,'#fff7ea',0); P([x-15,y-10,x,y-22,x+15,y-10],'#ff9f80'); }
+    if(st==='A'){ g.beginPath(); g.moveTo(cx(4)+G.cw*.35,G.y); g.quadraticCurveTo(cx(4)+G.cw*.1,cy(5),cx(4)+G.cw*.4,G.y+G.ch*GR); g.lineWidth=6; g.strokeStyle='rgba(159,216,240,.8)'; g.stroke(); }
+    if(st==='C') for(let i=0;i<6;i++) Ln(G.x+G.cw*(5.2+i*.6),G.y+G.ch*.2,G.x+G.cw*(5+i*.6),G.y+G.ch*1.8,'rgba(140,110,80,.35)',2);
+    // road
+    const ry=G.y+G.ch*ROADR; RR(G.x,ry,G.cw*GC,G.ch,0,'#cfc6b8'); g.setLineDash([12,10]); Ln(G.x,ry+G.ch/2,G.x+G.cw*GC,ry+G.ch/2,'#fff',2.5); g.setLineDash([]);
+    // grid lines (plan)
+    if(d.phase==='plan'){ g.save(); g.globalAlpha=.18; for(let c=0;c<=GC;c++) Ln(G.x+G.cw*c,G.y,G.x+G.cw*c,G.y+G.ch*GR,'#3d4a3e',1); for(let r=0;r<=GR;r++) Ln(G.x,G.y+G.ch*r,G.x+G.cw*GC,G.y+G.ch*r,'#3d4a3e',1); g.restore(); }
+    // animal route arrow (from GPS data) at the best column
+    const bc=SITE3[st].best; g.save(); g.globalAlpha=d.phase==='plan'?.85:.35; const ax=cx(bc); Ln(ax,G.y+G.ch*.8,ax,G.y+G.ch*6.2,'#2fbf71',4); P([ax-8,G.y+G.ch*.9,ax,G.y+G.ch*.5,ax+8,G.y+G.ch*.9],'#2fbf71',1); P([ax-8,G.y+G.ch*6.1,ax,G.y+G.ch*6.5,ax+8,G.y+G.ch*6.1],'#2fbf71',1); g.restore();
+    if(d.phase==='plan') label('🐾 동물 길',ax,G.y+G.ch*1.5,11); }
+  function drawFences(){ for(const [arr,ry] of [[d.fn,G.y+G.ch*3],[d.fs,G.y+G.ch*4]]) for(let c=0;c<GC;c++){ const on=arr[c]||(d.upg.fence&&Math.abs(c-d.slot)<=3&&c!==d.slot); if(!on) continue;
+      const x0=G.x+G.cw*c+2, x1=x0+G.cw-4; Ln(x0,ry-3,x1,ry-3,'#c98b6a',3); for(let k=0;k<3;k++){ const px=lerp(x0,x1,k/2); Ln(px,ry+2,px,ry-9,'#8a5a3e',3); } } }
+  return {
+    enter(){ S.at='m3'; save(); layout(); bar('mission','미션 3 · 생태통로 건설',`<span class="pill flat" id="bExtra">📍 후보 ${site}</span>`); hud();
+      if(d.phase==='build') setupStep();
+      talkOnce('m3intro',[['owl','여기가 우리가 고른 자리야. 예산 100 안에서 생태통로를 직접 지어 보자!'],
+        ['owl','육교형은 도로 위로 숲을 잇는 다리라서 고라니 같은 큰 동물이 잘 써. 터널형은 도로 아래 길이라 너구리·삵·두꺼비 같은 작은 동물이 잘 쓰고.'],
+        ...(site==='C'?[['owl','이 자리는 한쪽이 급경사라 육교는 지을 수 없어. 터널형으로 짓자.']]:[]),
+        ['owl','통로만 지으면 끝이 아니야. 울타리가 동물을 입구로 안내하고, 나무와 덤불이 있어야 안심하고 건너. 초록 화살표가 동물들이 다니는 길이야.']]);
+      if(d.phase==='run') startRun(); if(d.phase==='result'){ setTimeout(showResult,300); } },
+    resize(){ layout(); if(d.phase==='build') setupStep(); },
+    _st:()=>({bst,G,tray,eq,tools,run}),
+    update(dt){ for(const c of cars){ c.x+=c.v*dt/W; if(c.x>1.1) c.x=-.1; if(c.x<-.1) c.x=1.1; }
+      if(d.phase==='build'&&d.bstep===1&&bst.hold){ bst.fill=Math.min(1,bst.fill+dt*.5); if(Math.random()<.3) sfx.beep(); if(bst.fill>=1){ bst.hold=0; nextStep(); } }
+      if(d.phase==='run'&&run&&!TALK) stepRun(dt); },
+    draw(){ g.fillStyle='#e9f3df'; g.fillRect(0,0,W,H);
+      drawGround();
+      const stage=d.phase==='plan'?-1:d.phase==='build'?d.bstep:5;
+      // cars (pass under/over the passage)
+      for(const c of cars){ const x=G.x+c.x*G.cw*GC; drawCar(x,G.y+G.ch*(c.dir>0?3.85:3.4),Math.min(30,G.ch*.45),c.dir,d.phase==='run'); }
+      drawFences();
+      for(const k in d.items){ const [c,r]=k.split(',').map(Number); drawItem(d.items[k],cx(c),cy(r)); }
+      drawPassage(stage);
+      // slot markers while choosing the passage
+      if(d.phase==='plan'&&(tool==='ov'||tool==='tu')) for(const c of [2,4,6]){ g.save(); g.globalAlpha=.5+.3*Math.sin(T*5); RR(cx(c)-G.cw*.5,G.y+G.ch*3,G.cw,G.ch,8,'#fff3a0'); g.restore(); txt('여기',cx(c),cy(3),12,'#6b5a3a'); }
+      // excavator (start construction)
+      { const x=eq.x, y=eq.y, s=Math.min(G.cw,G.ch); g.save(); if(d.phase!=='plan'||d.type==null) g.globalAlpha=d.phase==='plan'?.5:.9;
+        RR(x-s*.45,y-s*.05,s*.9,s*.3,6,'#ffcf4a',0); RR(x-s*.3,y-s*.35,s*.35,s*.32,5,'#ffcf4a',0); RR(x-s*.25,y-s*.3,s*.2,s*.15,3,'#cfeefb'); Ln(x+s*.05,y-s*.2,x+s*.4,y-s*.45,'#e0a030',5); P([x+s*.35,y-s*.5,x+s*.55,y-s*.3,x+s*.3,y-s*.25],'#8a8f99');
+        E(x-s*.25,y+s*.28,s*.12,s*.12,'#4b4b55'); E(x+s*.25,y+s*.28,s*.12,s*.12,'#4b4b55'); g.restore();
+        if(d.phase==='plan'){ label(d.type==null?'굴착기 🔒':'공사 시작!',x-s*.3,y-s*.65,11.5); if(d.type!=null) twinkle(x+s*.4,y-s*.6,8); } }
+      // build step visuals
+      if(d.phase==='build'){ const pc=d.slot;
+        if(d.bstep===0) for(const b of bst.deb||[]) if(!b.gone){ if(b.kind==='rock') E(b.x,b.y,G.cw*.2,G.cw*.15,'#b9b4ab'); else { E(b.x,b.y,G.cw*.18,G.cw*.12,'#a67650'); E(b.x,b.y-2,G.cw*.12,G.cw*.07,'#d9b48c',0,1); } }
+        if(d.bstep===1){ const x=cx(pc), y0=G.y+G.ch*2.55, h=G.ch*1.9; RR(x-G.cw*.55,y0+h*(1-bst.fill),G.cw*1.1,h*bst.fill,8,'rgba(170,170,180,.85)'); rr(x-G.cw*.55,y0,G.cw*1.1,h,8); g.setLineDash([5,5]); g.lineWidth=2; g.strokeStyle='#5b6a92'; g.stroke(); g.setLineDash([]); if(!bst.hold) emoji('👇',x,y0-14+Math.sin(T*5)*4,22); }
+        if(d.bstep===2){ for(const t of bst.tg){ if(t.on){ RR(t.x-G.cw*.5,t.y-G.ch*.4,G.cw,G.ch*.8,6,d.type==='ov'?'#c8c3ba':'#8a8090',0); } else { g.save(); g.globalAlpha=.4+.3*Math.sin(T*5); RR(t.x-G.cw*.5,t.y-G.ch*.4,G.cw,G.ch*.8,6,'#fff3a0'); g.restore(); } }
+          for(const p of tray) if(!p.used&&!(drag&&drag.p===p)) RR(p.x-G.cw*.5,p.y-G.ch*.35,G.cw,G.ch*.7,6,d.type==='ov'?'#c8c3ba':'#8a8090',0);
+          if(drag&&drag.p) RR(drag.x-G.cw*.5,drag.y-G.ch*.35,G.cw,G.ch*.7,6,'#fff3c4',0); }
+        if(d.bstep===3){ const x=cx(pc);
+          // soil bed first: bridge deck, or an earth bank at each tunnel mouth (never on the road)
+          if(d.type==='ov'){ RR(x-G.cw*.6,G.y+G.ch*2.6,G.cw*1.2,G.ch*1.8,10,'#d9b88e'); for(let i=0;i<5;i++) for(let j=0;j<4;j++) E(x-G.cw*.42+j*G.cw*.28+(i%2)*G.cw*.14,G.y+G.ch*(2.78+i*.36),2.2,1.6,'#b8916a',0,1); }
+          else for(const side of [-1,1]) bank(x,side,'#d9b88e','#c09a70');
+          let hint=null;
+          for(const p of bst.cov){ if(p.on){ const k=clamp((T-p.t)*3,0,1), e=1-Math.pow(1-k,3);
+              if(d.type==='ov') RR(p.x-G.cw*.2*e,p.y-G.ch*.33*e+G.ch*.05,G.cw*.4*e,G.ch*.66*e,8*e,'#9fd4a2'); else E(p.x,p.y,G.cw*.24*e,G.ch*.2*e,'#a8dba9',0,1); }
+            else if(!hint) hint=p; }
+          for(const p of bst.cov) if(p.on) tuft(p.x,p.y+G.ch*.12,G.cw*.17,clamp((T-p.t)*3-.4,0,1),p.f); else { E(p.x-3,p.y+2,1.8,1.4,'#8a6a4a',0,1); E(p.x+3,p.y-1,1.8,1.4,'#8a6a4a',0,1); }
+          if(d.type==='tu') for(const side of [-1,1]) mouth(x,side,G.cw*.9*(d.upg.wide?1.15:1));
+          if(hint&&!drag) emoji('👆',hint.x+10,hint.y+16+Math.sin(T*5)*3,20); }
+        if(d.bstep===4){ const y=cy(3); Ln(cx(pc)-G.cw*.9,y,cx(pc)+G.cw*.9,y,'#ff6b8a',5); E(cx(pc),y,10,8,'#ff6b8a'); emoji('✂️',cx(pc)+24,y-18+Math.sin(T*5)*3,20); }
+        // step tracker
+        const sw=(W-16)/5; if(d.bstep!==2) BSTEPS.forEach((n,i)=>{ const x=8+sw*i+sw/2, y=H-56; E(x,y-14,13,13,i<d.bstep?'#7fc49a':i===d.bstep?'#ffd86f':'#e6ecdf'); txt(i<d.bstep?'✓':String(i+1),x,y-13,13,'#3d4a3e'); txt(i===3&&d.type==='tu'?'입구 식생':n,x,y+10,11.5,i===d.bstep?'#3d4a3e':'#9aa39a'); });
+        if(d.bstep===2) txt('↑ 조각을 끌어 빛나는 자리에 놓아요',W/2,H-98,12,'#7a8a78');
+      }
+      // night operation
+      if(d.phase==='run'&&run){ g.fillStyle=`rgba(30,40,80,${.38*run.dark})`; g.fillRect(G.x,G.y,G.cw*GC,G.ch*GR);
+        for(const a of run.an) if(!a.done) drawChar(a.s.a,a.x,a.y+G.ch*.25,Math.min(G.cw,G.ch)*(a.s.a==='toad'||a.s.a==='squirrel'?.75:1.05),{walk:1,flip:a.flip});
+        const sw=(W-16)/4; [['🌙 밤',run.night+'/3'],['🌉 통로',run.used],['↩ 돌아감',run.back],['⚠️ 도로',run.risk]].forEach(([l,v],i)=>{ const x=8+sw*i+sw/2; RR(x-sw/2+3,H-56,sw-6,48,12,'#fff',0); txt(l,x,H-42,12,'#7a8a78'); txt(String(v),x,H-22,16,'#3d4a3e'); }); }
+      // tool palette (plan)
+      if(d.phase==='plan') for(const t of tools){ const it=t.k==='ov'||t.k==='tu'?null:ITEM[t.k], sel=tool===t.k, cost=it?it.c:passCost(t.k);
+        const dis=(t.k==='ov'&&!SITE3[site].ov)||(t.k==='screen'&&d.type!=='ov')||(t.k==='soil'&&d.type!=='tu')||(t.k!=='ov'&&t.k!=='tu'&&t.k!=='erase'&&d.type==null);
+        g.save(); if(dis) g.globalAlpha=.4; RR(t.x-t.w/2,t.y-t.h/2,t.w,t.h,12,sel?'#fff3c4':'#fff',0);
+        emoji(t.k==='ov'?'🌉':t.k==='tu'?'🕳️':it.em,t.x-t.w*.28,t.y,20); txt(t.k==='ov'?'육교형':t.k==='tu'?'터널형':it.n,t.x+t.w*.14,t.y-8,12,'#3d4a3e'); txt(cost?`💰${cost}`:dis&&t.k==='ov'?'불가':'',t.x+t.w*.14,t.y+10,11,'#7a8a78'); g.restore(); }
+      fxDraw(); floatDraw(1/60);
+    },
+    down(x,y){
+      if(d.phase==='plan'){
+        for(const t of tools) if(Math.abs(x-t.x)<t.w/2&&Math.abs(y-t.y)<t.h/2){
+          if(t.k==='ov'&&!SITE3[site].ov){ sfx.bad(); toast('급경사라 육교형은 지을 수 없어요'); return; }
+          if(t.k==='screen'&&d.type!=='ov'){ sfx.bad(); toast('방음벽은 육교형에만 세워요'); return; }
+          if(t.k==='soil'&&d.type!=='tu'){ sfx.bad(); toast('흙 바닥은 터널형에만 깔아요'); return; }
+          if(t.k!=='ov'&&t.k!=='tu'&&t.k!=='erase'&&d.type==null){ sfx.bad(); toast('먼저 통로를 골라 놓아요'); return; }
+          sfx.tap(); tool=t.k;
+          if(t.k==='screen'||t.k==='soil'){ const on=d.addon[t.k]; if(!on&&budget()<ITEM[t.k].c){ sfx.bad(); toast('💰 예산이 모자라요'); return; } d.addon[t.k]=on?0:1; save(); hud(); toast(on?`${ITEM[t.k].em} 치웠어요`:`${ITEM[t.k].em} ${ITEM[t.k].tip}`,3200); tool=null; return; }
+          toast(t.k==='ov'||t.k==='tu'?'빛나는 도로 자리 세 곳 중 하나를 눌러요':`${ITEM[t.k].em} ${ITEM[t.k].tip}`,3200); return; }
+        if(dist(x,y,eq.x,eq.y)<Math.min(G.cw,G.ch)*.8){ if(d.type==null){ sfx.bad(); toast('🔒 통로를 먼저 놓아요'); return; } sfx.tap();
+          talk([['owl','이제 공사야! 다섯 단계를 직접 해 보자.']],()=>{ d.phase='build'; d.bstep=0; save(); layout(); setupStep(); }); return; }
+        const [c,r]=cellAt(x,y); if(c<0||c>=GC||r<0||r>=GR) return;
+        if(tool==='ov'||tool==='tu'){ if(r!==ROADR||![2,4,6].includes(c)){ toast('빛나는 도로 자리를 눌러요'); return; }
+          const prev=d.type?passCost(d.type):0; if(budget()+prev<passCost(tool)){ sfx.bad(); toast('💰 예산이 모자라요'); return; }
+          d.type=tool; d.slot=c; d.fn[c]=0; d.fs[c]=0; delete d.items[`${c},2`]; delete d.items[`${c},4`]; if(tool==='ov') d.addon.soil=0; else d.addon.screen=0; layout(); save(); sfx.good(); fx('star',cx(c),cy(3),8); hud(); tool=null; return; }
+        if(tool==='fence'){ drag={fence:1,last:null}; this.move(x,y); return; }
+        if(tool==='erase'){ const k=`${c},${r}`; if(d.items[k]){ delete d.items[k]; sfx.pop(); save(); hud(); return; }
+          const edge=y<G.y+G.ch*3.5?'fn':'fs'; if(Math.abs(y-G.y-G.ch*(edge==='fn'?3:4))<G.ch*.35&&d[edge][c]){ d[edge][c]=0; sfx.pop(); save(); hud(); } return; }
+        if(tool&&ITEM[tool]){ if(!canPlace(c,r)){ sfx.bad(); toast(r===ROADR?'도로 위에는 놓을 수 없어요':'여기엔 놓을 수 없어요'); return; }
+          const k=`${c},${r}`, prev=d.items[k]?ITEM[d.items[k]].c:0; if(budget()+prev<ITEM[tool].c){ sfx.bad(); toast('💰 예산이 모자라요'); return; }
+          d.items[k]=tool; save(); sfx.pop(); hud(); return; }
+        toast('아래에서 도구를 먼저 골라요'); return; }
+      if(d.phase==='build'){ const pc=d.slot;
+        if(d.bstep===0){ for(const b of bst.deb) if(!b.gone&&dist(x,y,b.x,b.y)<Math.max(22,G.cw*.3)){ b.gone=1; sfx.pop(); fx('dust',b.x,b.y,5,'#c9b79a'); if(bst.deb.every(q=>q.gone)) nextStep(); return; } }
+        if(d.bstep===1&&Math.abs(x-cx(pc))<G.cw*.8&&y>G.y+G.ch*2.3&&y<G.y+G.ch*4.7) bst.hold=1;
+        if(d.bstep===2) for(const p of tray) if(!p.used&&Math.abs(x-p.x)<G.cw*.6&&Math.abs(y-p.y)<G.ch*.5){ drag={p,x,y}; sfx.tap(); return; }
+        if(d.bstep===3){ drag={cov:1}; this.move(x,y); }
+        if(d.bstep===4&&dist(x,y,cx(pc),cy(3))<G.cw){ sfx.win(); fx('star',cx(pc),cy(3),18); nextStep(); }
+      }
+    },
+    move(x,y){ if(!drag) return;
+      if(drag.fence){ const [c]=cellAt(x,y); const edge=Math.abs(y-(G.y+G.ch*3))<Math.abs(y-(G.y+G.ch*4))?'fn':'fs';
+        if(c<0||c>=GC||c===d.slot||Math.min(Math.abs(y-(G.y+G.ch*3)),Math.abs(y-(G.y+G.ch*4)))>G.ch*.6) return; const key=edge+c; if(drag.last===key) return; drag.last=key;
+        if(!d[edge][c]){ if(budget()<ITEM.fence.c){ toast('💰 예산이 모자라요'); return; } d[edge][c]=1; sfx.pop(); save(); hud(); } return; }
+      if(drag.p){ drag.x=x; drag.y=y; return; }
+      if(drag.cov){ let any=0; for(const p of bst.cov) if(!p.on&&dist(x,y,p.x,p.y)<G.cw*.3){ p.on=1; p.t=T; any=1; } if(any){ sfx.pop(); if(bst.cov.every(p=>p.on)){ drag=null; nextStep(); } } } },
+    up(x,y){ bst.hold=0; if(drag&&drag.p){ const t=bst.tg.find(t=>!t.on&&dist(x,y,t.x,t.y)<Math.max(G.cw,G.ch)*.7); if(t){ t.on=1; drag.p.used=1; sfx.good(); if(bst.tg.every(t=>t.on)) nextStep(); } else toast('빛나는 자리에 놓아요'); } drag=null; }
+  };
+}
+/* =====================================================================
+   p5d · MISSION 4 — 도로 관제소 (smart roadkill warning, SIMULATION ONLY)
+   Side view of the night road next to the passage built in mission 3.
+   1) setup : drag 3 AI cameras onto back poles, 2 warning signs onto front posts
+   2) dial  : choose the alert threshold (민감 / 보통 / 둔감) while a demo gauge runs
+   3) shift : 1-minute night shift. Cars drive right → left. Animals that miss the
+              passage come out at the fence ends. A camera that sees an animal
+              computes risk (🐾 distance + 🚗 car speed/closeness + 🌙 time);
+              risk ≥ threshold → signs light up → drivers that pass a lit sign slow down.
+              Too many alerts → drivers start ignoring them (alert fatigue).
+              A plastic bag can be mistaken for an animal (tap it to correct the AI).
+   4) result → 5) risk map by hour/month (pick the most dangerous time) → finish
+   S.m4 = {phase, cams:[slot], signs:[slot], sens 0..2, res, best, riskOk}
+   ===================================================================== */
+const CAMX=[.12,.3,.5,.7,.88];          // camera poles on the forest side of the road
+const SIGNX=[.08,.36,.6,.94];           // sign posts on the near side (cars come from the right)
+const XSPOT=[.17,.27,.84];              // where animals that miss the passage reach the road (fence ends)
+const PASSX=.5;                         // passage (from mission 3) in this view
+const SENS=[{n:'민감',th:.42,col:'#ffb3a8'},{n:'보통',th:.62,col:'#bfe8c4'},{n:'둔감',th:.9,col:'#b9d3f3'}];
+const CONE=.13;                         // half width of a camera view (fraction of W)
+let hudT=0;                              // HUD refresh timer during the shift
+function m4Fresh(){ return {phase:'setup',cams:[],signs:[],sens:null,res:null,best:0,riskOk:0,runs:0}; }
+function m4(){ if(!S.m4) S.m4=m4Fresh(); return S.m4; }
+/* risk 0..1 = 🐾 how close to the road + 🚗 how close an approaching car is + 🌙 night */
+function riskOf(prox,carF){ return clamp(prox*.5+carF*.3+.2,0,1); }
+
+/* side-view passage (overpass deck or tunnel mouths) used by mission 4, 5 and the ending */
+function drawPassSide(x,type,grow){ const yb=H*.585, yf=H*.765, wb=W*.15, wf=W*.24;
+  if(type==='tu'){ E(x,yb+4,wb*.32,H*.025,'#4b4250'); E(x,yf-2,wf*.3,H*.03,'#4b4250'); for(const [dx,y] of [[-wb*.45,yb],[wb*.45,yb],[-wf*.45,yf],[wf*.45,yf]]) bush(x+dx,y+4,16+grow*4); return; }
+  P([x-wb/2,yb-6,x+wb/2,yb-6,x+wf/2,yf+4,x-wf/2,yf+4],'#9fd4a2',0);
+  g.save(); g.beginPath(); g.moveTo(x-wb/2,yb-6); g.lineTo(x+wb/2,yb-6); g.lineTo(x+wf/2,yf+4); g.lineTo(x-wf/2,yf+4); g.closePath(); g.clip();
+  for(let i=0;i<9;i++){ const k=i/8, yy=lerp(yb,yf,k), ww=lerp(wb,wf,k); for(const s of [-.3,.05,.32]) Ln(x+ww*s,yy,x+ww*s+3,yy-6,'#6fb98c',1.6); }
+  g.restore();
+  Ln(x-wb/2,yb-6,x-wf/2,yf+4,'#8a8f99',3); Ln(x+wb/2,yb-6,x+wf/2,yf+4,'#8a8f99',3);
+  if(grow>0){ bush(x-wf*.28,yf-4,10+grow*4); bush(x+wb*.25,yb+10,8+grow*3); }
+  if(grow>1){ tree(x+wf*.3,yf-2,18+grow*5,0); tree(x-wb*.3,yb+6,14+grow*4,1); } }
+/* guide fence along the forest edge from x0 to x1 (fractions of W) */
+function drawFenceSide(x0,x1,broken){ const y=H*.6; for(let x=x0*W;x<=x1*W;x+=12){ if(broken&&Math.abs(x-broken*W)<20) continue; Ln(x,y,x,y-12,'#8a6a4a',2); }
+  Ln(x0*W,y-9,x1*W,y-9,'#b58e66',2); Ln(x0*W,y-4,x1*W,y-4,'#b58e66',2); }
+
+function M4Ctrl(){
+  const d=m4(); let drag=null, tray=[], btn=null, sim=null, demoT=0, spd=1, risk=null;
+  const use=(S.m3&&S.m3.use)||55, ptype=(S.m3&&S.m3.type)||'ov';
+  const camP=i=>({x:CAMX[i]*W,y:H*.6}), signP=i=>({x:SIGNX[i]*W,y:H*.79});
+  function layout(){ const ty=H*.9, ks=['cam','cam','cam','sign','sign'];
+    const placedC=d.cams.length, placedS=d.signs.length; let c=0,s=0;
+    tray=ks.map((k,i)=>{ const used=k==='cam'?(c++<placedC):(s++<placedS); return {k,x:W*(.1+i*.15),y:ty,used}; });
+    btn={x:W*.87,y:ty,r:Math.min(30,W*.08)}; }
+  function hud(){ const tag='<span class="chip note">🧪 게임 속 가상 시뮬레이션이에요. 실제 도로와 연결되지 않아요</span>';
+    let main='';
+    if(d.phase==='setup') main=`<span class="chip">📷 카메라 ${d.cams.length}/3 · 🪧 전광판 ${d.signs.length}/2</span>`;
+    if(d.phase==='dial') main=`<span class="chip">🎚️ 경고 기준을 골라요</span>`;
+    if(d.phase==='shift'&&sim) main=`<span class="chip">⏱️ ${Math.max(0,Math.ceil(60-sim.t))}초</span><span class="chip">✅ 안전 ${sim.safe}</span><span class="chip ${sim.danger?'hot':''}">⚠️ 아찔 ${sim.danger}</span><span class="chip">🚨 경고 ${sim.alerts}회</span>`;
+    if(d.phase==='risk') main=`<span class="chip">🕒 가장 위험한 때를 찾아요</span>`;
+    if(d.phase==='result') main=`<span class="chip">🌙 근무 결과</span>`;
+    setHud(main+tag);
+    barExtra(d.phase==='shift'?`<button class="pill" id="bExtra">${spd>1?'▶ 보통':'⏩ 빠르게'}</button>`:`<span class="pill flat" id="bExtra">🚨 ${['설치','기준','근무','결과','예측'][['setup','dial','shift','result','risk'].indexOf(d.phase)]}</span>`);
+    const b=$('#bExtra'); if(b&&d.phase==='shift') b.onclick=()=>{ sfx.tap(); spd=spd>1?1:2.5; hud(); }; }
+  function setPhase(p){ d.phase=p; save(); layout(); hud(); }
+
+  /* ---------- the night-shift simulation ---------- */
+  function newSim(demo){ const r=Math.random; const ev=[];
+    if(!demo){ // 12 animals, 3 plastic bags, 5 deep-forest movers over 56 s
+      const sp=['gorani','gorani','gorani','raccoon','raccoon','leopard','marten','toad','gorani','raccoon','leopard','gorani'];
+      sp.forEach((a,i)=>ev.push({t:1.5+i*4.4+r()*1.5,kind:'animal',a,pass:r()<use/100*.3}));
+      for(let i=0;i<4;i++) ev.push({t:6+i*13+r()*4,kind:'bag'});
+      for(let i=0;i<8;i++) ev.push({t:3+i*7+r()*3,kind:'far',a:pick(['gorani','squirrel','raccoon'])});
+      ev.sort((a,b)=>a.t-b.t); }
+    return {t:0,ev,ents:[],cars:[],nextCar:1,alertT:0,alerts:0,wasOn:false,safe:0,danger:0,used:0,total:0,falseFix:0,falseAlerts:0,missed:0,opGood:0,opBad:0,demo}; }
+  function compliance(){ return clamp(1-Math.max(0,sim.alerts-12)*.08,.3,1); }
+  function spawnEnt(e){ const x0=e.kind==='far'?rand(.1,.9):e.pass?PASSX+rand(-.03,.03):pick(XSPOT)+rand(-.02,.02);
+    sim.ents.push({kind:e.kind,a:e.a,pass:e.pass,x:x0*W,y:H*.565,st:'forest',wait:rand(1.1,2.4),flip:Math.random()<.5,scared:0,det:0,dism:0,vx:e.kind==='far'?rand(-20,20):0,life:0,
+      conf:e.kind==='bag'?rand(.62,.84):e.kind==='animal'?(Math.random()<.5?rand(.52,.72):rand(.8,.97)):.5});   // AI confidence: under 75% the AI asks the operator
+    if(e.kind==='animal') sim.total++; }
+  function lane(y){ return y>H*.64&&y<H*.745; }
+  function stepSim(dt){ sim.t+=dt;
+    while(sim.ev.length&&sim.ev[0].t<=sim.t) spawnEnt(sim.ev.shift());
+    // cars from the right
+    sim.nextCar-=dt; if(sim.nextCar<=0){ sim.cars.push({x:W+60,v:W*rand(.28,.36),v0:0,slowT:0,obey:null,stop:0}); sim.nextCar=rand(1.5,2.6); }
+    for(const c of sim.cars){ if(!c.v0) c.v0=c.v; c.slowT=Math.max(0,c.slowT-dt);
+      // a lit sign warns drivers in the 30% of road after it (they see it before passing)
+      if(sim.alertT>0) for(const si of d.signs){ const sx=SIGNX[si]*W; if(c.x>sx-4&&c.x<sx+W*.3){ if(c.obey==null) c.obey=Math.random()<compliance(); if(c.obey) c.slowT=3.2; } }
+      const tgt=c.slowT>0?c.v0*.3:c.v0;
+      let block=false; if(c.slowT>0&&c.v<=c.v0*.6) for(const a of sim.ents) if(a.kind==='animal'&&!a.pass&&(a.st==='edge'||a.st==='cross'&&a.y<H*.76)&&c.x-a.x>-10&&c.x-a.x<90) block=true;   // a warned driver waits for the animal
+      if(block) c.slowT=Math.max(c.slowT,.6);   // stays careful until the animal has crossed
+      // keep a gap to the car in front (cars queue behind a car that has stopped)
+      let ahead=null; for(const o of sim.cars) if(o!==c&&o.x<c.x&&(!ahead||o.x>ahead.x)) ahead=o;
+      const gapStop=ahead&&c.x-ahead.x<62;
+      c.stop=block||gapStop; c.v=c.stop?0:lerp(c.v,ahead&&c.x-ahead.x<110?Math.min(tgt,ahead.v):tgt,clamp(dt*1.6,0,1));   /* braking takes time: late warnings come too late */ c.x-=c.v*dt; }
+    sim.cars=sim.cars.filter(c=>c.x>-80);
+    // entities
+    for(const a of sim.ents){ a.life+=dt;
+      if(a.kind==='far'){ a.x+=a.vx*dt; a.y=H*.575; if(a.life>4) a.gone=1; }
+      else if(a.kind==='bag'){ a.y=lerp(H*.565,H*.63,clamp(a.life/2,0,1))+Math.sin(a.life*3)*4; a.x-=dt*12; if(a.life>6||a.dism&&a.life>a.dism+.6) a.gone=1; }
+      else if(a.st==='forest'){ a.y=lerp(H*.565,H*.6,clamp(a.life/1.4,0,1)); if(a.life>1.4){ a.st='edge'; a.t0=a.life; } }
+      else if(a.st==='edge'){ if(a.life-a.t0>a.wait){ a.st='cross'; a.t0=a.life; } }
+      else if(a.st==='cross'){ const dur=a.a==='toad'?4:2.6; a.y=lerp(H*.6,H*.82,clamp((a.life-a.t0)/dur,0,1));
+        if(!a.pass) for(const c of sim.cars) if(!c.stop&&c.slowT<=0&&lane(a.y)&&Math.abs(c.x-a.x)<24&&!a.scared){ a.scared=1; sim.danger++; sfx.bad(); floatText('⚠️ 아찔!',a.x,a.y-30,'#e5484d'); if(!a.det) sim.missed++; a.st='back'; a.t0=a.life; a.y0=a.y; }
+        if(a.life-a.t0>=dur){ a.st='done'; if(a.pass){ sim.used++; fx('heart',a.x,a.y-20,3); } else { sim.safe++; floatText('✅ 안전',a.x,a.y-30,'#2f8a55'); } sfx.pop(); } }
+      else if(a.st==='back'){ a.y=lerp(a.y0,H*.6,clamp((a.life-a.t0)/.6,0,1)); if(a.life-a.t0>2.2){ a.st='cross'; a.t0=a.life; } }
+      else if(a.st==='done'){ if(a.life-a.t0>4) a.gone=1; } }
+    sim.ents=sim.ents.filter(a=>!a.gone);
+    // cameras: AI detection + risk
+    let on=false;
+    for(const a of sim.ents){ a.risk=0; a.seen=false; if(a.pass||a.st==='done'||a.dism) continue;
+      if(!d.cams.some(ci=>Math.abs(CAMX[ci]*W-a.x)<CONE*W)) continue; a.seen=true;
+      let carF=0; for(const c of sim.cars){ const dd=c.x-a.x; if(dd>0&&dd<W*.5) carF=Math.max(carF,1-dd/(W*.5)); }
+      const prox=a.kind==='far'?.2:a.kind==='bag'?.55:a.st==='forest'?.25:a.st==='edge'?.6:1;
+      a.risk=riskOf(prox,carF);
+      a.ask=(a.kind==='bag'||a.kind==='animal'&&a.conf<.75)&&!a.ok;          // operator check needed (bags always: the AI is wrong but may be sure)
+      const trust=a.kind==='far'||a.ok||a.conf>=.75;                           // unsure animals wait for the operator's ✅
+      a.trig=trust&&a.risk>=SENS[d.sens].th;
+      if(a.trig){ on=true; if(!a.cnt&&!sim.demo){ a.cnt=1; sim.alerts++; sfx.beep(); } if(a.kind==='animal'&&!a.det) a.det=1; if((a.kind==='bag'||a.kind==='far')&&!a.fa){ a.fa=1; sim.falseAlerts++; } } }
+    for(const a of sim.ents) if(!a.seen) a.trig=false;
+    if(on){ sim.alertT=1.6; } else sim.alertT=Math.max(0,sim.alertT-dt); }
+  function endShift(){ const s=sim; const rate=1-s.danger/Math.max(1,s.total-s.used);
+    const stars=rate>=.93?3:rate>=.7?2:1; d.res={total:s.total,used:s.used,safe:s.safe,danger:s.danger,alerts:s.alerts,falseAlerts:s.falseAlerts,falseFix:s.falseFix,missed:s.missed,opGood:s.opGood,opBad:s.opBad,comp:Math.round(compliance()*100),rate:Math.round(rate*100),stars};
+    d.best=Math.max(d.best,stars); d.runs++; d.phase='result'; save(); hud(); showResult(); }
+  function hint(){ const r=d.res, cov=XSPOT.map(x=>d.cams.some(ci=>Math.abs(CAMX[ci]-x)<CONE));
+    if(cov.some(c=>!c)) return '카메라가 보지 못하는 길목이 있었어요. 울타리 끝, 동물이 나오는 곳을 부채꼴로 덮어 보세요.';
+    const late=XSPOT.some(x=>!d.signs.some(si=>SIGNX[si]>x)); if(late) return '차는 오른쪽에서 와요. 전광판은 위험한 곳보다 오른쪽(차가 먼저 지나는 쪽)에 있어야 미리 속도를 줄여요.';
+    if(r.opBad>=2) return `👩‍💻 판단이 ${r.opBad}번 엇갈렸어요. 동물인데 ❌를 누르면 경고가 안 켜지고, 비닐봉지에 ✅를 누르면 쓸데없는 경고가 켜져요. 모양을 잘 보고 골라요.`;
+    if(d.sens===0&&r.comp<80) return `경고가 ${r.alerts}번이나 켜져서 운전자의 ${100-r.comp}%가 경고를 무시하기 시작했어요. 너무 민감하면 오히려 효과가 줄어요.`;
+    if(d.sens===2&&r.danger>0) return '둔감하게 두니 동물이 이미 도로에 들어온 뒤에야 경고가 켜졌어요. 조금 더 일찍 알려 보세요.';
+    if(r.danger>0) return '거의 다 지켰어요! 그래도 경고는 확률을 낮출 뿐, 모든 사고를 막지는 못해요.';
+    return '완벽해요! 통로를 못 찾은 친구들도 모두 안전하게 건넜어요.'; }
+  function showResult(){ const r=d.res;
+    sheet('🌙 한밤 근무 결과',`<div class="box"><b>도로로 나온 친구 중 안전하게 건넌 비율 ${r.rate}%</b> ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}<br>🌉 통로로 건넘 ${r.used} · ✅ 도로를 안전하게 건넘 ${r.safe} · ⚠️ 아찔 ${r.danger}<br>🚨 경고 ${r.alerts}회 · 🚗 운전자 반응 ${r.comp}% · 👩‍💻 내 판단 맞음 ${r.opGood} · 틀림 ${r.opBad}<br>🛍️ 잘못 감지 ${r.falseAlerts}번 (사람이 바로잡음 ${r.falseFix})</div>
+      <p style="margin:8px 0">🦉 ${hint()}</p>
+      <div style="display:flex;gap:8px"><button class="pill" id="r4Re" style="flex:1;justify-content:center">🔧 바꿔서 다시 근무</button>${d.riskOk?'':'<button class="pill" id="r4Risk" style="flex:1;justify-content:center">🕒 위험 예측하기</button>'}</div>
+      ${d.riskOk?`<button class="big" id="r4Done" style="width:100%;margin-top:10px">✅ 미션 완료 (${'★'.repeat(d.best)})</button>`:''}`);
+    $('#r4Re').onclick=()=>{ sfx.tap(); closeSheetSilently(); setPhase('setup'); };
+    const rk=$('#r4Risk'); if(rk) rk.onclick=()=>{ sfx.tap(); closeSheetSilently(); startRisk(); };
+    const dn=$('#r4Done'); if(dn) dn.onclick=()=>{ sfx.tap(); closeSheetSilently(); finishM4(); }; }
+
+  /* ---------- risk map by hour and month ---------- */
+  const HOURF=h=>h<8?(.75+.25*Math.sin((h+.5)/8*Math.PI)):h<17?.18+.04*(h%3):h<20?.45:.6;   // peak around 3~5 a.m.
+  const MONF=[.35,.35,.45,.7,1,1,.7,.55,.55,.7,.65,.4];                                     // May–June highest
+  const SEGB=[.35,.95,.4,.3,.9,.35,.85,.3];                                                  // HOT segments from mission 1
+  function startRisk(){ d.phase='risk'; risk={h:13,m:9,drag:false}; save(); hud();
+    talkOnce('m4risk',[['owl','마지막으로 GPS 경로와 카메라 기록을 합친 위험 지도를 보자.'],['owl','아래 시계 막대를 끌고 달을 눌러 봐. 길이 가장 빨갛게 변하는 때를 찾아 📌를 눌러 줘.']]); }
+  function riskLayout(){ return {sx0:W*.1,sx1:W*.9,sy:H*.56,my:H*.66,by:H*.86}; }
+  function riskDraw(){ const L=riskLayout();
+    g.fillStyle='#f4f1e4'; g.fillRect(0,0,W,H);
+    // mini map: forest / road / creek, segments coloured by risk
+    const mx=W*.06, mw=W*.88, my=H*.15, mh=H*.28; RR(mx,my,mw,mh,16,'#cdebb8'); RR(mx,my,mw,mh*.45,16,'#b4e0b6');
+    const ry=my+mh*.5, f=HOURF(risk.h)*MONF[risk.m];
+    for(let i=0;i<8;i++){ const v=clamp(SEGB[i]*f*(i===Math.round((S.m2.site?SITE_MAPX[S.m2.site]:.53)*8-.5)?.5:1),0,1);
+      RR(mx+mw*i/8+1,ry-10,mw/8-2,20,4,`hsl(${lerp(110,0,v)},${lerp(45,80,v)}%,${lerp(72,62,v)}%)`); }
+    for(let i=0;i<10;i++) tree(mx+mw*(i+.5)/10,my+mh*.32,16,i%2);
+    txt(`${String(risk.h).padStart(2,'0')}시 · ${risk.m+1}월`,W/2,my+mh*.84,18,'#3d4a3e');
+    const tot=Math.round(f*100); label(`위험도 ${tot}`,W/2,my-12,14,tot>=70?'#c0392b':'#3d4a3e');
+    // hour slider
+    txt('🕒 시간',L.sx0,L.sy-24,13,'#3d4a3e','left');
+    for(let h=0;h<24;h++){ const x=lerp(L.sx0,L.sx1,h/23), v=HOURF(h); RR(x-5,L.sy-6,10,12,3,`hsl(${lerp(110,0,v)},70%,70%)`); }
+    for(const h of [0,6,12,18,23]) txt(String(h),lerp(L.sx0,L.sx1,h/23),L.sy+18,11,'#7a8a78');
+    emoji('🌙',L.sx0-14,L.sy,14); emoji('☀️',lerp(L.sx0,L.sx1,12/23),L.sy-22,13);
+    const kx=lerp(L.sx0,L.sx1,risk.h/23); E(kx,L.sy,13,13,'#fff'); txt(String(risk.h),kx,L.sy+1,11,'#3d4a3e');
+    // months
+    txt('📅 달',L.sx0,L.my-22,13,'#3d4a3e','left');
+    for(let m=0;m<12;m++){ const x=lerp(L.sx0,L.sx1,(m%6)/5), y=L.my+Math.floor(m/6)*38+8; E(x,y,16,16,m===risk.m?'#ffd86f':'#fff'); txt(`${m+1}월`,x,y+1,11.5,'#3d4a3e'); }
+    // pin button
+    RR(W*.2,L.by-22,W*.6,44,22,'#ffcf63',0); txt('📌 이때 경고를 강화해요',W/2,L.by+1,16,'#3d4a3e'); }
+  function riskDown(x,y){ const L=riskLayout();
+    if(Math.abs(y-L.sy)<22&&x>L.sx0-16&&x<L.sx1+16){ risk.drag=true; riskMove(x,y); return; }
+    for(let m=0;m<12;m++){ const mx=lerp(L.sx0,L.sx1,(m%6)/5), my=L.my+Math.floor(m/6)*38+8; if(dist(x,y,mx,my)<19){ risk.m=m; sfx.tap(); return; } }
+    if(Math.abs(y-L.by)<24&&Math.abs(x-W/2)<W*.3){ sfx.tap();
+      const okH=risk.h<8, okM=risk.m===4||risk.m===5;
+      if(okH&&okM){ d.riskOk=1; save(); sfx.good(); unlockCard('roadkill');
+        talk([['owl',`맞아! ${risk.m+1}월 새벽이 가장 위험해. 실제로도 고라니 로드킬은 5~6월, 자정부터 아침 8시 사이에 가장 많아.`],['owl','봄에 어린 고라니가 독립해서 새 집을 찾아 돌아다니는 때라 그래. 이 시간엔 경고 기준을 더 일찍 켜 두자.']],()=>{ d.phase='result'; save(); hud(); showResult(); }); }
+      else talk([['owl',okH?'시간은 잘 골랐어! 그런데 달마다 색이 달라. 어느 달에 길이 가장 빨개지는지 다시 볼래?':okM?'달은 잘 골랐어! 이번엔 시계 막대를 밤과 새벽 쪽으로 끌어 봐.':'길이 가장 빨갛게 변하는 시간과 달을 다시 찾아볼까? 위험도 숫자가 커지는 때를 봐.']]); } }
+  function riskMove(x){ if(!risk.drag) return; const L=riskLayout(); const h=Math.round(clamp((x-L.sx0)/(L.sx1-L.sx0),0,1)*23); if(h!==risk.h){ risk.h=h; sfx.beep(); } }
+
+  function finishM4(){ talk([['owl','경고등이 켜지자 차들이 천천히 지나가네.'],['soli','통로를 못 찾은 친구들도 이제 덜 무서워요!'],['owl','통로를 못 찾은 친구도 지켜야 하니까. 이제 지은 통로가 계속 잘 쓰이는지 지켜보는 일만 남았어.']],()=>{
+    const first=S.m[3].st!==2; S.m[3]={st:2,stars:Math.max(d.best,S.m[3].stars)}; if(S.m[4].st===0) S.m[4].st=1; unlockCard('warn'); S.mapAnim=first?3:-1; S.at='map'; save();
+    doneCard('🚨','경고 시스템 가동!',S.m[3].stars,'섬 지도의 도로에 노란 경고등이 켜져요. 📖 수첩에 경고 시스템 카드가 생겼어요.',()=>go(MapScene())); }); }
+
+  /* ---------- drawing helpers ---------- */
+  function drawCam(x,y,on,glow){ Ln(x,y,x,y-H*.1,'#7a7a88',3); const hy=y-H*.1; RR(x-11,hy-8,22,14,4,'#e9e4f7',0); E(x+4,hy-1,4,4,on?'#ff6b6b':'#3e4a78',0,1); if(glow) twinkle(x+12,hy-10,5); }
+  function drawSign(x,y,lit){ Ln(x,y,x,y-30,'#7a7a88',3); RR(x-19,y-52,38,24,5,lit?'#ffd23f':'#4b4b55',0); if(lit){ txt('🦌 감속',x,y-40,10.5,'#3d2a00'); g.save(); g.globalAlpha=.35+.25*Math.sin(T*12); E(x,y-40,30,20,'#fff3a0',0,1); g.restore(); } else txt('···',x,y-40,10,'#8a8a94'); }
+  function cone(i){ const x=CAMX[i]*W, hy=H*.5; g.save(); g.globalAlpha=.18; P([x,hy,x-CONE*W,H*.77,x+CONE*W,H*.77],'#fff3a0',1); g.restore(); }
+  function riskBar(x,y,v,th){ RR(x-22,y,44,7,3,'rgba(255,255,255,.85)'); RR(x-22,y,44*v,7,3,v>=th?'#ff6b6b':'#ffcf4a'); Ln(x-22+44*th,y-2,x-22+44*th,y+9,'#3d4a3e',1.5); }
+  function drawEnt(a){ const k=clamp((a.y-H*.565)/(H*.26),0,1), s=lerp(26,46,k);
+    if(a.pass&&ptype==='tu'&&a.st!=='forest'&&a.y>H*.605&&a.y<H*.765){ if(Math.random()<.15) E(a.x+rand(-6,6),a.y<H*.68?H*.6:H*.765,2,2,'rgba(255,255,255,.6)',0,1); return; }   // underground: walking inside the tunnel
+    if(a.kind==='bag'){ emoji('🛍️',a.x,a.y-10,20); }
+    else { g.save(); if(a.kind==='far') g.globalAlpha=.55; drawChar(a.a==='gorani'?'gorani':a.a,a.x,a.y,a.a==='toad'?s*.55:a.a==='squirrel'?s*.6:s,{flip:a.flip,walk:a.st==='forest'||a.st==='cross'||a.st==='back'}); g.restore(); }
+    if(a.seen&&!a.dism){
+      if(a.trig){ g.save(); g.globalAlpha=.5+.4*Math.sin(T*10); g.beginPath(); g.arc(a.x,a.y-s*.45,s*.62,0,Math.PI*2); g.lineWidth=3; g.strokeStyle='#ff6b6b'; g.stroke(); g.restore(); }
+      if(a.kind==='far'){ if(a.trig) label('👀 숲속 움직임',a.x,a.y-s-12,10.5,'#a04e2a'); return; }
+      riskBar(a.x,a.y-s-14,a.risk,SENS[d.sens].th);
+      if(a.ask){ const by=a.y-s-40; a.bx=a.x; a.by=by; label(`🤖 동물? ${Math.round(a.conf*100)}%`,a.x,by-24,11,'#a04e2a');
+        E(a.x-22,by,15,15,'#e3f6e8'); txt('✅',a.x-22,by+1,14,'#2f8a55'); E(a.x+22,by,15,15,'#ffe6e1'); txt('❌',a.x+22,by+1,13,'#c0392b'); } } }
+
+  return {
+    _st:()=>({d,tray,btn,sim,risk,camP,signP}), _sim:()=>sim,
+    enter(){ S.at='m4'; save(); bar('mission','미션 4 · 도로 관제소',`<span class="pill flat" id="bExtra">🚨</span>`); layout();
+      if(d.phase==='shift') d.phase='dial';
+      if(d.phase==='risk'){ d.phase='result'; }
+      hud();
+      talkOnce('m4intro',[['owl','여기는 도로 관제소야. 생태통로가 있어도 통로를 못 찾고 도로로 나오는 친구들이 있어.'],
+        ['owl','AI 카메라가 동물을 찾으면 전광판에 불이 켜져 운전자에게 알려 줘. 이 화면은 게임 속 가상 시뮬레이션이야. 실제 도로와는 연결되지 않아.'],
+        ['owl','먼저 아래 📷 카메라 3대는 숲 쪽 기둥에, 🪧 전광판 2개는 도로 앞쪽 기둥에 끌어 놓아 줘.']]);
+      if(d.phase==='result'&&d.res) showResult(); },
+    resize(){ layout(); },
+    update(dt){ dt*=spd;
+      if(d.phase==='shift'&&sim){ stepSim(dt); hudT-=dt; if(hudT<=0){ hud(); hudT=.25; } if(sim.t>=60&&!sim.end){ sim.end=1; spd=1; endShift(); } }
+      if(d.phase==='dial'){ demoT+=dt; } },
+    draw(){
+      if(d.phase==='risk'){ riskDraw(); fxDraw(); return; }
+      const lit=d.phase==='shift'&&sim&&sim.alertT>0;
+      sideRoad(true,(sim&&d.phase==='shift'?sim.cars:[]).map(c=>({x:c.x,y:H*.705,s:44,dir:-1,slow:c.slowT>0||c.stop})),{
+        far:()=>{ drawFenceSide(.33,.45); drawFenceSide(.55,.67); } });
+      drawPassSide(PASSX*W,ptype,1);
+      // poles and slots
+      CAMX.forEach((cx,i)=>{ const p=camP(i), on=d.cams.includes(i); if(on) cone(i);
+        if(on) drawCam(p.x,p.y,lit,false); else if(d.phase==='setup'){ g.save(); g.setLineDash([4,4]); g.beginPath(); g.arc(p.x,p.y-H*.1,15,0,Math.PI*2); g.lineWidth=2; g.strokeStyle='rgba(255,255,255,.8)'; g.stroke(); g.restore(); Ln(p.x,p.y,p.x,p.y-H*.1+15,'rgba(255,255,255,.5)',2); } });
+      SIGNX.forEach((sx,i)=>{ const p=signP(i), on=d.signs.includes(i);
+        if(on) drawSign(p.x,p.y,lit); else if(d.phase==='setup'){ g.save(); g.setLineDash([4,4]); rr(p.x-19,p.y-52,38,24,5); g.lineWidth=2; g.strokeStyle='rgba(255,255,255,.8)'; g.stroke(); g.restore(); Ln(p.x,p.y,p.x,p.y-28,'rgba(255,255,255,.5)',2); } });
+      if(d.phase==='setup') for(const x of XSPOT) { g.save(); g.globalAlpha=.6+.3*Math.sin(T*4); emoji('🐾',x*W,H*.6-4,14); g.restore(); }
+      // entities
+      if(sim&&d.phase==='shift'){ for(const a of [...sim.ents].sort((p,q)=>p.y-q.y)) drawEnt(a); }
+      // setup tray
+      if(d.phase==='setup'){ RR(6,H*.84,W-12,H*.13,18,'rgba(255,255,255,.18)');
+        for(const t of tray){ if(t.used||drag&&drag.t===t) continue; E(t.x,t.y,22,22,'#fff'); emoji(t.k==='cam'?'📷':'🪧',t.x,t.y,22); }
+        const ready=d.cams.length===3&&d.signs.length===2; g.save(); g.globalAlpha=ready?1:.45; E(btn.x,btn.y,btn.r,btn.r,ready?'#ffd86f':'#fff'); txt('설치',btn.x,btn.y-6,13,'#3d4a3e'); txt('끝',btn.x,btn.y+9,13,'#3d4a3e'); g.restore(); if(ready) twinkle(btn.x+btn.r*.7,btn.y-btn.r*.7,7);
+        if(drag) { E(drag.x,drag.y,24,24,'#fff3c4'); emoji(drag.t.k==='cam'?'📷':'🪧',drag.x,drag.y,24); } }
+      // dial
+      if(d.phase==='dial'){ const cx=W*.5, cy=H*.97, R=Math.min(W*.26,H*.13);
+        SENS.forEach((s,i)=>{ const a0=Math.PI+i*Math.PI/3, a1=a0+Math.PI/3; g.beginPath(); g.moveTo(cx,cy); g.arc(cx,cy,R,a0,a1); g.closePath(); g.fillStyle=d.sens===i?s.col:'rgba(255,255,255,.75)'; g.fill(); sh();
+          const am=(a0+a1)/2; txt(s.n,cx+Math.cos(am)*R*.66,cy+Math.sin(am)*R*.66,14,'#3d4a3e'); });
+        if(d.sens!=null){ const am=Math.PI+(d.sens+.5)*Math.PI/3; OLn(cx,cy,cx+Math.cos(am)*R*.9,cy+Math.sin(am)*R*.9,'#3d4a3e',3); } E(cx,cy,8,8,'#3d4a3e');
+        // demo: gorani at the fence end + car approaching, live risk gauge
+        const ph=(demoT%7)/7, ax=XSPOT[2]*W, ay=ph<.3?lerp(H*.565,H*.6,ph/.3):H*.6, cxr=lerp(W*1.1,W*.88,clamp((ph-.2)/.8,0,1)), carF=clamp(1-(cxr-ax)/(W*.5),0,1);
+        drawCar(cxr,H*.705,44,-1,true,false); drawChar('gorani',ax,ay,32,{flip:1});
+        const v=riskOf(ph<.3?.25:.6,carF), th=d.sens==null?null:SENS[d.sens].th;
+        const px=W*.06, py=H*.16, pw=W*.88; RR(px,py,pw,58,14,'rgba(255,255,255,.93)');
+        txt('위험도',px+12,py+16,13,'#3d4a3e','left'); txt(`🐾 도로와의 거리 · 🚗 차가 오는 정도 · 🌙 밤`,px+pw-10,py+16,11.5,'#7a8a78','right');
+        RR(px+12,py+32,pw-24,14,7,'#eef1ea'); RR(px+12,py+32,(pw-24)*v,14,7,th!=null&&v>=th?'#ff6b6b':'#ffcf4a');
+        if(th!=null){ const tx=px+12+(pw-24)*th; Ln(tx,py+28,tx,py+50,'#3d4a3e',2); txt(v>=th?'🚨 경고!':'',px+pw-14,py+39,12,'#c0392b','right'); }
+        if(d.sens!=null){ RR(W*.68,H*.86-20,W*.28,40,20,'#ffcf63',0); txt('🌙 근무 시작',W*.82,H*.86,14,'#3d4a3e'); }
+        RR(W*.04,H*.86-20,W*.26,40,20,'rgba(255,255,255,.9)'); txt('🔧 설치',W*.17,H*.86,14,'#3d4a3e'); }
+      floatDraw(1/60); fxDraw(); },
+    down(x,y){
+      if(d.phase==='risk'){ riskDown(x,y); return; }
+      if(d.phase==='setup'){
+        // take back a placed piece
+        for(const i of d.cams){ const p=camP(i); if(dist(x,y,p.x,p.y-H*.1)<24){ d.cams=d.cams.filter(c=>c!==i); sfx.tap(); save(); layout(); hud(); drag={t:tray.find(t=>t.k==='cam'&&!t.used)||tray[0],x,y}; return; } }
+        for(const i of d.signs){ const p=signP(i); if(Math.abs(x-p.x)<22&&y>p.y-56&&y<p.y){ d.signs=d.signs.filter(c=>c!==i); sfx.tap(); save(); layout(); hud(); drag={t:tray.find(t=>t.k==='sign'&&!t.used)||tray[3],x,y}; return; } }
+        for(const t of tray) if(!t.used&&dist(x,y,t.x,t.y)<26){ drag={t,x,y}; sfx.tap(); return; }
+        if(dist(x,y,btn.x,btn.y)<btn.r+6){ if(d.cams.length<3||d.signs.length<2){ sfx.bad(); toast('카메라 3대와 전광판 2개를 모두 놓아요'); return; } sfx.good(); setPhase('dial');
+          talkOnce('m4dial',[['owl','카메라는 동물이 보이면 위험도를 계산해. 🐾 도로에 얼마나 가까운지, 🚗 차가 얼마나 가까이 오는지, 🌙 밤인지를 함께 봐.'],['owl','위험도가 경고 기준을 넘으면 전광판이 켜져. 아래 다이얼에서 기준을 골라 봐. 너무 민감하면 경고가 자꾸 켜져서 운전자가 무시하고, 둔감하면 늦게 알려.']]); }
+        return; }
+      if(d.phase==='dial'){ const cx=W*.5, cy=H*.97, R=Math.min(W*.26,H*.13);
+        if(dist(x,y,cx,cy)<R+10&&y<cy){ let a=Math.atan2(y-cy,x-cx); if(a<0) a+=Math.PI*2; const i=clamp(Math.floor((a-Math.PI)/(Math.PI/3)),0,2); d.sens=i; save(); sfx.tap(); return; }
+        if(d.sens!=null&&Math.abs(y-H*.86)<22&&Math.abs(x-W*.82)<W*.15){ sfx.good(); talkOnce('m4op',[['owl','이번엔 네가 관제사야! AI가 확실하지 않으면 "🤖 동물? 60%" 하고 물어봐.'],['owl','모양을 보고 동물이면 ✅, 비닐봉지 같은 물건이면 ❌를 눌러 줘. 네가 ✅를 눌러야 그 동물 경고가 켜져.'],['owl','빨간 동그라미는 지금 경고를 켜고 있는 대상이야. 전광판이 왜 켜졌는지 볼 수 있어.']],()=>{ sim=newSim(false); hudT=0; setPhase('shift'); toast('🌙 한밤 근무 시작! 🤖 물음표가 뜨면 ✅ / ❌로 답해요',3200); }); return; }
+        if(Math.abs(y-H*.86)<22&&Math.abs(x-W*.17)<W*.14){ sfx.tap(); setPhase('setup'); return; }
+        return; }
+      if(d.phase==='shift'&&sim){ for(const a of sim.ents){ if(!a.ask||!a.seen||a.dism||a.bx==null) continue;
+          const yes=dist(x,y,a.bx-22,a.by)<20, no=dist(x,y,a.bx+22,a.by)<20; if(!yes&&!no) continue;
+          if(a.kind==='bag'){ if(no){ a.dism=a.life; sim.falseFix++; sim.opGood++; sfx.good(); floatText('🙋 맞아요, 비닐봉지예요',a.x,a.y-50,'#2f8a55'); } else { a.ok=1; a.conf=1; sim.opBad++; sfx.bad(); floatText('앗, 비닐봉지였어요! 쓸데없는 경고가 켜져요',a.x,a.y-50,'#c0392b'); } }
+          else { if(yes){ a.ok=1; sim.opGood++; sfx.good(); floatText('🙋 동물 맞아요! 경고 켜기',a.x,a.y-50,'#2f8a55'); } else { a.dism=a.life; a.ok=1; sim.opBad++; sfx.bad(); floatText('앗, 진짜 동물이었어요!',a.x,a.y-50,'#c0392b'); } }
+          return; } }
+    },
+    move(x,y){ if(drag){ drag.x=x; drag.y=y; } if(d.phase==='risk') riskMove(x,y); },
+    up(x,y){ if(risk) risk.drag=false;
+      if(drag){ const t=drag.t; let ok=false;
+        if(t.k==='cam'){ let best=-1,bd=60; CAMX.forEach((c,i)=>{ const p=camP(i), dd=dist(x,y,p.x,p.y-H*.08); if(dd<bd&&!d.cams.includes(i)){ bd=dd; best=i; } }); if(best>=0&&d.cams.length<3){ d.cams.push(best); ok=true; } }
+        else { let best=-1,bd=60; SIGNX.forEach((c,i)=>{ const p=signP(i), dd=dist(x,y,p.x,p.y-30); if(dd<bd&&!d.signs.includes(i)){ bd=dd; best=i; } }); if(best>=0&&d.signs.length<2){ d.signs.push(best); ok=true; } }
+        if(ok){ sfx.good(); save(); } else if(dist(x,y,t.x,t.y)>20){ toast(t.k==='cam'?'📷 카메라는 숲 쪽 점선 기둥에 놓아요':'🪧 전광판은 도로 앞쪽 점선 자리에 놓아요'); }
+        drag=null; layout(); hud(); } }
+  };
+}
+/* =====================================================================
+   p5e · MISSION 5 — 생태 모니터링 센터, and the ENDING
+   Centre room: 5 wall screens (tap → bottom sheet with a hands-on view),
+   a season wheel (tap → next season). Each new season brings one maintenance
+   event that is fixed by hand inside the scene; until it is fixed the
+   passage use-rate visibly drops.
+   S.m5 = {season 0..4, pending key|null, fixed{}, viewed{}, photoFix}
+   ===================================================================== */
+const SEASONS=[{n:'봄',em:'🌸'},{n:'여름',em:'☀️'},{n:'가을',em:'🍁'},{n:'겨울',em:'❄️'},{n:'다음 해 봄',em:'🌸'}];
+const M5EV={ // maintenance event that appears when the wheel reaches that season
+  1:{k:'drought',t:'가뭄으로 통로 위 나무가 말랐어요',how:'나무를 꾹 눌러 물을 주세요',em:'💧'},
+  2:{k:'trash',t:'통로 위에 쓰레기가 쌓였어요',how:'쓰레기를 눌러 주워요',em:'🗑️'},
+  3:{k:'fallen',t:'쓰러진 나무에 울타리가 끊겼어요',how:'통나무를 끌어 치우고, 끊긴 곳을 눌러 고쳐요',em:'🪵'},
+  4:{k:'lens',t:'카메라 렌즈가 흙으로 더러워졌어요',how:'렌즈를 문질러 닦아요',em:'📷'} };
+const SCREENS=[{k:'det',n:'동물 감지 현황',em:'📷'},{k:'use',n:'통로 이용 기록',em:'🐾'},{k:'route',n:'경로 변화',em:'🗺️'},{k:'risk',n:'로드킬 위험도',em:'⚠️'},{k:'hab',n:'서식지·식생',em:'🌿'}];
+function m5Fresh(){ return {season:0,pending:null,fixed:{},viewed:{},photoFix:0,task:{},miss:0}; }
+function m5(){ if(!S.m5) S.m5=m5Fresh(); if(!S.m5.task) S.m5.task={}; return S.m5; }
+/* passage use-rate: grows season by season (real passages settle over a few years), drops while a problem is left */
+function m5Use(k,pending){ const u0=(S.m3&&S.m3.use)||55; return clamp(Math.round(u0*.75+k*7),10,96)-(pending?18:0); }
+function m5Stars(){ const d=m5(), m=d.miss||0; return m<=2?3:m<=6?2:1; }   // every job is required; stars = how carefully it was done
+
+function M5Center(){
+  const d=m5(); let scr=[], wheel={x:0,y:0,r:40}, spin=0, fix=null, endBtn=null;
+  const P=()=>({x:10,y:H*.12,w:W-20,h:H*.5});
+  function layout(){ const y1=H*.13, sh=Math.min(H*.17,120), w3=(W-40)/3, w2=(W-30)/2;
+    scr=SCREENS.map((s,i)=>i<3?{...s,x:10+i*(w3+10),y:y1,w:w3,h:sh}:{...s,x:10+(i-3)*(w2+10),y:y1+sh+12,w:w2,h:sh});
+    wheel={x:W*.62,y:H*.78,r:Math.min(W*.2,H*.11)}; endBtn={x:W/2,y:H*.565,w:W*.66,h:46}; }
+  const done=()=>d.season>=4&&!d.pending&&!need().length;
+  function hud(){ const n=need().length;
+    setHud(`<span class="chip">${SEASONS[d.season].em} ${SEASONS[d.season].n}</span><span class="chip ${d.pending?'hot':''}">🐾 이용률 ${m5Use(d.season,d.pending)}%</span><span class="chip ${n?'hot':''}">📋 할 일 ${n}</span>`+
+      `<span class="chip note">${d.pending?'🔧 '+M5EV[d.season].how:n?'빨간 점이 있는 화면을 눌러 할 일을 해요':done()?'모든 계절을 지켜봤어요! 엔딩으로 가요':'이번 계절 할 일 끝! 계절 바퀴를 눌러요'}</span>`);
+    barExtra(`<span class="pill flat" id="bExtra">${SEASONS[d.season].em} ${Math.min(d.season,4)}/4</span>`); }
+
+  /* ---------- maintenance mini-games (drawn in panel P) ---------- */
+  function openFix(){ const k=M5EV[d.season].k, p=P(); fix={k,t:0,hold:null};
+    if(k==='drought') fix.trees=[.25,.5,.75].map(f=>({x:p.x+p.w*f,y:p.y+p.h*.72,w:0}));
+    if(k==='trash'){ const r=rng(7+d.season); fix.items=Array.from({length:6},(_,i)=>({x:p.x+p.w*(.15+r()*.7),y:p.y+p.h*(.3+r()*.55),em:['🥤','🧴','🛍️','🥫','🥤','🧃'][i],on:1})); }
+    if(k==='fallen'){ fix.log={x:p.x+p.w*.5,y:p.y+p.h*.58,ox:p.x+p.w*.5,oy:p.y+p.h*.58,moved:0}; fix.gap=0; }
+    if(k==='lens'){ const r=rng(13), R=Math.min(p.h*.28,p.w*.3); fix.mud=Array.from({length:12},()=>{ const a=r()*Math.PI*2, d=Math.sqrt(r())*R*.72; return {x:p.x+p.w/2+Math.cos(a)*d,y:p.y+p.h*.55+Math.sin(a)*d,on:1,r:10+r()*10}; }); } }
+  function fixDone(){ const ev=M5EV[d.season]; d.fixed[ev.k]=1; d.pending=null; fix=null; save(); sfx.win(); fx('star',W/2,H*.35,12); hud();
+    const L={drought:[['owl','나무가 다시 살아났어! 통로 위 숲이 말라 버리면 동물들이 숨을 곳이 없어져.']],
+      trash:[['owl','깨끗해졌어. 사람이 드나든 흔적과 냄새는 겁 많은 동물을 쫓아내.']],
+      fallen:[['owl','울타리를 고쳤어! 끊긴 틈으로 동물이 도로에 나가면 통로가 있어도 소용없어.']],
+      lens:[['owl','이제 카메라가 다시 잘 보여. 렌즈가 더러우면 기록이 끊기고, AI도 동물을 못 알아봐.'],['owl','네 계절을 모두 지켜냈어!']]}[ev.k];
+    talk(L.concat(need().length?[['owl',`이제 빨간 점이 있는 화면에서 ${SEASONS[d.season].n} 기록을 확인해 줘. 할 일 ${need().length}개가 남았어.`]]:[])); }
+  function fixDraw(){ const p=P(); RR(p.x,p.y,p.w,p.h,18,'#eaf5e2',0); const ev=M5EV[d.season];
+    label(`${ev.em} ${ev.t}`,W/2,p.y+20,13.5,'#a04e2a');
+    // passage deck in the background
+    RR(p.x+p.w*.12,p.y+p.h*.35,p.w*.76,p.h*.55,14,'#b9e3b5');
+    if(fix.k==='drought'){ for(const t of fix.trees){ const c=`hsl(${lerp(35,135,t.w)},${lerp(45,40,t.w)}%,${lerp(62,64,t.w)}%)`; tree(t.x,t.y,Math.min(p.h*.22,p.w*.2),0,c,1,'#a77b58'); RR(t.x-22,t.y+8,44,6,3,'#fff'); RR(t.x-22,t.y+8,44*t.w,6,3,'#4fb8e8'); if(t.w>=1) emoji('✅',t.x+20,t.y-p.h*.3,14); }
+      if(fix.hold){ emoji('🚿',fix.hold.x+16,fix.hold.y-24,26); for(let i=0;i<3;i++) E(fix.hold.x+rand(-10,10),fix.hold.y-8+((T*80+i*12)%26),2,3,'#4fb8e8',0,1); } }
+    if(fix.k==='trash') for(const it of fix.items) if(it.on) emoji(it.em,it.x,it.y,26);
+    if(fix.k==='fallen'){ const fy=p.y+p.h*.58, gx=p.x+p.w*.5;
+      for(let x=p.x+p.w*.06;x<p.x+p.w*.94;x+=14){ if(Math.abs(x-gx)<26&&!fix.gap) continue; Ln(x,fy,x,fy-16,'#8a6a4a',2.5); }
+      Ln(p.x+p.w*.06,fy-12,gx-26,fy-12,'#b58e66',2); Ln(gx+26,fy-12,p.x+p.w*.94,fy-12,'#b58e66',2); if(fix.gap) Ln(gx-26,fy-12,gx+26,fy-12,'#b58e66',2);
+      if(fix.log.moved&&!fix.gap){ g.save(); g.setLineDash([4,4]); rr(gx-28,fy-22,56,28,8); g.lineWidth=2; g.strokeStyle='#e5484d'; g.stroke(); g.restore(); emoji('👆',gx,fy+22+Math.sin(T*5)*3,20); }
+      const L=fix.log; g.save(); g.translate(L.x,L.y); g.rotate(-.25); RR(-58,-11,116,22,11,'#a67650',0); E(58,0,8,11,'#d9b48c'); g.restore(); if(!L.moved) emoji('👉',L.x+70,L.y-10+Math.sin(T*5)*3,20); }
+    if(fix.k==='lens'){ const cx=p.x+p.w/2, cy=p.y+p.h*.55, r=Math.min(p.h*.28,p.w*.3); RR(cx-r*1.4,cy-r*1.1,r*2.8,r*2.2,16,'#e9e4f7',0); E(cx,cy,r,r,'#3e4a78'); E(cx-r*.3,cy-r*.3,r*.22,r*.18,'rgba(255,255,255,.6)',0,1);
+      g.save(); g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.clip(); for(const m of fix.mud) if(m.on) E(m.x,m.y,m.r,m.r*.8,'#8a6440',0,1); g.restore(); }
+    // use-rate falling while the problem is left
+    txt(`🐾 이용률 ${m5Use(d.season,1)}% ↓`,p.x+p.w-12,p.y+p.h-14,13,'#c0392b','right'); }
+  function fixDown(x,y){ if(fix.k==='drought'){ fix.hold={x,y}; }
+    if(fix.k==='trash'){ for(const it of fix.items) if(it.on&&dist(x,y,it.x,it.y)<26){ it.on=0; sfx.pop(); fx('star',it.x,it.y,4); if(fix.items.every(i=>!i.on)) fixDone(); return; } }
+    if(fix.k==='fallen'){ const L=fix.log, p=P(), gx=p.x+p.w*.5, fy=p.y+p.h*.58; if(!L.moved&&dist(x,y,L.x,L.y)<60){ fix.drag=true; fix.dx=x-L.x; fix.dy=y-L.y; return; } if(L.moved&&!fix.gap&&Math.abs(x-gx)<34&&Math.abs(y-fy)<30){ fix.gap=1; sfx.good(); setTimeout(fixDone,500); } }
+    if(fix.k==='lens') fixMove(x,y); }
+  function fixMove(x,y){ if(!fix) return; if(fix.k==='drought'&&fix.hold){ fix.hold={x,y}; }
+    if(fix.k==='fallen'&&fix.drag){ fix.log.x=x-fix.dx; fix.log.y=y-fix.dy; }
+    if(fix.k==='lens'&&fix.down){ for(const m of fix.mud) if(m.on&&dist(x,y,m.x,m.y)<m.r+14){ m.on=0; sfx.pop(); } if(fix.mud.every(m=>!m.on)) fixDone(); } }
+  function fixUp(){ if(!fix) return; fix.hold=null; fix.down=false;
+    if(fix.k==='fallen'&&fix.drag){ fix.drag=false; const L=fix.log; if(dist(L.x,L.y,L.ox,L.oy)>70){ L.moved=1; sfx.good(); toast('통나무를 치웠어요! 끊긴 곳을 눌러 울타리를 고쳐요'); } else { L.x=L.ox; L.y=L.oy; } } }
+
+  /* ---------- wall screens: small live previews ---------- */
+  function drawScreen(s){ RR(s.x,s.y,s.w,s.h,12,'#3e4a78',0); const ix=s.x+6, iy=s.y+22, iw=s.w-12, ih=s.h-28;
+    txt(`${s.em} ${s.n}`,s.x+s.w/2,s.y+12,Math.min(12,s.w/8),'#e9f0ff');
+    RR(ix,iy,iw,ih,8,'#2f3a63');
+    if(s.k==='det'){ const vals=[9,6,3,4,7,5].map(v=>v*(1+.35*d.season)); const mx=Math.max(...vals); vals.forEach((v,i)=>RR(ix+6+i*(iw-12)/6,iy+ih-6-(ih-14)*v/mx,(iw-12)/6-4,(ih-14)*v/mx,3,['#cfa77c','#a99880','#d9b07a','#ffcf4a','#b08a5e','#d99c5f'][i])); }
+    if(s.k==='use'){ const n=d.season+1; let px=0,py=0; for(let k=0;k<n;k++){ const u=m5Use(k,k===d.season&&d.pending), x=ix+8+(iw-16)*k/4, y=iy+ih-6-(ih-14)*u/100; if(k) Ln(px,py,x,y,'#8edcbc',2.5); E(x,y,3.5,3.5,k===d.season&&d.pending?'#ff6b6b':'#8edcbc',0,1); px=x; py=y; } }
+    if(s.k==='route'){ Ln(ix+4,iy+ih/2,ix+iw-4,iy+ih/2,'#9a98a6',5); for(let i=0;i<3;i++){ const x=ix+iw*(.2+i*.3); Ln(x,iy+4,x+(iw*.5-(x-ix))*.6,iy+ih-4,'rgba(143,211,160,.9)',2); } E(ix+iw/2,iy+ih/2,7,7,'#8fd3a0'); }
+    if(s.k==='risk'){ for(let i=0;i<8;i++){ const v=SEG_AFTER[i]; RR(ix+4+i*(iw-8)/8,iy+ih/2-8,(iw-8)/8-2,16,3,`hsl(${lerp(110,0,v)},70%,68%)`); } }
+    if(s.k==='hab'){ const gr=Math.min(d.season,4); RR(ix+iw*.3,iy+4,iw*.4,ih-8,6,d.pending&&M5EV[d.season].k==='drought'?'#c9b98a':'#8fd3a0'); for(let i=0;i<gr;i++) tree(ix+iw*(.36+i*.09),iy+ih*.8,10+gr*2,i%2); }
+    if(need().includes(s.k)&&!d.pending){ const r=5+Math.sin(T*5)*1.2; E(s.x+s.w-9,s.y+9,r+1,r+1,'#fff',0,1); E(s.x+s.w-9,s.y+9,r,r,'#ff6b6b',0,1); } }
+  const SEG_BEFORE=[.35,.95,.4,.3,.9,.35,.85,.3], SEG_AFTER=[.25,.4,.3,.2,.3,.25,.4,.2];
+
+  /* ---------- screen sheets: each has "what it shows / why" + one hands-on job ----------
+     tasks: det, route, risk once (first spring); use (photo labels) and hab (invasive vines) every season.
+     The season wheel waits until this season's jobs are done. */
+  const ABOUT={
+    det:['카메라가 동물을 찍은 횟수를 종별로 모은 화면이에요.','어떤 동물이 통로 근처에 돌아오는지, 계절마다 늘고 주는지 알 수 있어요. 단, 같은 동물이 여러 번 찍히면 숫자가 부풀어요.'],
+    use:['통로 안 카메라가 찍은 사진이에요. AI가 사진마다 동물 이름을 붙여요.','통로를 실제로 누가 쓰는지 확인하는 가장 직접적인 증거예요. AI 이름표가 틀리면 기록도 틀려서 사람이 꼭 확인해요.'],
+    route:['GPS 목걸이를 단 동물들이 통로를 짓기 전과 후에 다닌 길이에요.','동물들이 정말 통로 쪽으로 모여 건너는지 비교해요. 아직 다른 곳으로 건너는 동물이 있으면 그곳을 더 지켜야 해요.'],
+    risk:['도로를 8구간으로 나눠 로드킬 위험을 색으로 보여 줘요. 빨갈수록 위험해요.','통로와 울타리, 경고 시스템이 위험을 얼마나 줄였는지, 아직 어디가 위험한지 찾아요.'],
+    hab:['통로 위와 양옆에 심은 나무와 풀이 자라는 모습이에요.','동물은 숨을 곳이 이어져야 통로를 건너요. 식물을 잘 키우고, 토종 식물을 덮어 버리는 외래 덩굴은 뽑아야 해요.']};
+  const tkey=k=>(k==='use'||k==='hab')?k+d.season:k;
+  const need=()=>(d.season===0?['det','use','route','risk','hab']:['use','hab']).filter(k=>!d.task[tkey(k)]);
+  function taskDone(k,msg){ if(d.task[tkey(k)]) return; d.task[tkey(k)]=1; save(); sfx.win(); hud(); toast('📋 '+msg+(need().length?` · 남은 할 일 ${need().length}`:' · 이번 계절 할 일 끝! 계절 바퀴를 돌려요'),3600); }
+  function oops(t){ d.miss=(d.miss||0)+1; save(); sfx.bad(); toast(t,3200); }
+  const aboutHTML=k=>`<div class="box" style="background:#eef3ff"><b>📺 이 화면은</b> ${ABOUT[k][0]}<br><b>🔍 왜 볼까요?</b> ${ABOUT[k][1]}</div>`;
+  const jobHTML=(k,t)=>`<p style="margin:10px 0 6px"><b style="font-family:var(--fd);font-weight:400">${d.task[tkey(k)]?'✅ 완료':'📋 할 일'}</b> · ${t}</p>`;
+  /* per-season photo sets: [drawing, AI label, confidence, correct answer] — one AI mistake each season */
+  const PHOTOS=[
+    [['gorani','고라니',96,'고라니'],['raccoon','너구리',91,'너구리'],['cat','삵',87,'고양이'],['toad','두꺼비',78,'두꺼비'],['marten','담비',88,'담비'],['soli','고라니',93,'고라니']],
+    [['gorani','고라니',95,'고라니'],['squirrel','담비',76,'다람쥐'],['leopard','삵',90,'삵'],['raccoon','너구리',89,'너구리'],['toad','두꺼비',81,'두꺼비'],['soli','고라니',92,'고라니']],
+    [['raccoon','너구리',90,'너구리'],['empty','고라니',64,'빈 사진'],['gorani','고라니',94,'고라니'],['marten','담비',87,'담비'],['squirrel','다람쥐',85,'다람쥐'],['leopard','삵',91,'삵']],
+    [['gorani','고라니',97,'고라니'],['leopard','삵',88,'삵'],['raccoon','고양이',70,'너구리'],['gorani','고라니',93,'고라니'],['marten','담비',86,'담비'],['soli','고라니',90,'고라니']],
+    [['toad','두꺼비',80,'두꺼비'],['gorani','고라니',95,'고라니'],['marten','삵',72,'담비'],['raccoon','너구리',92,'너구리'],['squirrel','다람쥐',88,'다람쥐'],['soli','고라니',94,'고라니']]];
+  const NAMES=['고라니','너구리','삵','담비','두꺼비','다람쥐','고양이','빈 사진'];
+  function emptyPhoto(c){ const x=c.getContext('2d'), w=c.width, h=c.height; x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); drawOn(x,()=>{ for(let i=0;i<5;i++) bush(w*(.15+i*.18),h*(.75+(i%2)*.12),w*.16,'#9bd8a6'); for(let i=0;i<9;i++) Ln(w*(.1+i*.1),h,w*(.12+i*.1),h*.55,'#7fc49a',3); }); }
+  /* burst photos for the double-count job: [camera, time, animal] — the first three are one gorani */
+  const BURST=[['카메라 2','02:10','고라니'],['카메라 2','02:11','고라니'],['카메라 2','02:11','고라니'],['카메라 1','03:40','고라니'],['카메라 2','04:55','너구리'],['카메라 3','05:20','고라니']];
+  function openScreen(k){ d.viewed[k]=1; save(); hud(); const s=SCREENS.find(x=>x.k===k), se=SEASONS[d.season];
+    if(k==='det'){ const base=[['gorani',9],['raccoon',6],['leopard',3],['marten',4],['toad',7],['squirrel',5]];
+      const rows=base.map(([id,b])=>{ const f=FRIENDS.find(x=>x.id===id), n=Math.round(b*(1+.35*d.season)); return `<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:56px;font-family:var(--fd)">${f.n}</span><span style="flex:1;background:#eef1ea;border-radius:8px;height:12px"><i style="display:block;height:12px;border-radius:8px;width:${Math.min(100,n*4)}%;background:#8edcbc"></i></span><b style="width:26px;text-align:right">${n}</b></div>`; }).join('');
+      const sel=d.burst||[]; const doneJ=d.task.det;
+      sheet(`${s.em} ${s.n} · ${se.n}`,`${aboutHTML(k)}<div style="margin-top:8px">${rows}</div>${jobHTML(k,'같은 동물이 연달아 찍힌 사진을 모두 눌러 하나로 묶어요. 카메라와 시간을 잘 봐요.')}
+        <div class="grid">${BURST.map((b,i)=>`<div class="card" data-b="${i}" style="${doneJ&&i<3||sel.includes(i)?'background:#e3f4e6;border-color:#8edcbc':''}"><span class="em" style="font-size:28px;line-height:44px;height:44px">${b[2]==='고라니'?'🦌':'🦝'}</span><span class="nm">${b[0]}<br>${b[1]}</span></div>`).join('')}</div>
+        ${doneJ?'<p class="src" style="margin-top:6px">3장이 고라니 한 마리였어요. 찍힌 횟수 6번 → 실제로는 4마리쯤이에요. 그래서 감지 수는 "몇 번 찍혔나"이고, 동물 수와 같지 않아요.</p>':''}`);
+      $('#shB').querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{ if(d.task.det) return; const i=+el.dataset.b; d.burst=d.burst||[];
+        if(i>=3){ oops(i===4?'너구리는 다른 동물이에요':'시간이나 카메라가 달라서 다른 고라니일 수 있어요'); return; }
+        if(!d.burst.includes(i)){ d.burst.push(i); sfx.good(); } if(d.burst.length>=3) taskDone('det','같은 고라니를 하나로 묶었어요'); save(); openScreen('det'); }); }
+    if(k==='use'){ const ph=PHOTOS[d.season], fixed=d.task[tkey('use')];
+      const html=`${aboutHTML(k)}<div class="box" style="margin-top:8px"><b>🐾 통로 이용률 ${m5Use(d.season,d.pending)}%</b> · ${se.n} 사진</div>${jobHTML(k,'AI 이름표가 틀린 사진을 찾아 눌러서 바르게 고쳐요.')}
+        <div class="grid">${ph.map(([id,n,c,ans],i)=>`<div class="card" data-i="${i}"><canvas width="128" height="128" data-p="${id}" style="filter:brightness(.8) saturate(.6)"></canvas><span class="nm">${n!==ans&&fixed?`${ans} ✏️`:`🤖 ${n} ${c}%`}</span></div>`).join('')}</div><div id="pick"></div>`;
+      sheet(`${s.em} ${s.n}`,html); $('#shB').querySelectorAll('canvas[data-p]').forEach(c=>c.dataset.p==='empty'?emptyPhoto(c):portrait(c,c.dataset.p));
+      $('#shB').querySelectorAll('.card').forEach(el=>el.onclick=()=>{ if(fixed){ sfx.tap(); return; } const i=+el.dataset.i, p=ph[i]; sfx.tap();
+        $('#pick').innerHTML=`<p style="margin:10px 0 6px">이 사진은 무엇일까요?</p><div style="display:flex;flex-wrap:wrap;gap:6px">${NAMES.map(n=>`<button class="pill" data-n="${n}">${n}</button>`).join('')}</div>`;
+        $('#pick').scrollIntoView({block:'nearest'});
+        $('#pick').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ const n=b.dataset.n;
+          if(n!==p[3]){ oops('다시 볼까요? 귀 모양, 무늬, 꼬리를 살펴봐요'); return; }
+          if(p[1]===p[3]){ sfx.good(); toast(`맞아요, ${n}! AI 이름표도 맞았어요. 틀린 사진을 더 찾아봐요`); $('#pick').innerHTML=''; return; }
+          d.photoFix=1; taskDone('use',`${n}(으)로 고쳤어요. 고친 사진으로 AI를 다시 가르쳐요`); openScreen('use'); }); }); }
+    if(k==='route'){ sheet(`${s.em} ${s.n}`,`${aboutHTML(k)}${jobHTML(k,'막대를 끌어 전과 후를 비교한 뒤, "후" 쪽에서 아직 통로 밖으로 도로를 건너는 경로의 ✕를 눌러요.')}<canvas id="rcv" style="width:100%;height:200px;border-radius:14px;touch-action:none;background:#cdebb8"></canvas>${d.task.route?'<p class="src" style="margin-top:6px">울타리 끝으로 돌아 건너는 친구예요. 이런 곳은 미션 4의 경고 시스템이 함께 지켜 줘요.</p>':''}`); routeCompare($('#rcv')); }
+    if(k==='risk'){ const strip=(a,tap)=>a.map((v,i)=>`<i data-g="${i}" style="flex:1;height:30px;border-radius:6px;cursor:${tap?'pointer':'default'};background:hsl(${lerp(110,0,v)},70%,68%)"></i>`).join('');
+      sheet(`${s.em} ${s.n}`,`${aboutHTML(k)}${jobHTML(k,'"지금" 지도에서 아직 가장 위험한 구간을 눌러요.')}<div class="tabs"><button data-v="b">통로 짓기 전</button><button data-v="a" class="on">지금</button></div><div id="rkS" style="display:flex;gap:3px">${strip(SEG_AFTER,1)}</div><div style="display:flex;justify-content:space-between" class="src"><span>도로 서쪽</span><span>동쪽</span></div><p id="rkP" style="margin-top:8px">${d.task.risk?'7번째 구간(울타리 끝)이 아직 가장 위험해요. 다음엔 이곳에 울타리를 잇거나 경고판을 더 세워요.':'통로 덕분에 빨간 구간이 줄었어요. 그래도 0이 되지는 않아요.'}</p>`);
+      const bind=()=>$('#rkS').querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{ if(d.task.risk||$('#shB').querySelector('[data-v="b"]').classList.contains('on')) return; const i=+el.dataset.g;
+        if(i===6){ taskDone('risk','가장 위험한 구간을 찾았어요'); openScreen('risk'); } else oops(SEG_AFTER[i]<=.3?'여기는 많이 안전해졌어요. 더 빨간 곳을 찾아요':'비슷하지만 더 빨간 곳이 있어요'); });
+      bind();
+      $('#shB').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ sfx.tap(); $('#shB').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b)); const bef=b.dataset.v==='b'; $('#rkS').innerHTML=strip(bef?SEG_BEFORE:SEG_AFTER,!bef); bind(); $('#rkP').textContent=bef?'통로를 짓기 전에는 미션 1에서 찾은 세 구간이 특히 빨갰어요.':'통로 덕분에 빨간 구간이 줄었어요. 아직 가장 빨간 곳은 어디일까요?'; }); }
+    if(k==='hab'){ sheet(`${s.em} ${s.n} · ${se.n}`,`${aboutHTML(k)}${jobHTML(k,'통로 위를 뒤덮는 외래 덩굴 🌀 가시박을 눌러 모두 뽑아요.')}<canvas id="hcv" style="width:100%;height:180px;border-radius:14px;background:#eaf5e2;touch-action:none"></canvas><p style="margin-top:8px">${['갓 심은 풀과 어린 나무예요. 아직 숨을 곳이 적어요.','여름 동안 풀이 무성해졌어요. 덩굴도 빨리 자라는 때예요.','가을에 열매가 맺혀 다람쥐와 새가 찾아와요.','겨울에는 잎이 졌지만 덤불이 바람을 막아 줘요.','한 해가 지나 통로 위가 작은 숲이 되었어요. 양쪽 숲과 이어져 보여요.'][d.season]}</p>`); habView($('#hcv')); } }
+  function fitCanvas(c){ const r=c.getBoundingClientRect(), k=Math.min(2.5,window.devicePixelRatio||1); c.width=Math.round(r.width*k); c.height=Math.round(r.height*k); const x=c.getContext('2d'); x.scale(k,k); return [x,r.width,r.height]; }
+  function routeCompare(c){ const [x,w,h]=fitCanvas(c); let k=.5;
+    const ry=h*.5, px=w*.5, sx4=w*.1, cx4=w*.2;      // the 4th route still crosses at the west fence end
+    const paint=()=>drawOn(x,()=>{ x.clearRect(0,0,w,h);
+      const scene=(after)=>{ RR(0,0,w,h*.42,0,'#b4e0b6'); RR(0,ry-12,w,24,0,'#cfc6b8'); for(let i=0;i<7;i++) tree(w*(i+.5)/7,h*.3,18,i%2);
+        if(after){ RR(px-18,ry-22,36,44,8,'#9fd4a2',0); Ln(w*.28,ry-14,w*.72,ry-14,'#8a6a4a',2); Ln(w*.28,ry+14,w*.72,ry+14,'#8a6a4a',2); }
+        const cols=['#ff9f80','#b9a8f0','#4fb8e8'];
+        [[.15,.25],[.45,.75],[.8,.62]].forEach(([a,b],i)=>{ const sx=w*a, ex=w*b; g.beginPath(); g.moveTo(sx,8); if(after){ g.quadraticCurveTo(sx,ry*.6,px,ry-22); g.lineTo(px,ry+22); g.quadraticCurveTo(ex,ry*1.4,ex,h-8); } else { g.quadraticCurveTo(sx,ry*.7,(sx+ex)/2,ry); g.quadraticCurveTo(ex,ry*1.3,ex,h-8); }
+          g.lineWidth=3; g.strokeStyle=cols[i]; g.setLineDash([6,4]); g.stroke(); g.setLineDash([]); if(!after) txt('✕',(sx+ex)/2,ry,16,'#e5484d'); });
+        if(after){ g.beginPath(); g.moveTo(sx4,8); g.quadraticCurveTo(sx4,ry*.7,cx4,ry); g.quadraticCurveTo(cx4+8,ry*1.3,w*.24,h-8); g.lineWidth=3; g.strokeStyle='#ffd23f'; g.setLineDash([6,4]); g.stroke(); g.setLineDash([]);
+          if(d.task.route){ E(cx4,ry,12,12,'#fff'); txt('!',cx4,ry+1,14,'#e5484d'); } else txt('✕',cx4,ry,18,'#e5484d'); } };
+      g.save(); g.beginPath(); g.rect(0,0,w*k,h); g.clip(); scene(false); label('전',18,h-16,12); g.restore();
+      g.save(); g.beginPath(); g.rect(w*k,0,w*(1-k),h); g.clip(); scene(true); label('후',w-18,h-16,12); g.restore();
+      Ln(w*k,0,w*k,h,'#fff',4); E(w*k,h/2,14,14,'#fff'); txt('↔',w*k,h/2+1,14,'#3d4a3e'); });
+    paint(); let on=false; const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+    c.onpointerdown=e=>{ const [px_,py_]=pos(e);
+      if(Math.abs(px_-w*k)>26&&px_>w*k&&dist(px_,py_,cx4,ry)<26){ if(!d.task.route){ taskDone('route','통로 밖으로 건너는 경로를 찾았어요'); openScreen('route'); } return; }
+      if(Math.abs(px_-w*k)>26&&px_>w*k&&py_>ry-20&&py_<ry+20&&!d.task.route){ oops('이 경로는 통로로 잘 건너요. 통로 밖에서 도로를 건너는 ✕를 찾아요'); return; }
+      on=true; c.setPointerCapture(e.pointerId); k=clamp(px_/w,.03,.97); paint(); };
+    c.onpointermove=e=>{ if(on){ k=clamp(pos(e)[0]/w,.03,.97); paint(); } }; c.onpointerup=()=>{ on=false; }; }
+  function habView(c){ const [x,w,h]=fitCanvas(c); const gr=d.season, kk='hab'+gr; d.vines=d.vines||{}; const pulled=d.vines[gr]=d.vines[gr]||[];
+    const V=[[.4,.3],[.6,.55],[.45,.8]].map(([a,b])=>[w*a,h*b]);
+    const paint=()=>drawOn(x,()=>{ RR(0,0,w,h,0,['#e9f7e4','#d9f2cf','#f7ead2','#eef3f7','#e9f7e4'][gr]); RR(w*.32,0,w*.36,h,10,'#9fd4a2',0); RR(0,h*.38,w*.32,h*.24,0,'#cfc6b8'); RR(w*.68,h*.38,w*.32,h*.24,0,'#cfc6b8');
+      for(let i=0;i<6;i++) tree(i<3?w*(.06+i*.09):w*(.67+(i-3)*.12),i%2?h*.3:h*.95,26,i%2,gr===3?'#9bb8a5':null);
+      const n=1+gr*2; for(let i=0;i<n;i++){ const tx=w*(.38+((i*37)%24)/100), ty=h*(.25+((i*53)%60)/100); if(gr>=2&&i%3===0) tree(tx,ty,14+gr*4,i%2,gr===2?'#f0b46a':gr===3?'#c8d6cc':null); else bush(tx,ty,8+gr*3,gr===2?'#f3c98a':null); }
+      if(gr===2) for(let i=0;i<5;i++) E(w*(.4+i*.05),h*.8,3,3,'#a0522d',0,1); if(gr===3) for(let i=0;i<30;i++) E((i*71)%w,(i*37)%h,2,2,'#fff',0,1);
+      V.forEach(([vx,vy],i)=>{ if(pulled.includes(i)) return; for(let j=0;j<3;j++){ g.beginPath(); for(let t=0;t<=1;t+=.1){ const a=t*Math.PI*3+j*2, r=4+t*16; g.lineTo(vx+Math.cos(a)*r,vy+Math.sin(a)*r*.7); } g.lineWidth=3; g.strokeStyle='#7d9a3a'; g.stroke(); }
+        E(vx+10,vy-6,5,4,'#a9c94a'); E(vx-9,vy+5,5,4,'#a9c94a'); if(!d.task[kk]) label('가시박',vx,vy-22,10,'#5b6b2a'); }); });
+    paint();
+    c.onpointerdown=e=>{ if(d.task[kk]) return; const r=c.getBoundingClientRect(), px_=e.clientX-r.left, py_=e.clientY-r.top;
+      const i=V.findIndex(([vx,vy],i)=>!pulled.includes(i)&&dist(px_,py_,vx,vy)<28); if(i<0){ sfx.tap(); return; }
+      pulled.push(i); sfx.pop(); save(); paint(); if(pulled.length>=3) taskDone('hab','외래 덩굴을 모두 뽑았어요. 토종 식물이 자랄 자리가 생겼어요'); }; }
+
+  function finishM5(){ talk([['owl','한 해 동안 꾸준히 지켜보고 고쳤더니, 통로 이용률이 쑥 올랐어!'],['owl','실제 생태통로도 지은 뒤 몇 년에 걸쳐 동물들이 조금씩 익숙해지며 이용이 늘어. 그래서 지은 다음이 더 중요해.'],['soli','박사님! 화면에… 우리 엄마 발자국이 보여요!']],()=>{
+    const stars=m5Stars(); S.m[4]={st:2,stars:Math.max(stars,S.m[4].stars)}; unlockCard('monitor'); S.at='end'; save();
+    doneCard('📊','모니터링 완료!',S.m[4].stars,'네 계절을 지켜냈어요. 이제 솔이가 길을 건널 차례예요.',()=>go(Ending())); }); }
+
+  return {
+    _st:()=>({d,scr,wheel,fix,endBtn,P:P()}),
+    enter(){ S.at='m5'; save(); bar('mission','미션 5 · 모니터링 센터',`<span class="pill flat" id="bExtra"></span>`); layout(); hud();
+      talkOnce('m5intro',[['owl','여기는 생태 모니터링 센터야. 통로를 지은 뒤에도 잘 쓰이는지 계속 지켜보는 곳이지.'],['owl','벽의 화면 다섯 개는 각각 다른 기록이야. 빨간 점이 있는 화면을 눌러 무엇을 보는 화면인지 읽고, 할 일을 해 줘.'],['owl','할 일을 다 하면 아래 계절 바퀴를 돌려 다음 계절로 갈 수 있어. 계절마다 새 사진과 덩굴 일이 생겨.'],['owl','계절마다 고칠 일이 하나씩 생길 거야. 그대로 두면 이용률이 떨어지니까 바로 고쳐 주자!']]);
+      if(d.pending) openFix(); },
+    resize(){ layout(); if(fix) openFix(); },
+    update(dt){ if(spin>0) spin=Math.max(0,spin-dt); if(fix&&fix.k==='drought'&&fix.hold){ for(const t of fix.trees) if(t.w<1&&dist(fix.hold.x,fix.hold.y,t.x,t.y-P().h*.15)<P().h*.22){ t.w=Math.min(1,t.w+dt*.7); if(t.w>=1){ sfx.good(); fx('star',t.x,t.y-30,5); } } if(fix.trees.every(t=>t.w>=1)) fixDone(); } },
+    draw(){ // room
+      g.fillStyle='#eef3e6'; g.fillRect(0,0,W,H); g.fillStyle='#e2d6bd'; g.fillRect(0,H*.66,W,H*.34); Ln(0,H*.66,W,H*.66,'#cdbf9f',3);
+      RR(W*.02,H*.46-8,W*.96,10,5,'#cdbf9f');
+      for(const s of scr) drawScreen(s);
+      // window showing the season outside
+      const se=d.season, wx=W*.08, wy=H*.52, ww=W*.3, wh=H*.11; if(!done()){ RR(wx,wy,ww,wh,10,['#dff4ff','#cfeefb','#ffe7c6','#eef3f7','#dff4ff'][se],0);
+      for(let i=0;i<3;i++) tree(wx+ww*(.2+i*.3),wy+wh-4,wh*.6,i%2,se===2?'#f0b46a':se===3?'#c8d6cc':null);
+      if(se===0||se===4) for(let i=0;i<4;i++) E(wx+((T*20+i*40)%ww),wy+((T*12+i*17)%wh),2.5,2,'#ffb3c6',0,1);
+      if(se===3) for(let i=0;i<6;i++) E(wx+((i*29)%ww),wy+((T*18+i*13)%wh),2,2,'#fff',0,1);
+      Ln(wx+ww/2,wy,wx+ww/2,wy+wh,'#cdbf9f',3); }
+      drawChar('owl',W*.18,H*.93,64);
+      // season wheel
+      const a0=-Math.PI/2-(Math.min(d.season,4)%4+(spin>0?-spin/.8:0))*Math.PI/2;
+      for(let i=0;i<4;i++){ const a=a0+i*Math.PI/2-Math.PI/4; g.beginPath(); g.moveTo(wheel.x,wheel.y); g.arc(wheel.x,wheel.y,wheel.r,a,a+Math.PI/2); g.closePath(); g.fillStyle=['#ffd6e0','#fff0b3','#ffd9b3','#e3eef7'][i]; g.fill(); sh();
+        const am=a+Math.PI/4; emoji(SEASONS[i].em,wheel.x+Math.cos(am)*wheel.r*.62,wheel.y+Math.sin(am)*wheel.r*.62,wheel.r*.32); }
+      E(wheel.x,wheel.y,wheel.r*.2,wheel.r*.2,'#fff'); P([wheel.x-8,wheel.y-wheel.r-14,wheel.x+8,wheel.y-wheel.r-14,wheel.x,wheel.y-wheel.r+2],'#e5484d');
+      if(!d.pending&&d.season<4&&!fix) { txt('눌러서 다음 계절',wheel.x,wheel.y+wheel.r+16,12.5,'#7a8a78'); twinkle(wheel.x+wheel.r*.8,wheel.y-wheel.r*.8,8); }
+      if(fix) fixDraw();
+      if(done()&&!fix){ RR(endBtn.x-endBtn.w/2,endBtn.y-endBtn.h/2,endBtn.w,endBtn.h,23,'#ffcf63',0); txt('🌸 엔딩 보러 가기',endBtn.x,endBtn.y+1,17,'#3d4a3e'); twinkle(endBtn.x+endBtn.w/2-6,endBtn.y-endBtn.h/2,9); }
+      fxDraw(); },
+    down(x,y){
+      if(fix){ fix.down=true; fixDown(x,y); return; }
+      if(done()&&Math.abs(x-endBtn.x)<endBtn.w/2&&Math.abs(y-endBtn.y)<endBtn.h/2){ sfx.tap(); finishM5(); return; }
+      for(const s of scr) if(x>s.x&&x<s.x+s.w&&y>s.y&&y<s.y+s.h){ sfx.tap(); openScreen(s.k); return; }
+      if(dist(x,y,wheel.x,wheel.y)<wheel.r+10){
+        if(d.pending){ sfx.bad(); toast('🔧 먼저 '+M5EV[d.season].how); openFix(); return; }
+        if(need().length){ sfx.bad(); toast(`📋 이번 계절 할 일이 ${need().length}개 남았어요. 빨간 점 화면을 눌러요`); return; }
+        if(d.season>=4){ sfx.tap(); toast('한 해를 모두 지켜봤어요!'); return; }
+        sfx.chime(); spin=.8; d.season++; d.pending=M5EV[d.season].k; save(); hud();
+        setTimeout(()=>{ talk([['owl',`${SEASONS[d.season].em} ${SEASONS[d.season].n}이 됐어. 그런데… ${M5EV[d.season].t}!`]],()=>openFix()); },850); return; }
+      if(dist(x,y,W*.18,H*.93-34)<36){ sfx.tap(); toast(d.pending?'🦉 '+M5EV[d.season].how:(need().length?'🦉 빨간 점이 있는 화면에 할 일이 있어. 화면마다 맨 위에 무엇을 보는 화면인지 적어 뒀어.':'🦉 계절 바퀴를 돌려 다음 계절로 가 보자.')); } },
+    move(x,y){ fixMove(x,y); },
+    up(){ fixUp(); }
+  };
+}
+
+/* ================= ENDING · "보이지 않는 길" =================
+   A short film in six beats, tied to the title:
+   0 밤의 섬: glowing animal trails nobody could see    1 a road cuts them
+   2 the player's five missions reconnect them through the passage
+   3 dawn: Soli remembers the night of the car, then crosses and meets her family
+   4 the trail becomes visible: title reveal            5 one year later: Soli leads her own fawn
+   Tap = next caption; 건너뛰기 jumps to the promise sheet. */
+function Ending(){
+  let ph=0, lt=0, wait=false, said={};
+  const ptype=(S.m3&&S.m3.type)||'ov', px=W*.5;
+  const nf=clamp((S.m[2].stars||1)+(S.m[3].stars||1)-1,1,5);
+  const friends=['raccoon','toad','leopard','marten','squirrel'].slice(0,nf);
+  const DUR=[8.5,7,12.5,99,7,11];
+  const MS=[['🔍','길 찾기'],['🧩','자리 고르기'],['🏗️','통로 짓기'],['🚦','운전자 알림'],['📊','계절 지킴']];
+  /* --- top-down night island --- */
+  const TR=[[.17,.1,.24],[.4,.47,.36],[.62,.55,.7],[.85,.78,.9]].map(([a,b,c],i)=>{ const pts=[]; for(let j=0;j<=24;j++){ const v=j/24; const x=v<.5?lerp(a,b,v*2):lerp(b,c,(v-.5)*2); pts.push([x+Math.sin(v*9+i*2)*.03,lerp(.1,.92,v)]); } return pts; });
+  function trailPt(pt,m){ const [x,y]=pt, near=Math.exp(-Math.pow((y-.5)/.13,2)); return [lerp(x,px/W,near*m),y]; }
+  function island(rv,cut,m){ const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#1f2d45'); bg.addColorStop(1,'#26384a'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+    const r=rng(3); for(let i=0;i<30;i++){ g.globalAlpha=.3+.3*Math.sin(T*2+i); star4(r()*W,r()*H*.07+4,1.5,'#fff'); } g.globalAlpha=1;
+    RR(W*.03,H*.08,W*.94,H*.86,40,'#2f4a42'); RR(W*.03,H*.54,W*.94,H*.4,40,'#33504a');
+    for(let i=0;i<55;i++){ const x=W*(.07+r()*.86), y=H*(.1+r()*.34); E(x,y,9+r()*6,8+r()*5,'#28403a',0,1); }
+    for(let i=0;i<6;i++) E(W*(.12+r()*.76),H*(.62+r()*.26),18+r()*14,7+r()*4,'#3b6170',0,1);
+    // road
+    g.fillStyle='#4a4b55'; g.fillRect(0,H*.465,W,H*.07); g.fillStyle='rgba(255,255,255,.35)'; for(let x=(T*30)%40-40;x<W;x+=40) g.fillRect(x,H*.498,20,3);
+    for(let i=0;i<2;i++){ const cx2=((T*W*.35+i*W*.7)%(W*1.4))-W*.2, cy2=H*(i?.515:.485), d=i?-1:1, xx=i?W-cx2:cx2;
+      g.save(); g.globalAlpha=.16; P([xx,cy2,xx+d*W*.16,cy2-7,xx+d*W*.16,cy2+7],'#fff6c8',1); g.restore(); E(xx,cy2,5,3.5,'#fff6c8',0,1); }
+    // passage (appears as the missions are told)
+    if(m>0){ g.save(); g.globalAlpha=Math.min(1,m*1.5); if(ptype==='ov'){ RR(px-W*.06,H*.445,W*.12,H*.11,8,'#7fc49a'); RR(px-W*.06,H*.445,W*.12,H*.11,8,'rgba(255,255,255,.12)'); }
+      else { E(px,H*.45,W*.04,H*.014,'#1b1b22',0,1); E(px,H*.55,W*.04,H*.014,'#1b1b22',0,1); g.globalAlpha*=.35; RR(px-W*.035,H*.45,W*.07,H*.1,4,'#ffe08a'); } g.restore(); }
+    // trails
+    TR.forEach((tr,i)=>{ const n=Math.floor(tr.length*rv); g.save(); g.lineCap='round'; g.shadowBlur=12;
+      const col=m>.05?`rgb(${Math.round(lerp(170,255,m))},${Math.round(lerp(255,224,m))},${Math.round(lerp(205,138,m))})`:'#aaffcd';
+      g.shadowColor=col; g.strokeStyle=col; g.lineWidth=3.2; g.setLineDash([2,9]);
+      g.beginPath(); let pen=false;
+      for(let j=0;j<n;j++){ const [x,y]=trailPt(tr[j],m), gap=cut>0&&m<.98&&y>.43&&y<.57; if(gap){ pen=false; continue; } if(!pen){ g.moveTo(x*W,y*H); pen=true; } else g.lineTo(x*W,y*H); }
+      g.stroke(); g.restore();
+      if(cut>0&&m<.5){ const [x]=tr[12]; g.save(); g.globalAlpha=cut*(1-m*2)*(.55+.45*Math.sin(T*6+i)); txt('✕',x*W,H*.5,20,'#ff7a8a'); g.restore(); }
+      // a firefly-like dot walking the trail
+      const v=((T*.12+i*.27)%1)*Math.min(1,rv); const jj=Math.floor(v*(tr.length-1)); const [x,y]=trailPt(tr[jj],m);
+      if(!(cut>0&&m<.98&&y>.43&&y<.57)){ g.save(); g.shadowBlur=14; g.shadowColor=col; E(x*W,y*H,3.4,3.4,'#fff',0,1); g.restore(); } });
+    drawChar('mom',W*.47,H*.2,34,{flip:1}); drawChar('soli',W*.56,H*.82,26,{});
+  }
+  /* --- captions --- */
+  function cap(s,t0,t1,y){ if(lt<t0||lt>t1) return; const a=Math.min(1,(lt-t0)/.6,(t1-lt)/.6);
+    g.save(); g.globalAlpha=a; g.font=`${Math.min(17,W*.044)}px Jua, sans-serif`; const lines=s.split('\n'), w=Math.max(...lines.map(l=>g.measureText(l).width))+30, lh=Math.min(17,W*.044)*1.5;
+    RR(W/2-w/2,(y||H*.86)-lh*lines.length/2-10,w,lh*lines.length+20,16,'rgba(20,28,40,.62)'); lines.forEach((l,i)=>txt(l,W/2,(y||H*.86)-lh*(lines.length-1)/2+i*lh,Math.min(17,W*.044),'#fff')); g.restore(); }
+  function fade(){ const a=Math.max(0,1-lt/.7); if(a>0){ g.fillStyle=`rgba(15,20,30,${a})`; g.fillRect(0,0,W,H); } }
+  /* --- side view helpers (dawn crossing) --- */
+  function pathAt(k){ const pts=[[W*.18,H*.88],[px,H*.84],[px,H*.6],[W*.6,H*.585]]; k=clamp(k,0,3); const i=Math.min(2,Math.floor(k)), f=k-i; return [lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)]; }
+  const depth=y=>lerp(.55,1,clamp((y-H*.585)/(H*.3),0,1));
+  function hidden(y){ return ptype==='tu'&&y<H*.77&&y>H*.6; }
+  function prints(n,a,gold){ for(let i=0;i<n;i++){ const kk=i/(n-1)*2.85, [x,y]=pathAt(kk); if(hidden(y)) continue; const s=depth(y)*5, off=(i%2?1:-1)*s*.9;
+      g.save(); g.globalAlpha=a*(.55+.45*Math.sin(T*3-i*.5)); g.shadowBlur=10; g.shadowColor=gold?'#ffd86f':'#aaffcd'; E(x+off,y-2,s*.7,s*.45,gold?'#ffe9a8':'#d8ffe6',0,1); E(x+off+s*.5,y-2-s*.45,s*.22,s*.22,gold?'#ffe9a8':'#d8ffe6',0,1); g.restore(); } }
+  let walkT=-1;
+  function say(key,lines,cb){ if(said[key]) return; said[key]=1; wait=true; talk(lines,()=>{ wait=false; cb&&cb(); }); }
+  function next(){ if(wait) return; if(ph>=DUR.length-1){ lt=DUR[ph]; finish(); return; } ph++; lt=0; }
+  function finish(){ if(said.fin) return; said.fin=1; say('owlEnd',[['owl','동물들의 길은 늘 거기 있었어. 우리가 보지 못했을 뿐이지.'],['owl','이제 그 길을 지키는 건 우리 모두의 몫이야. 사람이 지킬 약속도 함께 기억해 줘.']],showPromise); }
+  return {
+    enter(){ S.at='end'; save(); bar('title'); setHud(''); },
+    update(dt){ if(wait) return; lt+=dt;
+      if(ph===3){ if(walkT<0&&lt>1.2) say('fear',[['soli','…저 도로를 보니 그날 밤 자동차 불빛이 생각나요.'],['owl','괜찮아, 솔이야. 이번엔 차가 달리는 길이 아니라, 우리가 함께 찾은 길로 가는 거야.'],['soli','네… 가 볼게요!']],()=>{ walkT=0; });
+        if(walkT>=0) walkT+=dt;
+        if(walkT>7&&!said.meet){ sfx.win(); fx('heart',W*.6,H*.5,10); say('meet',[['soli','엄마!'],['mom','솔이야…! 길 건너에서 밤마다 너를 기다렸단다.'],['soli','보이지 않던 길이 있었어요. 조사단원이 그 길을 찾아 줬어요!'],['mom','이제 차 걱정 없이 언제든 만날 수 있겠구나.']],()=>{ ph=4; lt=0; }); } }
+      else if(lt>DUR[ph]&&!said.fin) next(); },
+    down(x,y){ if(x>W-96&&y<46){ sfx.tap(); if(TALK) endTalk(); wait=false; ph=DUR.length-1; showPromise(); return; } if(ph!==3) { const beats=[[4.2],[3.5],[3.2,4.8,6.4,8,9.6]][ph]; if(beats){ const nb=beats.find(b=>b>lt+.1); lt=nb!=null?nb:DUR[ph]+.01; } else lt=DUR[ph]+.01; } },
+    draw(){
+      if(ph<=2){ const rv=ph===0?clamp(lt/5,0,1):1, cut=ph===0?0:ph===1?clamp(lt/1.5,0,1):1, m=ph===2?clamp((lt-3)/7,0,1):0;
+        island(rv,cut,m);
+        if(ph===0){ cap('솔바람섬에는 사람 눈에 보이지 않는 길이 있어요.',.6,4.2); cap('고라니와 너구리, 삵과 두꺼비가\n오래전부터 오가던 숲의 길이에요.',4.2,8.4); }
+        if(ph===1){ cap('그런데 그 길 한가운데로 큰 도로가 생겼어요.',.3,3.5); cap('길은 끊어지고, 솔이와 엄마는\n서로 만날 수 없게 되었어요.',3.5,6.9); }
+        if(ph===2){ cap('조사단원은 그 보이지 않는 길을 찾아 나섰어요.',.3,3.2,H*.12);
+          const bw=W/5; if(lt>3.2){ g.save(); g.globalAlpha=Math.min(1,(lt-3.2)/.5)*.55; RR(W*.02,H*.75-bw*.45,W*.96,bw*1.25,18,'#141c28'); g.restore(); } MS.forEach(([ic,l],i)=>{ const t0=3.2+i*1.6; if(lt<t0) return; const a=Math.min(1,(lt-t0)/.4), x=bw*(i+.5), y=H*.75, st=S.m[i].stars||0;
+            g.save(); g.globalAlpha=a; E(x,y,bw*.34,bw*.34,'rgba(255,255,255,.92)',0,1); emoji(ic,x,y-2,bw*.3); txt(l,x,y+bw*.48,Math.min(12,W*.03),'#fff'); txt('★'.repeat(st)+'☆'.repeat(3-st),x,y+bw*.48+16,11,'#ffd86f'); g.restore(); });
+          cap('끊겼던 길이 통로를 따라 다시 하나로 이어졌어요.',11,12.5,H*.12); }
+        fade(); }
+      else { // dawn / morning side view
+        const yr=ph===5;
+        sideRoad(false,[{x:W*.85-((T*W*.12)%(W*1.3)),y:H*.705,s:46,dir:-1,slow:1}],{far:()=>{ if(!yr){ drawChar('mom',W*.64,H*.585,52,{flip:1}); drawChar('soli',W*.74,H*.59,32,{flip:1}); } else { drawChar('mom',W*.8,H*.585,46,{flip:1}); } }});
+        drawPassSide(px,ptype,2);
+        if(ph===3||ph===4) for(let i=0;i<10;i++){ g.save(); g.globalAlpha=.7; E((i*83+T*25)%W,(i*47+T*30)%(H*.6),3,2,'#ffb3c6',0,1); g.restore(); }
+        if(ph===3){ const k=walkT<0?0:walkT/2.2;
+          if(walkT<0&&lt<1.2){ g.save(); g.globalAlpha=.25*(1-lt/1.2); E(W*.3,H*.7,W*.5,H*.04,'#fff6c8',0,1); g.restore(); }
+          friends.forEach((f,i)=>{ const kk=(walkT-1.2-i*1.1)/2.2; if(walkT<0||kk<0) return; const [x,y]=pathAt(Math.min(kk,2.9)); if(hidden(y)) return; drawChar(f,x+(i%2?14:-14),y,depth(y)*(f==='toad'?30:f==='squirrel'?34:52),{walk:kk<2.9}); });
+          const [sx,sy]=pathAt(Math.min(k,3)); if(!hidden(sy)) drawChar('soli',sx,sy,depth(sy)*72,{walk:walkT>=0&&k<3,happy:k>=3});
+          if(walkT>=0) prints(14,clamp(walkT/3,0,1)*.6,false);
+          if(k>=3) heart(W*.57,H*.47+Math.sin(T*3)*3,10,'#ff8fa8'); }
+        if(ph===4){ drawChar('soli',W*.6,H*.585,40,{flip:1,happy:1}); heart(W*.62,H*.5+Math.sin(T*3)*3,9,'#ff8fa8');
+          prints(16,clamp(lt/1.5,0,1),true);
+          g.save(); g.fillStyle=`rgba(255,245,220,${clamp(lt/2,0,.35)})`; g.fillRect(0,0,W,H); g.restore();
+          const a=clamp((lt-1.4)/1,0,1), b=clamp((lt-3.2)/1,0,1), fs=Math.min(40,W*.1);
+          g.save(); g.globalAlpha=a; g.shadowBlur=18; g.shadowColor='#ffd86f'; txt('보이지 않는 길',W/2,H*.27,fs,'#4a5a3e'); g.restore();
+          g.save(); g.globalAlpha=b; txt('이제는 우리 눈에도 보여요',W/2,H*.27+fs*1.05,Math.min(18,W*.046),'#5b6a4a'); g.restore(); }
+        if(ph===5){ // one year later: Soli (grown) leads her own fawn through the passage; the M5 camera catches it
+          const r=rng(9); for(let i=0;i<26;i++){ const x=r()*W, y=H*(.77+r()*.2); E(x,y,3,3,['#ffb3c4','#fff','#ffd86f'][i%3],0,1); }
+          const k=clamp((lt-1)/5,0,1), [sx,sy]=pathAt(k*2.9), [bx,by]=pathAt(Math.max(0,k*2.9-.35));
+          if(!hidden(by)) drawChar('soli',bx-10,by,depth(by)*48,{walk:k<1,grown:0});
+          if(!hidden(sy)) drawChar('gorani',sx,sy,depth(sy)*80,{walk:k<1,grown:1,flower:1});
+          // camera trap on a post + photo frame
+          Ln(px+W*.17,H*.6,px+W*.17,H*.53,'#7a5a46',4); RR(px+W*.17-10,H*.52,20,14,4,'#5e6b7a',0); E(px+W*.17-2,H*.527,3.5,3.5,'#9fd8f0',0,1);
+          const fl=lt>4.2&&lt<4.5; if(fl){ g.fillStyle='rgba(255,255,255,.7)'; g.fillRect(0,0,W,H); }
+          if(lt>4.5){ const a=clamp((lt-4.5)/.6,0,1), fw=W*.5, fh=fw*.62, fx2=W*.06, fy=H*.08; g.save(); g.globalAlpha=a; g.translate(fx2+fw/2,fy+fh/2); g.rotate(-.04);
+            RR(-fw/2-6,-fh/2-6,fw+12,fh+28,6,'#fff',0); g.fillStyle='#cfe7d0'; g.fillRect(-fw/2,-fh/2,fw,fh); P([-fw/2,fh/2,-fw*.1,-fh*.05,fw*.12,fh/2],'#9fd4a2',1); tree(fw*.32,fh*.25,fh*.75,true);
+            drawChar('gorani',-fw*.12,fh*.42,fh*.78,{grown:1,flower:1}); drawChar('soli',fw*.1,fh*.44,fh*.5,{});
+            txt('📷 1년 뒤 · 솔이와 아기',0,fh/2+11,Math.min(12,W*.03),'#3d4a3e'); g.restore(); }
+          cap('1년 뒤, 봄',.3,3,H*.47); cap('솔이는 엄마가 되어\n아기와 함께 같은 길을 건너요.',3.2,7); cap('길이 이어지면, 생명도 이어져요.',7.2,11); }
+        fade(); }
+      label('건너뛰기 ⏭',W-52,24,12);
+      fxDraw(); }
+  };
+  function showPromise(){ if(said.prom) return; said.prom=1; S.ended=1; S.at='map'; S.mapAnim=4; save();
+    const got=Object.keys(S.cards).length, all=FRIENDS.length+TECH.length;
+    sheet('🌱 보이지 않는 길을 지키는 약속',`<div class="box">🚗 <b>차를 탈 때</b><br>숲이나 산길을 지날 때, 특히 밤과 새벽·5~6월에는 어른에게 "천천히 가요" 하고 말해요.</div>
+      <div class="box" style="margin-top:8px">🪧 <b>표지판을 보면</b><br>'야생동물 주의' 표지판이나 경고등이 보이면 속도를 줄이고 길 옆을 잘 살펴요.</div>
+      <div class="box" style="margin-top:8px">🥾 <b>산길을 걸을 때</b><br>정해진 길로만 다니고 쓰레기는 가져와요. 다친 동물을 보면 만지지 말고 어른에게 알려 신고해요.</div>
+      <p style="margin:10px 0 4px">📖 탐정 수첩 <b>${got}/${all}</b>장 · ⭐ ${S.m.reduce((a,m)=>a+m.stars,0)}/15</p>
+      <button class="big" id="eMap" style="width:100%;margin-top:6px">🗺️ 이어진 섬 보러 가기</button><p class="src" style="text-align:center;margin-top:6px">지도에서 솔이를 누르면 엔딩을 다시 볼 수 있어요.</p>`,()=>go(MapScene()));
+    $('#eMap').onclick=()=>{ sfx.tap(); closeSheet(); }; }
+}
+/* =====================================================================
+   p6 · MAIN LOOP, INPUT (pointer = touch + mouse), BOOT
+   ===================================================================== */
+let last=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; T+=dt;
+  g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
+  if(scene){ scene.update&&scene.update(dt); scene.draw&&scene.draw(); }
+  fxStep(dt); requestAnimationFrame(loop); }
+const stageEl=$('#stage');
+function pt(e){ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+cv.addEventListener('pointerdown',e=>{ if(TALK||!$('#done').hidden) return; cv.setPointerCapture(e.pointerId); const [x,y]=pt(e); scene&&scene.down&&scene.down(x,y); e.preventDefault(); });
+cv.addEventListener('pointermove',e=>{ const [x,y]=pt(e); scene&&scene.move&&scene.move(x,y); });
+cv.addEventListener('pointerup',e=>{ const [x,y]=pt(e); scene&&scene.up&&scene.up(x,y); });
+cv.addEventListener('pointercancel',()=>{ scene&&scene.up&&scene.up(-999,-999); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) save(); });
+
+/* test hook for automated checks */
+window._dbg={ get S(){return S}, set S(v){S=v}, go, Title, MapScene, M1Hub, Thermal, AICam, GPSScene, FlagScene, Prologue, M2Lab, M3Build, m3Model, M4Ctrl, M5Center, Ending, openNotebook, save,
+  scene:()=>scene, endTalk, finishM1 };
+
+load(); resize(); go(Title()); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

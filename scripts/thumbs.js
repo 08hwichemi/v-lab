@@ -41,6 +41,13 @@ const PREP = {
       const s = _dbg.start('초록별', 1); _dbg.ZONES.forEach((z, i) => { if (i < 3) { s.z[z.id].st = 4; s.z[z.id].star = 3; s.met[z.en] = s.met[z.ex] = 1; } }); s.z.turtle.st = 3; s.z.turtle.star = 2; s.z.turtle.told = 1; s.seeds = 24; _dbg.go(_dbg.MapScene()); });
     await p.waitForTimeout(1200);
   },
+  'environment/invisible-path': async p => {   // 미션 3까지 마쳐 생태통로가 놓인 섬 지도. 잘라 낼 크기(944×522)에 게임판을 맞춤
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => { const a = document.getElementById('app'); a.style.maxWidth = '944px'; a.style.margin = '0'; a.style.height = '522px';
+      const S = _dbg.S; S.seen.prologue = 1; [3, 3, 2].forEach((st, i) => { S.m[i] = { st: 2, stars: st }; }); S.m[3].st = 1; S.m1.done = { thermal: 1, ai: 1, gps: 1, flag: 1 }; S.m1.flags = [1, 4, 6]; S.m1.routes = 3; S.m2.site = 'A';
+      S.m3 = Object.assign(_dbg.m3Fresh ? _dbg.m3Fresh() : {}, { type: 'ov', use: 70 }); });
+    await p.waitForTimeout(400); await p.evaluate(() => _dbg.go(_dbg.MapScene())); await p.waitForTimeout(1200);
+  },
   'chemistry/chemical-cell': async p => { await p.click('[data-pickmode="daniel"]'); await p.click('[data-study="free"]'); await p.click('#startBtn'); },
   'physics/mechanics-energy': async p => {   // 실험 동작 한 번 실행하고 시뮬레이션 화면이 맨 위에 오도록 스크롤
     await p.evaluate(() => { const set = (id, v) => { const n = document.querySelector('.lab:not([hidden]) ' + id); if (n) { n.value = v; n.dispatchEvent(new Event('change')); } }; set('#s-v-n', '7.7'); set('#p-v-n', '30'); set('#p-a-n', '60'); });

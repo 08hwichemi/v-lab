@@ -1912,7 +1912,7 @@ function M5Center(){
       Ln(w*k,0,w*k,h,'#fff',4); E(w*k,h/2,14,14,'#fff'); txt('↔',w*k,h/2+1,14,'#3d4a3e'); });
     paint(); let on=false; const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
     c.onpointerdown=e=>{ const [px_,py_]=pos(e);
-      if(Math.abs(px_-w*k)>26&&px_>w*k&&dist(px_,py_,cx4,ry)<26){ if(!d.task.route){ taskDone('route','통로 밖으로 건너는 경로를 찾았어요'); openScreen('route'); } return; }
+      if(px_>w*k+4&&dist(px_,py_,cx4,ry)<26){ if(!d.task.route){ taskDone('route','통로 밖으로 건너는 경로를 찾았어요'); openScreen('route'); } return; }
       if(Math.abs(px_-w*k)>26&&px_>w*k&&py_>ry-20&&py_<ry+20&&!d.task.route){ oops('이 경로는 통로로 잘 건너요. 통로 밖에서 도로를 건너는 ✕를 찾아요'); return; }
       on=true; c.setPointerCapture(e.pointerId); k=clamp(px_/w,.03,.97); paint(); };
     c.onpointermove=e=>{ if(on){ k=clamp(pos(e)[0]/w,.03,.97); paint(); } }; c.onpointerup=()=>{ on=false; }; }

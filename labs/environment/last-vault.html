@@ -34,6 +34,8 @@ button.pill:active{transform:scale(.95)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;left:8px;right:8px;top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:flex-start;pointer-events:none;z-index:2}
 #hud > *{pointer-events:auto}
+#hud > .ev{pointer-events:none}
+#bar[style*="visibility: hidden"]{display:none} /* 제목 화면에서는 빈 막대 자리(흰 띠)를 없앤다 */
 .chip{font-family:var(--fd);font-size:13px;background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:12px;padding:3px 9px;line-height:1.35;box-shadow:0 2px 0 rgba(63,70,96,.07);max-width:100%}
 .chip.ev{background:#fff1e6;border-color:#ffc9a6}
 .chip.ev.now{background:#ffe1dc;border-color:#ff9f92;animation:pulse 1.4s infinite}
@@ -139,7 +141,7 @@ canvas.mini{display:block;width:100%;border-radius:14px;background:#eef4f9;touch
 .news{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .news span{font-family:var(--fd);font-size:13px;background:#fff6d8;border:1.5px solid #ffe29a;border-radius:10px;padding:2px 8px}
 @media (max-width:430px){#bar{gap:3px;padding-left:max(5px,env(safe-area-inset-left,0px));padding-right:max(5px,env(safe-area-inset-right,0px))}.pill{font-size:12.5px;padding:3px 6px;gap:2px}.seg button{padding:7px 7px;font-size:13px}#bHome{min-height:34px}}
-@media (max-width:380px){#bar{gap:2px}.pill{padding:3px 4px;font-size:12px}.seg button{padding:7px 5px}}
+@media (max-width:380px){#ev,#todo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar{gap:2px}.pill{padding:3px 4px;font-size:12px}.seg button{padding:7px 5px}}
 @media (prefers-reduced-motion:reduce){.chip.ev.now{animation:none}}
 </style>
 </head>
@@ -365,7 +367,7 @@ function sim(dd){
   // crates
   if(S.crq) for(const c of S.crq.slice()) if(S.day>=c.at){ S.crq.splice(S.crq.indexOf(c),1); if(!S.unl.includes(c.v)&&!S.crates.includes(c.v)) S.crates.push(c.v); }
   if(S.mode==='sand'&&S.day>=S.nextCrate){ const lock=BASEV.filter(v=>!S.unl.includes(v.id)&&!S.crates.includes(v.id)); if(lock.length) S.crates.push(pick(lock).id); S.nextCrate=S.day+3.5; }
-  if(!S.crates.length&&!S.plots.some(p=>p&&!p.dead)&&!Object.values(S.seeds).some(n=>n>0)){ const sc=S.mode==='story'?STORY[Math.max(0,S.ch)]:S.mode==='scn'?SCN[S.si]:{seeds:{},crates:[]}; let ids=[...Object.keys(sc.seeds),...sc.crates.map(c=>c.v)]; if(!ids.length) ids=S.unl.filter(k=>VMAP[k]); if(!ids.length) ids=['rice_hy','wheat_gr','pot_hy']; S.crates.push(pick(ids)); sayHint('rescue'+Math.floor(S.day),'씨앗이 다 떨어졌어요. 저장고 앞에 도움 상자가 왔어요!'); }
+  if(!S.crates.length&&!S.plots.some(p=>p&&!p.dead)&&!Object.values(S.seeds).some(n=>n>0)){ const sc=S.mode==='story'?STORY[Math.max(0,S.ch)]:S.mode==='scn'?SCN[S.si]:{seeds:{},crates:[]}; let ids=[...Object.keys(sc.seeds),...sc.crates.map(c=>c.v)]; if(S.lockPk) ids=ids.filter(k=>k!=='rice_pk'); if(!ids.length) ids=S.unl.filter(k=>VMAP[k]&&!(S.lockPk&&k==='rice_pk')); if(!ids.length) ids=['rice_hy','wheat_gr','pot_hy']; S.crates.push(pick(ids)); sayHint('rescue'+Math.floor(S.day),'씨앗이 다 떨어졌어요. 저장고 앞에 도움 상자가 왔어요!'); }
   computeEnergy();
   // vault
   const VA=S.vault, tgt=lerp(-4,-18,VP)-(S.mode==='story'&&S.flags&&S.flags.epol==='vault'?2:0);
@@ -1174,6 +1176,7 @@ function tutPlace(force){
   else { hole.hidden=false; Object.assign(hole.style,{left:a.width/2+'px',top:a.height/2+'px',width:'0px',height:'0px'}); }
   const below=!r||(r.y+r.h/2)<a.height*.5; card.style.top=below?Math.min(a.height-card.offsetHeight-12,(r?r.y+r.h+16:a.height*.4))+'px':'';
   card.style.bottom=below?'':Math.min(a.height-card.offsetHeight-12,a.height-r.y+16)+'px';
+  if(!$('#sheet').hidden&&!modal){ const cr=card.getBoundingClientRect(), xr=$('#shX').getBoundingClientRect(); if(cr.bottom>xr.top-4&&cr.top<xr.bottom+4){ card.style.bottom=''; card.style.top=Math.max(8,xr.top-a.top-card.offsetHeight-12)+'px'; } }
 }
 </script>
 <div id="tut" hidden><div id="tutHole"></div><div id="tutCard"><div id="tutTx"></div><div class="tr"><span id="tutStep"></span><button class="sbtn" id="tutSkip">안내 끄기</button><button class="sbtn pri" id="tutNext">다음</button></div></div></div>

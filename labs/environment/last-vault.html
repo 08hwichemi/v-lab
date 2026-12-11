@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>최후의 저장고 · V-Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&family=Do+Hyeon&family=Nanum+Pen+Script&family=Nanum+Gothic+Coding&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Layout: one phone-sized column. Thin top bar + full canvas scene (outside strip with vault/lab/garage/cabin, three-floor vertical farm below). Sheets slide over the bottom; the chosen floor zooms in above them. Icy pastel storybook look, single light theme by choice. */
+:root{
+  --ink:#3f4660; --ink2:#7b8199; --paper:#fbfdff; --line:rgba(63,70,96,.14);
+  --ice:#e4f1fa; --mint:#8edcc0; --peach:#ffcfb8; --lav:#d6cdf6; --sun:#ffd877; --rose:#ff9fb4; --sky:#cbe9fb; --leaf:#7fcf8a;
+  --fd:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --fb:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#d9e8f2;color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}
+#app{height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 0 40px rgba(63,70,96,.1)}
+#bar{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:6px max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));min-height:44px;background:var(--paper);border-bottom:1px solid var(--line);z-index:6}
+#bar .sp{flex:1}
+.pill{font-family:var(--fd);font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;line-height:1.3;font-variant-numeric:tabular-nums}
+button.pill:active{transform:scale(.95)}
+.pill.flat{background:#f3f8fc;cursor:default}
+.pill.warn{background:#ffe6e0;border-color:#ffb3a3}
+#stage{flex:1 1 auto;position:relative;min-height:0;touch-action:none;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:8px;right:8px;top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:flex-start;pointer-events:none;z-index:2}
+#hud > *{pointer-events:auto}
+.chip{font-family:var(--fd);font-size:13px;background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:12px;padding:3px 9px;line-height:1.35;box-shadow:0 2px 0 rgba(63,70,96,.07);max-width:100%}
+.chip.ev{background:#fff1e6;border-color:#ffc9a6}
+.chip.ev.now{background:#ffe1dc;border-color:#ff9f92;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+#toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(63,70,96,.9);color:#fff;font-family:var(--fd);padding:8px 16px;border-radius:14px;z-index:9;pointer-events:none;text-align:center;max-width:86%;font-size:15px;transition:opacity .3s}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:7;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(63,70,96,.16);display:flex;flex-direction:column;max-height:62%;padding-bottom:env(safe-area-inset-bottom,0px)}
+#sheet.tall{max-height:88%}
+.shh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.shh b{font-family:var(--fd);font-weight:400;font-size:18px;flex:1;min-width:0}
+.shh .x{border:0;background:#eef3f8;border-radius:50%;width:32px;height:32px;font-size:16px;flex:0 0 auto}
+#shB{overflow-y:auto;padding:0 12px 12px;min-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{flex:1;font-family:var(--fd);border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px;font-size:14px}
+.tab.on{background:var(--ice);border-color:#a8cfe8}
+/* sliders */
+.ctl{display:flex;flex-direction:column;gap:3px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;flex:0 0 auto}
+.seg button{border:0;background:none;padding:3px 8px;font-size:14px;line-height:1.3}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button.on{background:#d6e4ff}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;margin:0 2px 4px}
+.lgd span{display:inline-flex;align-items:center;gap:4px;font-family:var(--fd)}
+.lgd i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.row.up,.row.down{background:#fff3ec;border-radius:10px}
+.row.up .lb::after{content:"▲";color:#e8603c;margin-left:2px}
+.row.down .lb::after{content:"▼";color:#3d7be0;margin-left:2px}
+.flushBig{display:flex;align-items:center;gap:10px;width:100%;font-family:var(--fd);font-size:16px;color:#7a3a10;background:linear-gradient(#fff4d6,#ffe2b8);border:2.5px solid #ff9f5a;border-radius:16px;padding:8px 12px;margin:0 0 8px;box-shadow:0 3px 0 #f0b07a;animation:pulse 1.2s infinite}.flushBig small{font-size:12.5px;color:#9a5a2a}.flushBig:disabled{animation:none;opacity:.6}
+#arc{position:relative}#arc.new::after{content:'';position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#ff6b6b;border:2px solid #fff}
+.sbtn.need{border-color:#ff7f5c;background:#ffe9e0;animation:pulse 1.2s infinite}
+.chip.todo{background:#fff0ea;border-color:#ff9f80;color:#a8442a;font-size:13.5px;text-align:left}
+.row{display:grid;grid-template-columns:76px 1fr 64px;align-items:center;gap:6px;min-height:31px}
+.row2{display:flex;align-items:center;gap:8px;min-height:34px}.row2 .lb{font-family:var(--fd);font-size:13.5px;width:76px}
+.row .lb{font-family:var(--fd);font-size:13.5px;white-space:nowrap}
+.row .val{font-family:var(--fd);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{position:relative;height:28px}
+.trk .bands{position:absolute;left:9px;right:9px;top:50%;height:12px;transform:translateY(-50%);border-radius:8px;background:#edf1f6;overflow:hidden}
+.trk .bd{position:absolute;top:0;bottom:0;border-radius:6px;opacity:.75}
+.trk input{position:absolute;inset:0;width:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;touch-action:none}
+.trk input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid #5b6a92;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.trk input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2.5px solid #5b6a92}
+.trk input::-webkit-slider-runnable-track{height:28px;background:transparent}
+.trk input::-moz-range-track{background:transparent}
+.row.cap .val{color:#d0603f}
+.sbtn{font-family:var(--fd);border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font-size:13.5px;white-space:nowrap}
+.sbtn.pri{background:#5b6a92;color:#fff;border-color:#5b6a92}
+.sbtn:disabled{opacity:.45;cursor:default}
+.sbtn:not(:disabled):active{transform:scale(.96)}
+.pinfo{display:flex;align-items:center;gap:8px;background:#f2f7fb;border-radius:14px;padding:7px 9px;margin-bottom:6px}
+.pinfo .nm{font-family:var(--fd);font-size:15px}
+.pinfo .meta{font-size:12.5px;color:var(--ink2)}
+.tg{display:inline-block;font-family:var(--fd);font-size:11.5px;border-radius:8px;padding:0 6px;margin-left:3px;vertical-align:1px}
+.tg.개량{background:#ffe2c9;color:#a05a20}.tg.토종{background:#d9f2dc;color:#2f7a40}.tg.야생{background:#e3dcfa;color:#5b48a8}.tg.교배{background:#d6ecfb;color:#2e6c9e}.tg.적응{background:#fde3ee;color:#a23c6a}
+.trs{display:inline-flex;gap:5px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trs i{font-style:normal;opacity:.35}.trs i.on{opacity:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
+.sd{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:6px 8px;min-width:0}
+.sd .nm{font-family:var(--fd);font-size:14px;line-height:1.25}
+.sd .ct{font-size:12px;color:var(--ink2)}
+.sd:disabled{opacity:.4}
+.sd:not(:disabled):active{transform:scale(.97)}
+.list{display:flex;flex-direction:column;gap:6px}
+.it{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:7px 9px}
+.it .tx{flex:1;min-width:0}
+.it .nm{font-family:var(--fd);font-size:14.5px;line-height:1.25}
+.it .ds{font-size:12.5px;color:var(--ink2);line-height:1.35}
+.it .ic{font-size:24px;width:32px;text-align:center;flex:0 0 auto}
+.gauge{height:9px;border-radius:9px;background:#e9eef4;overflow:hidden}
+.gauge i{display:block;height:100%;border-radius:9px;background:var(--mint)}
+.note{font-size:13px;color:var(--ink2);margin:0 0 8px}
+canvas.mini{display:block;width:100%;border-radius:14px;background:#eef4f9;touch-action:none}
+/* modal */
+#modal{position:absolute;inset:0;z-index:10;background:rgba(40,48,72,.4);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--paper);border-radius:22px;padding:18px 16px 14px;width:100%;max-width:380px;max-height:100%;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px;text-align:center}
+.card h2{font-family:var(--fd);font-weight:400;font-size:22px;margin:0;text-wrap:balance}
+.card p{margin:0;font-size:14.5px}
+.card .big{font-size:46px;line-height:1.1}
+.card .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.card .btns .sbtn{font-size:15px;padding:8px 16px}
+.stars{font-size:28px;letter-spacing:4px;color:#ffc94a}
+.arc{text-align:left}
+.arc .src{font-size:12px;color:var(--ink2)}
+/* title */
+#title{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12% 20px 8%;pointer-events:none}
+#title > *{pointer-events:auto}
+#title > div:first-child{background:radial-gradient(closest-side,rgba(40,48,110,.5),rgba(40,48,110,0));padding:18px 30px}
+#title h1{font-family:var(--fd);font-weight:400;font-size:clamp(34px,10vw,48px);margin:0;color:#fff;text-shadow:0 3px 0 rgba(48,56,110,.35);text-align:center;letter-spacing:1px}
+#title .sub{color:#eaf0ff;text-align:center;font-size:15px;margin-top:4px;text-shadow:0 1px 2px rgba(30,30,80,.4)}
+#title .tb{display:flex;flex-direction:column;gap:8px;width:min(300px,100%)}
+#title .tb button{font-family:var(--fd);font-size:18px;border:0;border-radius:18px;padding:11px;background:rgba(255,255,255,.94);box-shadow:0 3px 0 rgba(40,48,90,.25)}
+#title .tb button.pri{background:#ffd877}
+#title .tb button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(40,48,90,.25)}
+.scn{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:9px 10px}
+.scn:disabled{opacity:.45}
+.scn .no{font-family:var(--fd);font-size:20px;width:30px;height:30px;border-radius:50%;background:var(--ice);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.scn .st{color:#ffc94a;font-size:13px;white-space:nowrap}
+#tut{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden}
+#tut.block{pointer-events:auto}
+#tutHole{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(30,36,70,.5);outline:3px dashed #ffd877;outline-offset:2px;transition:all .25s;pointer-events:none}
+#tut:not(.block) #tutHole{box-shadow:0 0 0 9999px rgba(30,36,70,.28)}
+#tutCard{position:absolute;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));background:#fff;border-radius:18px;padding:12px 14px 10px;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:auto;font-size:15px;line-height:1.5;display:flex;flex-direction:column;gap:8px}
+#tutCard .tr{display:flex;align-items:center;gap:6px}
+#tutStep{flex:1;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.news{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.news span{font-family:var(--fd);font-size:13px;background:#fff6d8;border:1.5px solid #ffe29a;border-radius:10px;padding:2px 8px}
+@media (max-width:430px){#bar{gap:3px;padding-left:max(5px,env(safe-area-inset-left,0px));padding-right:max(5px,env(safe-area-inset-right,0px))}.pill{font-size:12.5px;padding:3px 6px;gap:2px}.seg button{padding:3px 6px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.chip.ev.now{animation:none}}
+</style>
+</head>
+<body>
+<script>if(/embed/.test(location.hash))document.body.classList.add("vlab-embed");</script>
+<div id="app">
+  <header id="bar">
+    <button class="pill" id="bHome" aria-label="처음 화면">🏠</button>
+    <span class="pill flat" id="pDay">1일</span>
+    <span class="pill flat" id="pFund">🪙 0</span>
+    <span class="pill flat" id="pPow">⚡ 0/0</span>
+    <span class="pill flat" id="pDiv">🧬 0</span>
+    <span class="sp"></span>
+    <span class="seg" id="spd"><button data-s="0" aria-label="멈춤">⏸</button><button data-s="1" aria-label="보통 속도">▶</button><button data-s="2" aria-label="빠르게">⏩</button></span>
+  </header>
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud"><button class="chip" id="goal" hidden></button><button class="chip" id="arc" hidden>📚 기록실</button><span class="chip ev" id="ev" hidden></span><button class="chip todo" id="todo" hidden></button></div>
+    <div id="toast" hidden></div>
+    <section id="sheet" hidden><div class="shh"><b id="shT"></b><button class="x" id="shX" aria-label="닫기">✕</button></div><div id="shB"></div></section>
+    <div id="title" hidden>
+      <div><h1>최후의 저장고</h1><div class="sub">북극 얼음산 속, 세상의 모든 씨앗을 지켜요</div></div>
+      <div class="tb" id="tBtns"></div>
+    </div>
+  </main>
+  <div id="modal" hidden><div class="card" id="mc"></div></div>
+</div>
+<script>
+// ================= util =================
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, pick=a=>a[Math.random()*a.length|0];
+const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const DAY=7; // seconds per in-game day at 1x
+
+// ================= data =================
+// species: temperature °C, soil water %, air humidity %, light need (0-100 → ×6 PPFD), salt tolerance EC dS/m
+const SP={
+  rice:   {n:'벼',   tLo:22,tHi:32,wLo:70,wHi:101,hLo:55,hHi:88,L:60,salt:3,  days:9,food:10,col:[232,196,92]},
+  wheat:  {n:'밀',   tLo:12,tHi:24,wLo:40,wHi:72, hLo:35,hHi:68,L:70,salt:6,  days:8,food:9, col:[222,176,90]},
+  corn:   {n:'옥수수',tLo:20,tHi:32,wLo:45,wHi:78, hLo:40,hHi:74,L:80,salt:2,  days:8,food:11,col:[255,206,70]},
+  potato: {n:'감자', tLo:12,tHi:22,wLo:55,wHi:80, hLo:45,hHi:76,L:55,salt:2.5,days:7,food:10,col:[214,170,120]},
+  bean:   {n:'콩',   tLo:20,tHi:30,wLo:50,wHi:78, hLo:45,hHi:76,L:60,salt:4,  days:8,food:8, col:[170,200,110]},
+  sorghum:{n:'수수', tLo:24,tHi:36,wLo:25,wHi:66, hLo:25,hHi:66,L:75,salt:5,  days:8,food:10, col:[190,90,70]},
+};
+const SPC={rice:'#f2c94c',wheat:'#e0a458',corn:'#f6d743',potato:'#c59a6d',bean:'#9bc56b',sorghum:'#c9725a'}; // band colours
+const BASEV=[
+  {id:'rice_hy', sp:'rice', n:'다수확 벼',     k:'개량',y:5,heat:0,dry:0,salt:0,dis:0,from:'육종 연구소'},
+  {id:'rice_pk', sp:'rice', n:'포칼리 벼',     k:'토종',y:2,heat:0,dry:0,salt:3,dis:1,from:'인도 케랄라 바닷가 논'},
+  {id:'rice_wd', sp:'rice', n:'야생 벼',       k:'야생',y:1,heat:2,dry:1,salt:1,dis:2,from:'아시아 열대 습지'},
+  {id:'wheat_gr',sp:'wheat',n:'녹색혁명 밀',   k:'개량',y:5,heat:0,dry:0,salt:0,dis:0,from:'육종 연구소'},
+  {id:'wheat_kr',sp:'wheat',n:'앉은뱅이밀',    k:'토종',y:3,heat:1,dry:1,salt:0,dis:1,from:'한국 경남'},
+  {id:'wheat_em',sp:'wheat',n:'야생 에머밀',   k:'야생',y:1,heat:1,dry:3,salt:1,dis:3,from:'서아시아 비옥한 초승달'},
+  {id:'corn_hy', sp:'corn', n:'하이브리드 옥수수',k:'개량',y:5,heat:0,dry:0,salt:0,dis:0,from:'육종 연구소'},
+  {id:'corn_kr', sp:'corn', n:'토종 찰옥수수', k:'토종',y:3,heat:1,dry:1,salt:0,dis:1,from:'한국 강원'},
+  {id:'corn_te', sp:'corn', n:'테오신트',      k:'야생',y:1,heat:2,dry:2,salt:0,dis:2,from:'멕시코 고원'},
+  {id:'pot_hy',  sp:'potato',n:'대량생산 감자',k:'개량',y:5,heat:0,dry:0,salt:0,dis:0,from:'육종 연구소'},
+  {id:'pot_an',  sp:'potato',n:'안데스 야생감자',k:'야생',y:1,heat:0,dry:1,salt:1,dis:3,from:'페루 안데스 산맥'},
+  {id:'bean_hy', sp:'bean', n:'개량 대두',     k:'개량',y:4,heat:0,dry:0,salt:0,dis:0,from:'육종 연구소'},
+  {id:'bean_wd', sp:'bean', n:'돌콩',          k:'야생',y:1,heat:1,dry:1,salt:3,dis:2,from:'한반도 들판'},
+  {id:'sor_hy',  sp:'sorghum',n:'개량 수수',   k:'개량',y:4,heat:1,dry:2,salt:0,dis:0,from:'육종 연구소'},
+  {id:'sor_af',  sp:'sorghum',n:'아프리카 토종 수수',k:'토종',y:3,heat:3,dry:3,salt:1,dis:1,from:'수단 사바나'},
+];
+const VMAP={}; BASEV.forEach(v=>VMAP[v.id]=v);
+const TRAITS=[['heat','🔥','더위'],['dry','🏜️','가뭄'],['salt','🧂','소금'],['dis','🛡️','병']];
+const EVT={
+  heat:   {n:'폭염',ic:'🔥',dur:4,tip:'온실이 뜨거워져요'},
+  drought:{n:'가뭄',ic:'🏜️',dur:6,tip:'물이 모자라요'},
+  salt:   {n:'토양 염류화',ic:'🌊',dur:4,tip:'바닷물이 스며들어요'},
+  fungus: {n:'신종 곰팡이병',ic:'🍄',dur:5,tip:'같은 작물끼리 옮아요'},
+  pests:  {n:'해충 떼',ic:'🐛',dur:3,tip:'벌레가 몰려와요. 눌러 잡거나 방제 드론을 써요'},
+  thaw:   {n:'영구동토층 해빙',ic:'💧',dur:5,tip:'저장고에 물이 새요'},
+  storm:  {n:'눈폭풍',ic:'🌨️',dur:3,tip:'연료 배달이 끊겨요'},
+};
+const ENERGY={
+  solar:{n:'태양광 패널',ic:'☀️',cost:30,step:15,max:3,ds:'백야엔 넉넉, 극야·눈폭풍엔 멈춰요'},
+  wind: {n:'풍력 터빈',ic:'🌬️',cost:40,step:15,max:3,ds:'바람 따라 출렁, 눈폭풍엔 멈춰요'},
+  geo:  {n:'지열 발전',ic:'♨️',cost:50,step:20,max:2,ds:'땅속 열로 언제나 일정해요'},
+};
+const UPG={
+  cool:{n:'냉각기',ic:'🧊',cost:30,step:10,max:3,ds:'폭염 때 온실 온도가 덜 올라요'},
+  tank:{n:'빗물 저장탱크',ic:'🛢️',cost:20,step:10,max:3,ds:'가뭄에도 물을 더 줄 수 있어요'},
+};
+const ROBOT={
+  rover:{n:'수확 로버',ic:'🚜',cost:60,ds:'익은 작물을 저절로 거둬요. 무엇을 심을지는 직접 골라요'},
+  drone:{n:'방제 드론',ic:'🛸',cost:50,ds:'벌레를 잡고 곰팡이병을 치료해요'},
+  fixer:{n:'수리봇',ic:'🔧',cost:40,ds:'저장고에 새는 물을 막아요'},
+  ai:   {n:'AI 기후 도우미',ic:'📡',cost:30,ds:'층마다 심은 작물에 맞는 설정을 추천해요'},
+};
+const SCN=[
+  {n:'첫 싹 틔우기',d:'씨앗을 심고 환경을 맞춰 세 번 수확해요.',fund:30,season:0,seeds:{rice_hy:3,wheat_gr:3,pot_hy:3},ev:[],crates:[],goal:{harvest:3},limit:0,par:14,
+   win:'작물마다 좋아하는 온도와 물이 달라요. 층을 나누면 모두 잘 자라요.',lose:'잎과 뿌리의 색을 살펴보고, 층마다 작물에 맞게 온도와 물을 바꿔 보세요.'},
+  {n:'단일 재배의 함정',d:'온실에 같은 밀만 가득해요. 곰팡이병이 두 번 찾아와요. 다른 품종을 섞어 길러야 버틸 수 있어요.',fund:40,season:0,seeds:{wheat_gr:3,wheat_em:4,wheat_kr:4,pot_hy:4,pot_an:3},pre:{wheat_gr:[0,1,2,3,4,5,6,7]},ev:[{t:'fungus',at:4},{t:'fungus',at:10}],crates:[],goal:{food:70,mix:3},limit:0,par:18,fdmg:28,
+   win:'다른 품종이 섞여 있으면 병이 이웃으로 건너가지 못해요.',lose:'같은 품종이 붙어 있으면 병이 줄줄이 옮아요. 밀을 몇 개 뽑고 에머밀·앉은뱅이밀·감자를 사이사이 심어 수확해 보세요.'},
+  {n:'가뭄과 바닷물',d:'긴 가뭄이 오고, 뒤이어 바닷물이 흙에 스며들어요. 저장고와 3층 재배실이 열려요.',fund:40,season:0,seeds:{corn_hy:4,wheat_gr:3,rice_hy:3},ev:[{t:'drought',at:3,dur:8},{t:'salt',at:12,dur:5}],crates:[{at:.05,v:'sor_af'},{at:.3,v:'corn_te'},{at:9,v:'rice_pk'},{at:10,v:'bean_wd'}],goal:{food:110},limit:0,par:26,
+   win:'수수와 포칼리 벼처럼 오래된 씨앗이 가뭄과 짠 흙을 견디는 힘을 지녔어요.',lose:'가뭄엔 물이 모자라고, 짠 흙에선 물을 줘도 식물이 목말라요. 상자로 온 토종 씨앗을 심고, 저장탱크와 담수 세척을 써 보세요.'},
+  {n:'폭염과 극야',d:'폭염과 해충이 지나가면 해가 뜨지 않는 극야와 눈폭풍이 와요. 로봇과 발전소가 열려요.',fund:70,season:9,seeds:{rice_hy:3,corn_hy:3,bean_hy:3,wheat_kr:2,rice_wd:3,pot_hy:3},ev:[{t:'heat',at:1,dur:4},{t:'pests',at:5},{t:'storm',at:9,dur:3}],crates:[{at:.05,v:'sor_af'}],goal:{food:110,div:4},limit:0,par:24,
+   win:'냉각기와 드론, 여러 에너지원 덕분에 더위와 긴 밤을 모두 버텼어요.',lose:'폭염엔 온도를 낮추고, 해충엔 드론을 써요. 눈폭풍엔 지열처럼 날씨와 상관없는 전기가 필요해요.'},
+  {n:'녹는 땅과 새 씨앗',d:'영구동토층이 녹아 저장고에 물이 새요. 씨앗을 불려 봉인하고, 교배로 새 씨앗을 만들어요.',fund:60,season:0,seeds:{rice_pk:1,wheat_kr:1,corn_kr:1,pot_an:1,bean_wd:1,sor_af:1,rice_hy:3,wheat_gr:3,pot_hy:3},ev:[{t:'thaw',at:3,dur:6},{t:'fungus',at:6},{t:'storm',at:9,dur:3},{t:'drought',at:13,dur:5},{t:'heat',at:18}],crates:[{at:2,v:'wheat_em'},{at:5,v:'rice_wd'}],goal:{food:100,backup:8,cross:1},limit:0,par:28,
+   win:'다양한 씨앗과 튼튼한 저장고가 있으면 어떤 위기도 다시 시작할 수 있어요. 이제 스토리 모드가 열렸어요!',lose:'봉인한 씨앗은 저장고가 따뜻해지면 힘을 잃어요. 새는 물을 막고, 위기마다 살아남은 씨앗을 봉인해 두세요.'},
+];
+const CARDS={
+  vault:{t:'스발바르 국제씨앗저장고',ic:'🏔️',x:'노르웨이 스발바르 제도의 산속 깊이 만든 씨앗 금고예요. 2008년 문을 열었고, 전 세계 유전자 은행이 맡긴 100만 개가 넘는 씨앗 샘플이 잠들어 있어요. 전쟁이나 재난으로 씨앗을 잃었을 때를 대비한 인류의 백업이에요.'},
+  cold:{t:'영하 18도의 비밀',ic:'❄️',x:'저장고 안은 영하 18도로 유지돼요. 씨앗은 차갑고 건조할수록 숨을 천천히 쉬어 아주 오래 버틸 수 있어요. 냉각기가 멈춰도 바위 속 영구동토층이 영하 3~4도 정도를 지켜 줘요.'},
+  thaw:{t:'입구 터널 침수 사건',ic:'💧',x:'2016년 가을, 이상 고온으로 영구동토층이 녹으며 물이 입구 터널로 스며들었어요. 씨앗은 무사했지만 이후 방수벽과 배수 시설을 크게 보강했어요. 기후변화는 저장고마저 위협해요.'},
+  syria:{t:'처음으로 꺼낸 씨앗',ic:'📦',x:'2015년, 시리아 내전으로 알레포의 유전자 은행(ICARDA)이 위험해지자 맡겨 두었던 씨앗을 처음으로 꺼냈어요. 레바논과 모로코에서 다시 심어 불렸고, 불린 씨앗은 다시 저장고로 돌아왔어요.'},
+  irish:{t:'아일랜드 감자 대기근',ic:'🥔',x:'1840년대 아일랜드에서는 럼퍼라는 한 품종의 감자를 주로 심었어요. 감자 역병이 퍼지자 유전자가 같은 감자들이 한꺼번에 무너졌고, 약 100만 명이 굶주림과 질병으로 목숨을 잃었어요.'},
+  div:{t:'다양성은 농장의 보험',ic:'🧬',x:'같은 품종만 심으면 병 하나가 모든 작물을 쓰러뜨릴 수 있어요. 여러 품종이 섞여 있으면 어떤 것은 꼭 살아남아요. 유전자가 다양할수록 위기를 이겨 낼 길도 많아져요.'},
+  wheat_kr:{t:'앉은뱅이밀',ic:'🌾',x:'키가 작아 앉은뱅이라 불린 우리 토종 밀이에요. 키 작은 밀은 이삭이 무거워도 잘 쓰러지지 않아요. 이 키 작은 성질이 일본의 농림 10호를 거쳐 녹색혁명 밀로 이어졌다는 이야기가 전해져요.'},
+  rice_pk:{t:'포칼리, 짠물에서 자라는 벼',ic:'🌾',x:'인도 케랄라의 바닷가 논에서 오래 길러 온 토종 벼예요. 짠물을 견디는 유전자(Saltol)가 있어, 과학자들은 이를 다른 벼에 옮겨 소금에 강한 벼를 만들었어요.'},
+  wheat_em:{t:'야생 에머밀',ic:'🌾',x:'서아시아 비옥한 초승달 지역에서 자라는 밀의 야생 조상이에요. 이삭은 작지만 가뭄에 강하고, 밀을 쓰러뜨리는 줄녹병을 막는 유전자(Yr15)를 지니고 있어요.'},
+  corn_te:{t:'테오신트, 옥수수의 조상',ic:'🌽',x:'멕시코의 야생 풀이에요. 약 9000년 전부터 사람들이 알이 큰 것을 골라 심으며 지금의 옥수수가 되었어요. 낟알은 몇 개뿐이지만 거친 환경을 견디는 유전자가 숨어 있어요.'},
+  pot_an:{t:'안데스의 야생 감자',ic:'🥔',x:'감자의 고향 남미 안데스에는 야생 감자가 100종 넘게 자라요. 어떤 야생 감자는 감자 역병을 막는 유전자를 지녀, 역병에 강한 감자를 만드는 데 쓰여요.'},
+  bean_wd:{t:'돌콩, 콩의 조상',ic:'🫘',x:'들에서 자라는 콩의 야생 조상이에요. 콩은 한반도와 중국 동북부 일대에서 처음 길러졌다고 알려져 있어요. 돌콩에는 소금과 병에 견디는 유전자가 있어 연구가 활발해요.'},
+  sor_af:{t:'가뭄에 강한 수수',ic:'🌾',x:'아프리카에서 처음 길러진 수수는 뿌리가 깊고 잎이 하얀 왁스로 덮여 가뭄과 더위에 강해요. 물이 부족한 지역의 중요한 식량이에요.'},
+  led:{t:'LED는 왜 분홍빛일까?',ic:'💡',x:'잎의 엽록소는 빨간빛과 파란빛을 가장 잘 흡수하고 초록빛은 반사해요. 그래서 식물 공장의 LED는 빨강과 파랑을 섞은 분홍빛이에요. 파란빛은 잎을 튼튼하게, 빨간빛은 꽃과 열매를 도와요.'},
+  root:{t:'뿌리도 숨을 쉬어요',ic:'🫧',x:'뿌리도 산소로 숨을 쉬어요. 물이 너무 많으면 흙 속 공기 틈이 막혀 뿌리가 갈색으로 썩고 잎이 누렇게 변해요. 벼는 줄기 속 공기 통로 덕분에 물에 잠겨도 괜찮아요.'},
+  salt:{t:'삼투압 스트레스',ic:'🧂',x:'흙에 소금이 많으면 물이 뿌리로 들어가지 못하고 오히려 빠져나가요. 그래서 바닷물이 밀려든 농지에서는 물을 줘도 식물이 목말라해요. 흙의 염분은 전기전도도(EC, dS/m)로 재요.'},
+  co2:{t:'이산화탄소 비료',ic:'🫧',x:'식물은 이산화탄소로 광합성을 해요. 바깥 공기는 약 420ppm인데, 온실에서는 800~1000ppm까지 높여 성장을 빠르게 하기도 해요. 그 이상은 효과가 별로 늘지 않아요.'},
+  light:{t:'빛이 모자라면',ic:'🌱',x:'빛이 모자라면 식물은 빛을 찾아 줄기를 가늘고 길게 늘이고 잎이 연해져요. 이걸 웃자람이라고 해요. 빛의 양은 1초에 1㎡로 들어오는 빛 알갱이 수(PPFD, µmol)로 재요.'},
+  polar:{t:'극야와 백야',ic:'🌌',x:'스발바르는 북극권에 있어 여름엔 해가 지지 않는 백야, 겨울엔 해가 뜨지 않는 극야가 몇 달씩 이어져요. 극야에는 태양광 발전을 할 수 없고, 하늘에 오로라가 춤춰요.'},
+  energy:{t:'저장고의 에너지',ic:'⚡',x:'연료는 배달이 끊기면 멈추고, 태양광은 극야에, 풍력은 너무 센 바람에 멈춰요. 지열은 날씨와 상관없이 일정해요. 여러 에너지를 섞어 두어야 안전해요.'},
+  cross:{t:'교배와 육종',ic:'🌸',x:'서로 다른 품종의 꽃가루를 옮겨 씨앗을 맺게 하는 것이 교배예요. 수확량 많은 개량종과 강한 야생종을 교배하면 두 장점을 함께 지닌 새 품종이 나오기도 해요.'},
+  select:{t:'선발, 살아남은 씨앗',ic:'🏅',x:'어려운 환경에서 살아남은 식물의 씨앗을 골라 다시 심는 것을 선발이라고 해요. 수천 년 동안 농부들은 이렇게 그 땅에 맞는 토종 씨앗을 만들어 왔어요.'},
+  nodule:{t:'콩 뿌리의 작은 혹',ic:'🫘',x:'콩 뿌리의 작은 혹에는 공기 중의 질소를 비료로 바꾸는 뿌리혹박테리아가 살아요. 콩을 다른 작물 곁에 심으면 흙이 기름져져 이웃도 잘 자라요.'},
+  heat:{t:'더위와 꽃가루',ic:'🌡️',x:'기온이 너무 높으면 꽃가루가 제대로 만들어지지 않아 낟알이 덜 여물어요. 폭염은 수확량을 크게 줄여요.'},
+  pest:{t:'해충과 천적',ic:'🐞',x:'진딧물 같은 해충은 잎의 즙을 빨아 먹어요. 스마트팜에서는 무당벌레 같은 천적이나 드론을 이용해 농약을 적게 쓰려 노력해요.'},
+  korea:{t:'백두대간 글로벌 시드볼트',ic:'🇰🇷',x:'경북 봉화에 있는 씨앗 영구저장시설이에요. 스발바르가 주로 농작물 씨앗을 지킨다면, 이곳은 야생식물 씨앗을 지켜요. 이런 대규모 씨앗 영구저장시설은 세계에 두 곳뿐이에요.'},
+  cbd:{t:'씨앗은 누구의 것일까?',ic:'🤝',x:'1992년 생물다양성협약이 맺어졌고, 2010년 나고야 의정서는 유전자원으로 얻은 이익을 원래 지역과 나누자고 약속했어요. 씨앗은 그 땅 사람들이 오랜 세월 지켜 온 자산이에요.'},
+};
+const CARD_ORDER=Object.keys(CARDS);
+
+// ================= state =================
+const KEY='lastvault.v1';
+let META={ver:3,done:{},cards:{vault:1},newc:{}};
+let S=null;
+function newZone(){return {T:20,W:60,H:60,L:60,R:50,C:420,salt:0.6};}
+function newRun(mode,si){
+  const sc=mode==='scn'?SCN[si]:null;
+  const s={mode,si:si||0,day:0,speed:1,fund:sc?sc.fund:0,food:0,harvests:0,crosses:0,deaths:0,
+    seeds:{},unl:[],cv:{},crates:[],opened:[],
+    vault:{temp:-18,bk:{},leaks:[]},
+    en:{solar:1,wind:0,geo:0},up:{cool:0,tank:0},rob:{rover:0,drone:0,fixer:0,ai:0},
+    zones:[newZone(),newZone(),newZone()],plots:[],
+    evq:[],act:[],autoEv:true,nextAuto:5,season:sc?sc.season:0,
+    hint:{},end:0,cn:0};
+  for(let i=0;i<12;i++) s.plots.push(null);
+  if(sc){
+    for(const k in sc.seeds){ s.seeds[k]=sc.seeds[k]; s.unl.push(k); }
+    if(sc.pre) for(const k in sc.pre) sc.pre[k].forEach(i=>{ s.plots[i]=newPlant(k,4+Math.random()*8); });
+    s.evq=sc.ev.map(e=>({t:e.t,at:e.at,dur:e.dur||EVT[e.t].dur}));
+    s.crq=sc.crates.map(c=>({...c}));
+    (GIFTS[si]||[]).forEach(([t,k])=>{ if(t==='rob') s.rob[k]=1; else if(t==='up') s.up[k]=Math.max(1,s.up[k]); else s.en[k]=Math.max(1,s.en[k]); });
+    if(sc.pre){ s.zones[0]={...newZone(),T:18,W:55,H:55,L:70}; s.zones[1]={...newZone(),T:18,W:55,H:55,L:70}; }
+  } else {
+    ['rice_hy','wheat_gr','pot_hy','corn_hy'].forEach(k=>{s.seeds[k]=4;s.unl.push(k);});
+    s.crq=[]; s.nextCrate=1;
+  }
+  return s;
+}
+function newPlant(v,g=0){return {v,g,hp:100,inf:0,bug:0,dead:0,yq:1,ex:{heat:0,dry:0,salt:0,dis:0},vs:{wilt:0,rot:0,scorch:0,cold:0,pale:0},rate:0};}
+function V(id){return VMAP[id]||(S&&S.cv[id]);}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({meta:META,run:S&&!S.end?S:null})); }catch(e){} }
+function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ const mv=d.meta?(d.meta.ver||1):3; if(d.meta) META=Object.assign(META,d.meta); META.ver=mv;
+    if(META.ver<2){ META.ver=2; const sh=o=>{ if(!o) return o; const n={}; for(const k in o){ const i=+k; n[i>=5?i+1:i]=o[k]; } if(o[4]&&o===META.done) n[5]=o[4]; return n; }; META.done=sh(META.done); if(META.tut){ const t=sh(META.tut); delete t[5]; META.tut=t; } if(d.run&&d.run.mode==='scn'&&d.run.si>=5) d.run.si++; }
+    if(META.ver===2){ META.ver=3; const M=[0,1,2,2,3,3,4,4], mp=o=>{ if(!o) return o; const n={}; for(const k in o){ const j=M[+k]; if(j!=null) n[j]=Math.max(n[j]||0,+o[k]||0); } return n; }; META.done=mp(META.done); if(META.tut) META.tut=mp(META.tut); if(d.run&&d.run.mode==='scn') d.run.si=M[d.run.si]??0; }
+    return d.run; } }catch(e){} return null; }
+
+// ================= derived =================
+const evOn=t=>S.act.some(e=>e.t===t);
+const polarNight=()=>((S.day+S.season)%24)>=12;
+function waterCap(){ return evOn('drought')? 32+S.up.tank*10 : 100; }
+function zoneLive(zi){ for(let c=0;c<4;c++){const p=S.plots[zi*4+c]; if(p&&!p.dead) return true;} return false; }
+let WINDV=1;
+function supply(){
+  const st=evOn('storm');
+  const d={diesel:st?0:10, solar:S.en.solar*(polarNight()||st?0:7), wind:S.en.wind*(st?0:5*WINDV), geo:S.en.geo*6};
+  d.total=d.diesel+d.solar+d.wind+d.geo; return d;
+}
+function zoneCost(zi){
+  if(!zoneLive(zi)) return 0; const z=S.zones[zi];
+  return Math.max(0,z.T-10)*0.07 + z.L*0.035 + (z.C-400)/1100*1.6 + (evOn('heat')?1.5:0);
+}
+function vaultNeed(){ return 2 + (evOn('thaw')?2:0) + S.vault.leaks.length*0.3; }
+let EF=1, VP=1, SUP=null, DEM=0;
+function computeEnergy(){
+  SUP=supply(); const vn=vaultNeed(); let fd=0; for(let z=0;z<3;z++) fd+=zoneCost(z);
+  DEM=vn+fd; VP=clamp(SUP.total/vn,0,1); EF=fd>0?clamp((SUP.total-vn)/fd,0,1):1;
+  const ep=S&&S.mode==='story'&&S.flags&&S.flags.epol; if(ep==='vault') EF*=.85; else if(ep==='farm'){ EF=Math.min(1,EF+.2); VP*=.85; }
+}
+function actual(zi){
+  const z=S.zones[zi];
+  let T=lerp(12,z.T,EF); if(evOn('heat')) T+=Math.max(0,8-S.up.cool*3);
+  return {T, W:Math.min(z.W,waterCap()), H:z.H, L:z.L*EF, R:z.R, C:400+(z.C-400)*EF, salt:z.salt};
+}
+function tol(v){ const sp=SP[v.sp], wild=v.k!=='개량';
+  return {tLo:sp.tLo-(wild?1.5:0), tHi:sp.tHi+v.heat*3.5, wLo:sp.wLo-v.dry*12, wHi:sp.wHi, hLo:sp.hLo, hHi:sp.hHi, L:sp.L, salt:sp.salt+v.salt*2.5};
+}
+function stress(v,a){
+  const t=tol(v);
+  return {over:Math.max(0,a.T-t.tHi)/6, under:Math.max(0,t.tLo-a.T)/8, dry:Math.max(0,t.wLo-a.W)/22, wet:Math.max(0,a.W-t.wHi)/15,
+    humid:Math.max(0,a.H-t.hHi)/15, aird:Math.max(0,t.hLo-a.H)/25, low:Math.max(0,t.L-12-a.L)/35, sal:Math.max(0,a.salt-t.salt)/2.5};
+}
+const ym=y=>0.35+0.33*y;
+function diversity(){ const s=new Set(); S.plots.forEach(p=>{ if(p&&!p.dead) s.add(p.v); }); return s.size; }
+function backups(min=50){ return Object.values(S.vault.bk).filter(x=>x>=min).length; }
+function neighbors(i){ const r=[], f=i/4|0, c=i%4; if(c>0) r.push(i-1); if(c<3) r.push(i+1); if(f>0) r.push(i-4); if(f<2) r.push(i+4); return r; }
+
+// ================= simulation =================
+function sim(dd){
+  S.day+=dd;
+  WINDV=clamp(WINDV+(Math.random()-.5)*dd*1.5,0.4,1.3);
+  // events
+  if(S.evq.some(e=>e.t==='fungus'&&e.at-S.day<2.2)){ const c={}; let mx=0; S.plots.forEach(p=>{ if(p&&!p.dead){ c[p.v]=(c[p.v]||0)+1; mx=Math.max(mx,c[p.v]); } }); if(mx>=5) sayHint('mono'+Math.round(S.evq.find(e=>e.t==='fungus').at),'같은 품종이 너무 많아요! 곰팡이병이 오기 전에 몇 개를 뽑고 다른 품종을 섞어 심어요.'); }
+  for(const e of S.evq.slice()) if(S.day>=e.at){ S.evq.splice(S.evq.indexOf(e),1); startEvent(e); }
+  for(const e of S.act.slice()) if(S.day>=e.end){ S.act.splice(S.act.indexOf(e),1); toast(`${EVT[e.t].ic} ${EVT[e.t].n}이 지나갔어요`); }
+  if(S.mode==='sand'&&evfLevel()&&S.day>=S.nextAuto){ const ks=Object.keys(EVT).filter(k=>!evOn(k)&&!S.evq.some(q=>q.t===k)); if(ks.length){ const t=pick(ks); S.evq.push({t,at:S.day+2,dur:EVT[t].dur}); } const [a,b]=EVF[evfLevel()][1]; S.nextAuto=S.day+rand(a,b); }
+  // crates
+  if(S.crq) for(const c of S.crq.slice()) if(S.day>=c.at){ S.crq.splice(S.crq.indexOf(c),1); if(!S.unl.includes(c.v)&&!S.crates.includes(c.v)) S.crates.push(c.v); }
+  if(S.mode==='sand'&&S.day>=S.nextCrate){ const lock=BASEV.filter(v=>!S.unl.includes(v.id)&&!S.crates.includes(v.id)); if(lock.length) S.crates.push(pick(lock).id); S.nextCrate=S.day+3.5; }
+  if((S.mode==='scn'||S.mode==='story')&&!S.crates.length&&!S.plots.some(p=>p&&!p.dead)&&!Object.values(S.seeds).some(n=>n>0)){ const sc=S.mode==='story'?STORY[Math.max(0,S.ch)]:SCN[S.si], ids=[...Object.keys(sc.seeds),...sc.crates.map(c=>c.v)]; S.crates.push(pick(ids)); sayHint('rescue'+Math.floor(S.day),'씨앗이 다 떨어졌어요. 저장고 앞에 도움 상자가 왔어요!'); }
+  computeEnergy();
+  // vault
+  const VA=S.vault, tgt=lerp(-4,-18,VP)-(S.mode==='story'&&S.flags&&S.flags.epol==='vault'?2:0);
+  VA.temp+=(tgt-VA.temp)*Math.min(1,0.6*dd)+VA.leaks.length*0.9*dd;
+  if(evOn('thaw')&&VA.leaks.length<6&&Math.random()<1.4*dd) VA.leaks.push({x:rand(.12,.88),y:rand(.15,.6),ph:rand(0,6)});
+  if(VA.temp>-12) for(const k in VA.bk){ VA.bk[k]=Math.max(0,VA.bk[k]-(VA.temp+12)*1.6*dd); }
+  // salt intrusion
+  if(evOn('salt')) S.zones.forEach((z,zi)=>{ z.salt=Math.min(12,z.salt+[0.55,1.0,1.6][zi]*dd); });
+  const fung=S.act.find(e=>e.t==='fungus'), pests=evOn('pests');
+  // plants
+  S.plots.forEach((p,i)=>{
+    if(!p||p.dead) return; const v=V(p.v), sp=SP[v.sp], a=actual(i/4|0), s=stress(v,a);
+    const gf=clamp(1-s.over*0.9-s.under*0.8-s.dry-s.wet*0.7-s.sal-s.low*0.8-s.aird*0.4-s.humid*0.2,0,1);
+    const lb=clamp(a.L/sp.L,0.3,1.15), sb=p.g<50?0.85+0.3*(1-a.R/100):0.85+0.3*(a.R/100), co=1+0.3*clamp((a.C-400)/600,0,1);
+    const nb=(v.sp!=='bean'&&neighbors(i).some(j=>{const q=S.plots[j]; return q&&!q.dead&&V(q.v).sp==='bean'&&(j/4|0)===(i/4|0);}))?1.1:1;
+    const base=100/sp.days, rate=base*gf*lb*sb*co*nb; p.rate=rate/base;
+    if(p.g<100) p.g=Math.min(100,p.g+rate*dd);
+    if(p.g>=50&&p.g<85&&s.over>0) p.yq=Math.max(0.35,p.yq-s.over*0.6*dd);
+    const dmg=30*(s.over+s.under*0.5+s.dry+s.wet*0.8+s.sal)+(p.inf?(S.mode==='scn'&&SCN[S.si].fdmg||S.mode==='story'&&STORY[S.ch]&&STORY[S.ch].fdmg||45):0)+p.bug*7+s.humid*4;
+    if(dmg>0.5) p.hp-=dmg*dd; else p.hp=Math.min(100,p.hp+12*dd);
+    if(s.over>0.05) p.ex.heat+=dd; if(s.dry>0.05) p.ex.dry+=dd; if(s.sal>0.05) p.ex.salt+=dd; if(p.inf) p.ex.dis+=dd;
+    // bugs
+    const bugP=(0.05+(pests?1.1:0))*(1-v.dis*0.25)+(neighbors(i).some(j=>S.plots[j]&&S.plots[j].bug)?0.12:0);
+    if(p.bug<3&&Math.random()<bugP*dd) p.bug++;
+    // fungus spread
+    if(fung&&!p.inf&&v.sp===fung.sp){
+      const hum=a.H>75?1.5:1, src=neighbors(i).filter(j=>{const q=S.plots[j]; return q&&!q.dead&&q.inf&&V(q.v).sp===v.sp;}).length;
+      if(src&&Math.random()<src*0.6*(1-v.dis/3)*hum*dd) p.inf=1;
+    }
+    hints(p,s,v);
+    if(p.hp<=0){ p.hp=0; p.dead=1; p.inf=0; p.bug=0; S.deaths++; }
+  });
+  robots(dd);
+  checkGoal();
+}
+function startEvent(e){
+  const ev={t:e.t,at:S.day,end:S.day+e.dur};
+  if(e.t==='fungus'){
+    const cnt={}; S.plots.forEach(p=>{ if(p&&!p.dead){ const s=V(p.v).sp; cnt[s]=(cnt[s]||0)+1; } });
+    ev.sp=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'wheat';
+    let any=0; S.plots.forEach(p=>{ if(p&&!p.dead&&V(p.v).sp===ev.sp){ const v=V(p.v); if(Math.random()<0.7*(1-v.dis/3)){p.inf=1;any=1;} } });
+    if(!any){ const c=S.plots.find(p=>p&&!p.dead&&V(p.v).sp===ev.sp&&V(p.v).dis<3); if(c) c.inf=1; }
+    unlockCard('irish');
+  }
+  if(e.t==='thaw') unlockCard('thaw');
+  if(e.t==='storm') unlockCard('energy');
+  if(e.t==='heat') unlockCard('heat');
+  if(e.t==='pests') unlockCard('pest');
+  if(e.t==='salt') unlockCard('salt');
+  S.act.push(ev); sfx.alarm();
+  toast(`${EVT[e.t].ic} ${EVT[e.t].n}! ${ev.sp?SP[ev.sp].n+'에 ':''}${EVT[e.t].tip}`,2600);
+}
+function harvest(i){
+  const p=S.plots[i]; if(!p||p.dead||p.g<100) return;
+  const v=V(p.v), sp=SP[v.sp], f=Math.max(1,Math.round(sp.food*ym(v.y)*(0.5+0.5*p.hp/100)*p.yq));
+  S.food+=f; S.fund+=f; S.harvests++; if((v.root||v.id)!=='wheat_gr') S.mixH=(S.mixH||0)+1; S.seeds[p.v]=(S.seeds[p.v]||0)+2;
+  floatTxt(i,`🌾+${f}`); sfx.harvest();
+  // selection: survivors under stress pass on tolerance
+  let best=null,bx=1.2; for(const k in p.ex) if(p.ex[k]>bx&&v[k]<3){ bx=p.ex[k]; best=k; }
+  if(best&&Math.random()<0.6) adapt(v,best);
+  S.plots[i]=null;
+  return f;
+}
+function adapt(v,tr){
+  const lab={heat:'더위',dry:'가뭄',salt:'소금',dis:'병'}[tr];
+  const root=v.root||v.id, id=root+'+'+tr+(v[tr]+1);
+  const fresh=!V(id); if(fresh){ const nv={...v,id,root,k:'적응',n:(v.base||v.n)+'·'+lab+'적응',base:v.base||v.n,from:'우리 농장에서 선발'}; nv[tr]=v[tr]+1; S.cv[id]=nv; }
+  S.seeds[id]=(S.seeds[id]||0)+1; if(!S.unl.includes(id)) S.unl.push(id);
+  unlockCard('select'); if(fresh) setTimeout(()=>adaptModal(v,V(id),tr),700); else setTimeout(()=>toast(`🏅 ${V(id).n} 씨앗을 1개 더 얻었어요`,2200),700);
+}
+function plant(i,vid){ if(!S.seeds[vid]) return; S.seeds[vid]--; S.plots[i]=newPlant(vid); sfx.plant();
+  const v=V(vid); if(v.sp==='bean') unlockCard('nodule'); if(diversity()>=5) unlockCard('div'); }
+function robots(dd){
+  const R=S.rob; S._rt=S._rt||{rover:0,drone:0,fixer:0};
+  if(R.rover){ S._rt.rover+=dd; if(S._rt.rover>0.3){ S._rt.rover=0; const i=S.plots.findIndex(p=>p&&!p.dead&&p.g>=100); if(i>=0){ const vid=S.plots[i].v; bot.rover.to=i; harvest(i); } } }
+  if(R.drone){ S._rt.drone+=dd; if(S._rt.drone>0.35){ S._rt.drone=0; let i=S.plots.findIndex(p=>p&&!p.dead&&p.inf); if(i<0) i=S.plots.findIndex(p=>p&&!p.dead&&p.bug); if(i>=0){ const p=S.plots[i]; bot.drone.to=i; if(p.inf) p.inf=0; else p.bug--; } } }
+  if(R.fixer){ S._rt.fixer+=dd; if(S._rt.fixer>0.6){ S._rt.fixer=0; if(S.vault.leaks.length) S.vault.leaks.shift(); } }
+}
+function goalState(){
+  if(S.mode==='sand') return freeGoal(); if(S.mode==='story'&&S.ch<0) return null;
+  const st=S.mode==='story', g=st?STORY[S.ch].goal:SCN[S.si].goal, B=st&&S.base||{food:0,harvests:0,crosses:0}, r=[];
+  if(g.harvest) r.push({ic:'🌾',lb:'수확',v:S.harvests-B.harvests,n:g.harvest});
+  if(g.mix) r.push({ic:'🌱',lb:'다른 품종 수확',v:S.mixH||0,n:g.mix});
+  if(g.food) r.push({ic:'🌾',lb:'식량',v:S.food-B.food,n:g.food});
+  if(g.backup) r.push({ic:'❄️',lb:'봉인',v:backups(),n:g.backup});
+  if(g.cross) r.push({ic:'🌸',lb:'교배',v:S.crosses-B.crosses,n:g.cross});
+  if(g.div) r.push({ic:'🧬',lb:'다양성',v:diversity(),n:g.div});
+  return r;
+}
+function checkGoal(){
+  if(S.end) return; if(S.mode==='sand'){ freeCheck(); return; }
+  if(S.mode==='story'){ if(S.ch<0||S.chDone) return; storyTick(); if(S.chDone) return; if(goalState().every(x=>x.v>=x.n)&&$('#modal').hidden) storyNext(); else if(STORY[S.ch].limit&&S.day-S.base.day>=STORY[S.ch].limit) storyFail(); return; }
+  if(S.mode!=='scn') return; const gs=goalState(), sc=SCN[S.si];
+  if(gs.every(x=>x.v>=x.n)){ finish(true); return; }
+  if(sc.limit&&S.day>=sc.limit) finish(false);
+}
+</script>
+<script>
+// ================= canvas =================
+const cv=$('#cv'); const g=cv.getContext('2d');
+let W=360,H=600,DPR=1,TT=0;
+function resize(){ const r=$('#stage').getBoundingClientRect(); W=Math.max(200,r.width); H=Math.max(300,r.height); DPR=Math.min(2.5,window.devicePixelRatio||1); cv.width=W*DPR|0; cv.height=H*DPR|0; }
+new ResizeObserver(resize).observe($('#stage'));
+const HIT={plots:[],panels:[],objs:[]};
+const bot={rover:{sx:0,sy:0,to:-1},drone:{sx:0,sy:0,to:-1},person:{x:.5,tx:.5,face:1,say:'',sayT:0}};
+const FX=[]; // floating texts / sparkles
+function rr(x,y,w,h,r){ g.beginPath(); g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h); }
+function circ(x,y,r,f){ g.beginPath(); g.arc(x,y,Math.max(0.1,r),0,7); g.fillStyle=f; g.fill(); }
+function ell(x,y,rx,ry,rot,f){ g.beginPath(); g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot,0,7); g.fillStyle=f; g.fill(); }
+function emo(t,x,y,s,a=1){ g.globalAlpha=a; g.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,x,y); g.globalAlpha=1; }
+function txt(t,x,y,s,col,al='center',font='Jua'){ g.font=`${s}px ${font},"Gowun Dodum",sans-serif`; g.fillStyle=col; g.textAlign=al; g.textBaseline='middle'; g.fillText(t,x,y); }
+function twinkle(x,y,s,ph){ const a=0.45+0.55*Math.abs(Math.sin(TT*2.2+ph)); g.globalAlpha=a; txt('✦',x,y,s,'#fff7c2'); g.globalAlpha=1; }
+
+// ---- leaf primitive: grows from (x,y) at angle ang (0 = up), bends by bend toward the ground ----
+function leaf(x,y,len,ang,bend,wid,col,tip,shape){
+  const N=10, L=[], R=[]; let px=x,py=y,th=ang; const st=len/N;
+  const pts=[[x,y,th]];
+  for(let k=1;k<=N;k++){ const t=k/N; th=ang+bend*Math.pow(t,1.4); px+=Math.sin(th)*st; py-=Math.cos(th)*st; pts.push([px,py,th]); }
+  pts.forEach((p,k)=>{ const t=k/N; const w=shape==='broad'?wid*Math.pow(Math.sin(Math.PI*Math.min(t,.98)),.75):wid*Math.pow(1-t,.7)*Math.min(1,t*5+.25);
+    const nx=Math.cos(p[2]), ny=Math.sin(p[2]); L.push([p[0]-nx*w,p[1]-ny*w]); R.push([p[0]+nx*w,p[1]+ny*w]); });
+  g.beginPath(); g.moveTo(L[0][0],L[0][1]); L.forEach(p=>g.lineTo(p[0],p[1])); for(let k=R.length-1;k>=0;k--) g.lineTo(R[k][0],R[k][1]); g.closePath();
+  const gr=g.createLinearGradient(x,y,px,py); gr.addColorStop(0,rgb(mixc(col,[60,120,70],.15))); gr.addColorStop(.65,rgb(col)); gr.addColorStop(1,rgb(tip)); g.fillStyle=gr; g.fill();
+  return [px,py];
+}
+function stemTo(x,y,len,ang,bend,w,col){ let px=x,py=y; g.beginPath(); g.moveTo(x,y); const N=8; for(let k=1;k<=N;k++){ const t=k/N; const th=ang+bend*t*t; px+=Math.sin(th)*len/N; py-=Math.cos(th)*len/N; g.lineTo(px,py);} g.strokeStyle=rgb(col); g.lineWidth=w; g.lineCap='round'; g.stroke(); return [px,py]; }
+
+function leafColor(p){
+  const s=p.vs; let c=[112,196,110];
+  c=mixc(c,[230,212,98],clamp(s.rot,0,1)*.9);
+  c=mixc(c,[168,128,200],clamp(s.cold,0,1)*.7);
+  c=mixc(c,[205,232,178],clamp(s.pale,0,1)*.75);
+  if(p.inf) c=mixc(c,[168,168,138],.4);
+  if(p.dead) c=[184,156,120];
+  return c;
+}
+// ================= plant =================
+function drawPlant(p,i,x,base,w,avail,big){
+  const v=V(p.v), sp=v.sp, s=p.vs, t=TT+i*1.7;
+  const grow=0.16+0.84*clamp(p.g/85,0,1), wilt=p.dead?1:clamp(s.wilt,0,1);
+  const red=(p.Rv??.5), stretch=1+s.pale*.35+(red-.5)*.3, thin=1-s.pale*.4;
+  const col=leafColor(p), tip=p.dead?[150,120,90]:mixc(col,[188,124,76],clamp(s.scorch,0,1));
+  const sway=Math.sin(t*1.3)*0.05*(1-wilt);
+  const ripeT=clamp((p.g-60)/40,0,1);
+  if(p.g<6&&!p.dead){ ell(x,base-2,w*.07,w*.045,0,'#9a7650'); stemTo(x,base-2,w*.12,0.2,0.3,2,col); circ(x+w*.03,base-w*.12,w*.035,rgb(col)); return; }
+  const Hh=Math.min(avail,avail*.84*grow*stretch);
+  if(sp==='rice'||sp==='wheat'||sp==='sorghum'){
+    const hm=sp==='rice'?.78:sp==='wheat'?.82:.98, Ht=Hh*hm;
+    const n=3+Math.round(grow*3);
+    for(let k=0;k<n;k++){ const a=(k/(n-1||1)-.5)*1.1+sway; const sg=a<0?-1:1;
+      leaf(x+(k-n/2)*w*.012,base,Ht*(.55+.3*Math.sin(k*2.1+1)**2),a,sg*(0.25+wilt*1.7),w*.045*thin,col,tip,'grass'); }
+    if(p.g>52){
+      const hc=p.dead?[160,130,96]:sp==='sorghum'?mixc([150,190,100],[184,82,66],ripeT):mixc([160,200,110],[238,198,92],ripeT);
+      const stems=sp==='sorghum'?1:3;
+      for(let k=0;k<stems;k++){ const a=(stems===1?0:(k-1)*.22)+sway*1.5+wilt*.5*(k-1||.5);
+        const [hx,hy]=stemTo(x,base,Ht*(sp==='sorghum'?1.05:.95),a,wilt*.9,Math.max(1.4,w*.018),mixc(col,[200,190,120],.3));
+        if(sp==='rice'){ // drooping panicle
+          for(let j=0;j<7;j++){ const tt=j/6; const ax=hx+Math.sin(a+1.2)*w*.12*tt*(1+ripeT*.5), ay=hy+w*.16*tt*tt*(0.5+ripeT)+w*.02*tt;
+            ell(ax,ay,w*.028,w*.017,a+.9,rgb(hc)); }
+        } else if(sp==='wheat'){
+          for(let j=0;j<6;j++){ const yy=hy+j*w*.03; ell(hx-w*.022,yy,w*.024,w*.016,-.5,rgb(hc)); ell(hx+w*.022,yy,w*.024,w*.016,.5,rgb(hc)); }
+          g.strokeStyle=rgb(mixc(hc,[255,240,200],.3)); g.lineWidth=.8; g.beginPath(); for(let j=0;j<5;j++){ g.moveTo(hx+(j-2)*w*.012,hy); g.lineTo(hx+(j-2)*w*.035,hy-w*.12); } g.stroke();
+        } else { for(let j=0;j<9;j++){ const ang=j*2.4; circ(hx+Math.cos(ang)*w*.035*(j%3+1)/2,hy+Math.sin(ang)*w*.04*(j%3+1)/2-w*.02,w*.03,rgb(mixc(hc,[255,255,255],j%2?.08:0))); } }
+      }
+    }
+  } else if(sp==='corn'){
+    const Ht=Hh*1.0, sw=Math.max(2.5,w*.05);
+    const [tx,ty]=stemTo(x,base,Ht,sway+wilt*.3,wilt*.8,sw,mixc(col,[120,170,90],.3));
+    const nl=2+Math.round(grow*4);
+    for(let k=0;k<nl;k++){ const tt=(k+1)/(nl+1), sx=lerp(x,tx,tt), sy=lerp(base,ty,tt), sg=k%2?1:-1;
+      leaf(sx,sy,Ht*.5*(1-tt*.3),sg*(0.7+sway),sg*(0.6+wilt*1.5),w*.05*thin,col,tip,'grass'); }
+    if(p.g>55){ g.strokeStyle=p.dead?'#a08060':'#e8d29a'; g.lineWidth=1.3; g.beginPath(); for(let j=0;j<5;j++){ g.moveTo(tx,ty); g.lineTo(tx+(j-2)*w*.05,ty-w*.1+Math.abs(j-2)*w*.03);} g.stroke(); }
+    if(p.g>65){ const cx=lerp(x,tx,.5)+w*.06, cy=lerp(base,ty,.5);
+      ell(cx,cy,w*.045,w*.11,.35,p.dead?'#b09070':rgb(mixc([140,200,110],[255,214,80],ripeT*.8)));
+      if(ripeT>.4&&!p.dead) ell(cx+w*.01,cy-w*.03,w*.025,w*.06,.35,'#ffe27a');
+      ell(cx-w*.03,cy+w*.02,w*.03,w*.1,.6,rgb(mixc(col,[150,200,100],.4))); }
+  } else if(sp==='potato'){
+    const Ht=Hh*.6, ns=4;
+    for(let k=0;k<ns;k++){ const a=(k-1.5)*.45+sway, [sx,sy]=stemTo(x,base,Ht*(.7+.3*(k%2)),a,(a<0?-1:1)*(.3+wilt*1.3),Math.max(1.4,w*.02),mixc(col,[90,150,80],.3));
+      for(let j=0;j<4;j++){ const tt=.4+j*.2; const lx=lerp(x,sx,tt), ly=lerp(base,sy,tt)+wilt*w*.05*j; ell(lx+(j%2?w*.05:-w*.05),ly,w*.06,w*.042,(j%2?.6:-.6)+wilt*(j%2?.8:-.8),rgb(mixc(col,tip,j===3?.6:0))); }
+      if(p.g>50&&p.g<95&&!p.dead&&k%2===0){ for(let q=0;q<5;q++){ const ang=q*1.256+t*.2; ell(sx+Math.cos(ang)*w*.03,sy-w*.02+Math.sin(ang)*w*.03,w*.025,w*.016,ang,'#f4ecff'); } circ(sx,sy-w*.02,w*.013,'#ffd54f'); }
+    }
+  } else if(sp==='bean'){
+    const Ht=Hh*.62, ns=3;
+    for(let k=0;k<ns;k++){ const a=(k-1)*.5+sway, [sx,sy]=stemTo(x,base,Ht*(.8+.2*(k%2)),a,(a<0?-1:1)*(.25+wilt*1.2),Math.max(1.3,w*.018),mixc(col,[110,150,80],.3));
+      for(let j=0;j<3;j++){ const tt=.45+j*.27, lx=lerp(x,sx,tt), ly=lerp(base,sy,tt)+wilt*w*.04*j;
+        for(let q=0;q<3;q++){ const ang=-1.57+(q-1)*.9+(a)+wilt*1.2; ell(lx+Math.cos(ang)*w*.045,ly+Math.sin(ang)*w*.045,w*.045,w*.03,ang,rgb(mixc(col,tip,q===1?.5:0))); } }
+      if(p.g>65){ const pc=p.dead?'#a08868':rgb(mixc([140,200,100],[214,184,120],ripeT)); for(let j=0;j<2;j++){ const lx=lerp(x,sx,.55+j*.15)+(k-1)*w*.02, ly=lerp(base,sy,.55+j*.15); g.save(); g.translate(lx,ly); g.rotate(.4*(k-1)+.3); rr(-w*.012,0,w*.024,w*.1,w*.012); g.fillStyle=pc; g.fill(); g.restore(); } }
+    }
+  }
+  // mould
+  if(p.inf){ for(let k=0;k<6;k++){ const mx=x+Math.sin(k*2.3+i)*w*.18, my=base-Hh*(.25+.12*(k%4)); circ(mx,my,w*.028,'rgba(240,240,235,.85)'); circ(mx+1,my+1,w*.012,'rgba(120,120,110,.7)'); }
+    for(let k=0;k<3;k++){ const ph=(TT*.4+k/3+i*.13)%1; circ(x+Math.sin(TT+k*2)*w*.2,base-Hh*.4-ph*w*.4,1.6,`rgba(150,150,140,${1-ph})`); } }
+  // bugs
+  for(let k=0;k<p.bug;k++){ const bx=x+[-.12,.13,-.02][k]*w+Math.sin(TT*3+k)*1.5, by=base-Hh*[.45,.6,.3][k];
+    p._bug=p._bug||[]; p._bug[k]=[bx,by];
+    ell(bx,by,w*.05,w*.038,0,'#8fd16c'); circ(bx-w*.022,by-w*.012,w*.012,'#fff'); circ(bx-w*.022,by-w*.012,w*.006,'#333'); circ(bx-w*.003,by-w*.012,w*.012,'#fff'); circ(bx-w*.003,by-w*.012,w*.006,'#333');
+    g.strokeStyle='#5f9e45'; g.lineWidth=1; g.beginPath(); g.moveTo(bx-w*.03,by-w*.03); g.lineTo(bx-w*.05,by-w*.06); g.moveTo(bx-w*.01,by-w*.035); g.lineTo(bx,by-w*.065); g.stroke(); }
+  if(p.g>=100&&!p.dead){ twinkle(x+w*.2,base-Hh-6,big?18:12,i); twinkle(x-w*.22,base-Hh*.6,big?12:9,i+2); }
+  p._top=base-Hh;
+}
+function drawRoots(p,x,top,sh,w){
+  const s=p.vs, grow=0.16+0.84*clamp(p.g/85,0,1);
+  const len=sh*.85*grow*(1+s.wilt*.25)*(1-clamp(s.rot,0,1)*.35);
+  const col=rgb(mixc([252,246,230],[132,90,60],clamp(s.rot*1.2,0,1)));
+  g.strokeStyle=col; g.lineCap='round';
+  for(let k=0;k<5;k++){ const a=(k-2)*.38; g.lineWidth=k===2?2:1.3; g.beginPath(); g.moveTo(x,top+1); g.quadraticCurveTo(x+Math.sin(a)*len*.3,top+len*.5,x+Math.sin(a)*len*.55,top+len*(k===2?1:.75)); g.stroke(); }
+  const sp=V(p.v).sp;
+  if(sp==='bean'&&p.g>20) for(let k=0;k<5;k++) circ(x+(k-2)*w*.05,top+len*(.35+.1*(k%3)),2.2,'#f3a7b7');
+  if(sp==='potato'&&p.g>35){ const tg=clamp((p.g-35)/60,0,1); [[-.14,.5],[.13,.62],[0,.8]].forEach(([dx,dy],k)=>{ if(k<1+tg*2.2){ ell(x+dx*w,top+len*dy,w*.09*tg+2,w*.065*tg+1.5,.3,p.dead?'#a88d70':'#e2b987'); circ(x+dx*w-2,top+len*dy-1,1,'#b88a5a'); } }); }
+}
+function drawSoil(x,y,w,h,a,sel){
+  const wt=clamp(a.W/100,0,1);
+  rr(x,y,w,h,6); g.fillStyle=rgb(mixc([232,206,160],[120,88,66],wt)); g.fill();
+  if(a.W>88){ rr(x+2,y+1,w-4,4,3); g.fillStyle='rgba(140,200,255,.65)'; g.fill(); }
+  if(a.W<26){ g.strokeStyle='rgba(120,90,60,.5)'; g.lineWidth=1; g.beginPath(); for(let k=0;k<3;k++){ const cx=x+w*(.2+.3*k); g.moveTo(cx,y+2); g.lineTo(cx+3,y+h*.25); g.lineTo(cx-2,y+h*.45); } g.stroke(); }
+  const ns=Math.min(26,Math.max(0,(a.salt-2)*3)|0); for(let k=0;k<ns;k++){ circ(x+4+((k*37)%(w-8)),y+2+((k*13)%6),1.3,'rgba(255,255,255,.9)'); }
+  g.strokeStyle=sel?'#5b6a92':'rgba(255,255,255,.85)'; g.lineWidth=sel?2.5:2; rr(x,y,w,h,6); g.stroke();
+}
+// ================= floors =================
+const FLOORTINT=[[236,246,255],[244,239,252],[238,250,242]];
+function drawFloor(fi,x,y,w,h,big){
+  const z=S.zones[fi], a=actual(fi);
+  // wall
+  g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip();
+  const wall=FLOORTINT[fi]; g.fillStyle=rgb(wall); g.fillRect(x,y,w,h);
+  if(evOn('heat')){ g.fillStyle=`rgba(255,150,90,${.10+.04*Math.sin(TT*3)})`; g.fillRect(x,y,w,h); }
+  const ledH=big?9:5, lc=mixc([110,150,255],[255,105,150],a.R/100), la=clamp(a.L/100,0,1);
+  const lg=g.createLinearGradient(0,y,0,y+h*.8); lg.addColorStop(0,rgb(lc,.30*la)); lg.addColorStop(1,rgb(lc,0)); g.fillStyle=lg; g.fillRect(x,y,w,h*.8);
+  rr(x+4,y+2,w-8,ledH,4); g.fillStyle=rgb(mixc([200,205,220],lc,.25+.75*la)); g.fill();
+  for(let k=0;k<8;k++) circ(x+8+(w-16)*(k+.5)/8,y+2+ledH/2,ledH*.25,rgb(mixc([255,255,255],lc,.3),.5+.5*la));
+  const pw=big?0:clamp(w*.1,30,46);
+  const soilH=big?h*.22:h*.24, soilTop=y+h-soilH-(big?24:5), px0=x+(big?8:pw+6), cw=(w-(big?16:pw+10))/4;
+  // shelf
+  g.fillStyle='rgba(150,160,185,.35)'; g.fillRect(x,soilTop+soilH+ (big?3:1),w,3);
+  // panel
+  if(!big){ const py=y+ledH+8, ph=h-ledH-14; rr(x+4,py,pw-4,ph,8); g.fillStyle='#fff'; g.fill(); g.strokeStyle='rgba(91,106,146,.25)'; g.lineWidth=1.5; g.stroke();
+    rr(x+8,py+5,pw-12,ph*.42,5); g.fillStyle='#2f3c62'; g.fill();
+    const st=zoneStatus(fi); st.forEach((c,k)=>circ(x+4+(pw-4)/2+(k-1)*((pw-12)/3.2),py+5+ph*.21,Math.min(4,pw*.09),c));
+    txt(`${fi+1}층`,x+4+(pw-4)/2,py+ph*.68,Math.min(13,pw*.33),'#5b6a92');
+    twinkle(x+pw-4,py+4,10,fi*2);
+    HIT.panels[fi]={x,y,w:pw+4,h};
+  }
+  // plots
+  const avail=soilTop-(y+ledH+(big?62:8));
+  for(let c=0;c<4;c++){ const i=fi*4+c, sx=px0+c*cw+3, sw=cw-6, p=S.plots[i];
+    HIT.plots[i]={x:px0+c*cw,y:y+ledH,w:cw,h:soilTop+soilH-(y+ledH),soilTop,big};
+    const sel=big&&UI.plot===i;
+    if(sel){ rr(sx-1,y+ledH+4,sw+2,soilTop-y-ledH,10); g.fillStyle='rgba(255,255,255,.55)'; g.fill(); }
+    drawSoil(sx,soilTop,sw,soilH,a,sel);
+    if(p){ p.Rv=a.R/100; const vs=visualStress(p,a); for(const k in vs) p.vs[k]=lerp(p.vs[k],vs[k],0.08);
+      g.save(); rr(sx,soilTop,sw,soilH,6); g.clip(); drawRoots(p,sx+sw/2,soilTop,soilH,sw); g.restore();
+      drawPlant(p,i,sx+sw/2,soilTop+1,sw,avail,big);
+      if(big){ const by=soilTop+soilH+6; emo('❤️',sx+7,by+3,10); bar(sx+15,by,sw-17,6,p.hp/100,p.hp>50?'#7fd08a':p.hp>25?'#ffc85a':'#ff8a7a');
+        emo('🌱',sx+7,by+13,10); bar(sx+15,by+10,sw-17,6,p.g/100,'#f2c94c'); }
+      plotBadge(p,i,a,sx,y+ledH,sw,big,soilTop);
+    } else { txt('+',sx+sw/2,soilTop-avail*.18,big?26:16,'rgba(91,106,146,.28)'); }
+  }
+  if(big){ // sensor read-out: actual values
+    const items=[`🌡️${a.T.toFixed(0)}°`,`💧${a.W.toFixed(0)}%`,`💨${a.H.toFixed(0)}%`,`💡${(a.L*6)|0}`,`🫧${a.C|0}`,`🧂${a.salt.toFixed(1)}`];
+    g.font='12px Jua,sans-serif'; let xx=x+8; const yy=y+ledH+48;
+    items.forEach((s,k)=>{ const tw=g.measureText(s).width+10; const warn=(k===0&&evOn('heat'))||(k===1&&a.W<S.zones[fi].W-0.5)||(k===5&&a.salt>3.5);
+      rr(xx,yy-9,tw,18,9); g.fillStyle=warn?'rgba(255,225,215,.95)':'rgba(255,255,255,.85)'; g.fill(); txt(s,xx+tw/2,yy,12,warn?'#c0503a':'#4a5478'); xx+=tw+4; });
+  }
+  g.restore();
+}
+function bar(x,y,w,h,f,c){ rr(x,y,w,h,h/2); g.fillStyle='rgba(120,130,160,.18)'; g.fill(); if(f>0){ rr(x,y,Math.max(h,w*clamp(f,0,1)),h,h/2); g.fillStyle=c; g.fill(); } }
+function visualStress(p,a){
+  if(p.dead) return {wilt:1,rot:.6,scorch:1,cold:0,pale:.4};
+  const s=stress(V(p.v),a);
+  return {wilt:clamp(s.dry*1.6+s.over*.8+s.sal*.8,0,1),rot:clamp(s.wet*1.5,0,1),scorch:clamp(s.over*1.4+s.sal*1.2,0,1),cold:clamp(s.under*1.6,0,1),pale:clamp(s.low*1.5,0,1)};
+}
+function zoneStatus(fi){ // three LEDs: temperature, water, soil(salt)
+  const a=actual(fi); let t=0,w=0,sl=0,any=0;
+  for(let c=0;c<4;c++){ const p=S.plots[fi*4+c]; if(!p||p.dead) continue; any=1; const s=stress(V(p.v),a); t=Math.max(t,s.over+s.under); w=Math.max(w,s.dry+s.wet); sl=Math.max(sl,s.sal); }
+  const c=v=>!any?'#56607e':v<0.02?'#7ee08f':v<0.35?'#ffd060':'#ff7a6a';
+  return [c(t),c(w),c(sl)];
+}
+// ================= outside =================
+const SNOW=[...Array(40)].map(()=>({x:Math.random(),y:Math.random(),s:rand(.6,1.6)}));
+const STARS=[...Array(30)].map(()=>({x:Math.random(),y:Math.random()*.6,s:rand(.6,1.5)}));
+function drawOutside(x,y,w,h){
+  const night=polarNight(), storm=evOn('storm');
+  const sk=g.createLinearGradient(0,y,0,y+h); if(night){ sk.addColorStop(0,'#2e3a78'); sk.addColorStop(1,'#6b78bd'); } else { sk.addColorStop(0,'#b9e0fb'); sk.addColorStop(1,'#f1f8fd'); }
+  g.fillStyle=sk; g.fillRect(x,y,w,h);
+  if(night){ STARS.forEach((s,k)=>circ(x+s.x*w,y+s.y*h,s.s,`rgba(255,255,255,${.5+.5*Math.sin(TT*2+k)})`));
+    for(let b=0;b<2;b++){ g.beginPath(); for(let k=0;k<=24;k++){ const xx=x+w*k/24, yy=y+h*(.18+b*.12)+Math.sin(k*.5+TT*.6+b*2)*h*.06; k?g.lineTo(xx,yy):g.moveTo(xx,yy); }
+      g.strokeStyle=b?'rgba(160,140,255,.32)':'rgba(120,255,200,.35)'; g.lineWidth=h*.08; g.stroke(); } }
+  else { circ(x+w*.86,y+h*.3,h*.11,'rgba(255,230,140,.9)'); circ(x+w*.86,y+h*.3,h*.18,'rgba(255,230,140,.25)'); }
+  // mountains
+  const gy=y+h*.74;
+  g.fillStyle=night?'#8f93c8':'#d9dcf3'; g.beginPath(); g.moveTo(x,gy); g.lineTo(x+w*.25,y+h*.32); g.lineTo(x+w*.45,y+h*.5); g.lineTo(x+w*.7,y+h*.28); g.lineTo(x+w,y+h*.48); g.lineTo(x+w,gy); g.fill();
+  g.fillStyle=night?'#c9cdee':'#ffffff'; g.beginPath(); g.moveTo(x-w*.05,gy+4); g.lineTo(x+w*.1,y+h*.22); g.lineTo(x+w*.36,gy+4); g.fill();
+  g.fillStyle=night?'#b3b8e4':'#e7ecfa'; g.beginPath(); g.moveTo(x+w*.1,y+h*.22); g.lineTo(x+w*.36,gy+4); g.lineTo(x+w*.2,gy+4); g.fill();
+  // energy structures
+  const E=S.en; HIT.objs=[];
+  if(false){ for(let k=0;k<E.wind;k++){ const tx=x+w*(.52+k*.07), ty=y+h*.36; g.strokeStyle='#f6f8ff'; g.lineWidth=2.5; g.beginPath(); g.moveTo(tx,gy); g.lineTo(tx,ty); g.stroke();
+      const ang=storm?0.3:TT*2.6*WINDV+k; for(let b=0;b<3;b++){ const aa=ang+b*2.094; g.beginPath(); g.moveTo(tx,ty); g.lineTo(tx+Math.cos(aa)*h*.13,ty+Math.sin(aa)*h*.13); g.lineWidth=2.2; g.strokeStyle='#ffffff'; g.stroke(); } circ(tx,ty,2.5,'#cfd6ee'); }
+    }
+  // ground
+  g.fillStyle=night?'#dfe3fa':'#ffffff'; g.fillRect(x,gy,w,h-(gy-y));
+  g.fillStyle=night?'#c6cbef':'#e6eefa'; g.beginPath(); g.ellipse(x+w*.6,gy+h*.12,w*.5,h*.05,0,0,7); g.fill();
+  // vault entrance wedge
+  const vx=x+w*.03, vy=gy+2, vw=w*.095, vh=h*.3;
+  g.fillStyle='#b9c0d6'; g.beginPath(); g.moveTo(vx,vy); g.lineTo(vx,vy-vh*.75); g.lineTo(vx+vw,vy-vh); g.lineTo(vx+vw,vy); g.fill();
+  g.fillStyle='#9aa3bf'; g.beginPath(); g.moveTo(vx+vw,vy); g.lineTo(vx+vw,vy-vh); g.lineTo(vx+vw*1.18,vy-vh*.9); g.lineTo(vx+vw*1.18,vy); g.fill();
+  const art=g.createLinearGradient(vx,vy-vh,vx+vw,vy-vh*.55); art.addColorStop(0,'#7ff3e4'); art.addColorStop(.5,'#b9fff3'); art.addColorStop(1,'#59d6e8');
+  g.globalAlpha=.75+.25*Math.sin(TT*1.5); g.fillStyle=art; g.beginPath(); g.moveTo(vx+2,vy-vh*.75+3); g.lineTo(vx+vw-2,vy-vh+4); g.lineTo(vx+vw-2,vy-vh*.62); g.lineTo(vx+2,vy-vh*.42); g.fill(); g.globalAlpha=1;
+  rr(vx+vw*.28,vy-vh*.36,vw*.44,vh*.36,3); g.fillStyle='#4b5578'; g.fill();
+  emo('❄️',vx+vw*.5,vy-vh*.19,Math.min(14,vw*.3));
+  HIT.objs.push({k:'vault',x:vx-6,y:vy-vh-6,w:vw*1.3+12,h:vh+12});
+  if(S.vault.leaks.length){ for(let k=0;k<S.vault.leaks.length;k++){ const ph=(TT*.9+k*.3)%1; circ(vx+vw*(.2+k*.13),vy-vh*.4+ph*vh*.4,2.2,`rgba(90,170,255,${1-ph*.5})`); } ell(vx+vw*.5,vy+3,vw*.7,3,0,'rgba(110,180,255,.55)'); }
+  twinkle(vx+vw*1.1,vy-vh-2,11,0);
+  // solar
+  if(false){ for(let k=0;k<E.solar*2;k++){ const sx=x+w*(.29+k*.032), sy=gy+h*.06; g.save(); g.translate(sx,sy); g.transform(1,0,-.4,1,0,0); rr(0,-h*.07,w*.028,h*.07,2); g.fillStyle=(night||storm)?'#7883b0':'#5a7bd8'; g.fill();
+      if(storm){ g.fillStyle='#fff'; g.fillRect(0,-h*.07,w*.028,h*.025);} else if(!night){ g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(w*.004,-h*.065,w*.006,h*.06);} g.restore(); }
+    }
+  // lab dome
+  const lx=x+w*.215, ly=gy+h*.02, lr=h*.13;
+  g.beginPath(); g.arc(lx,ly,lr,Math.PI,0); g.closePath(); const dg=g.createRadialGradient(lx,ly-lr*.3,2,lx,ly,lr); dg.addColorStop(0,'rgba(255,170,210,.9)'); dg.addColorStop(1,'rgba(190,210,255,.75)'); g.fillStyle=dg; g.fill();
+  g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=1.5; g.stroke(); g.beginPath(); g.moveTo(lx,ly-lr); g.lineTo(lx,ly); g.moveTo(lx-lr*.7,ly-lr*.7); g.quadraticCurveTo(lx,ly-lr*.2,lx+lr*.7,ly-lr*.7); g.stroke();
+  emo('🧬',lx,ly-lr*.42,lr*.6); HIT.objs.push({k:'lab',x:lx-lr-4,y:ly-lr-6,w:lr*2+8,h:lr+10}); twinkle(lx+lr*.8,ly-lr,10,1);
+  // robot garage
+  const rx=x+w*.925, rw=h*.25, rh=h*.17, ry=gy+h*.03;
+  g.fillStyle='#8fb8ef'; g.fillRect(rx-rw/2,ry-rh,rw,rh); g.fillStyle='#fff'; g.fillRect(rx-rw/2-3,ry-rh-4,rw+6,5);
+  rr(rx-rw*.3,ry-rh*.7,rw*.6,rh*.7,3); g.fillStyle='#dfe9fb'; g.fill(); emo('🤖',rx,ry-rh*.36,rh*.42);
+  HIT.objs.push({k:'robot',x:rx-rw/2-4,y:ry-rh-8,w:rw*1.3+8,h:rh+12}); twinkle(rx-rw/2,ry-rh-4,10,4);
+  // geothermal
+  if(false){ const gx=x+w*.43, gyy=gy+h*.15; rr(gx-10,gyy-12,20,12,3); g.fillStyle='#ffd3a6'; g.fill(); for(let k=0;k<3;k++){ const ph=(TT*.5+k/3)%1; circ(gx+Math.sin(ph*6)*3,gyy-14-ph*20,3+ph*4,`rgba(255,255,255,${.85*(1-ph)})`); }
+    }
+  // fixer bot
+  if(S.rob.fixer){ const fx=vx+vw*.5+Math.sin(TT*.8)*vw*.4, fy=vy+h*.1; rr(fx-6,fy-10,12,9,3); g.fillStyle='#ffd36b'; g.fill(); circ(fx-4,fy,2.2,'#4b5578'); circ(fx+4,fy,2.2,'#4b5578'); circ(fx-2,fy-6,1.2,'#333'); circ(fx+2,fy-6,1.2,'#333'); }
+  lockOverlays();
+  facMarks(x,y,w,h,gy);
+  // researcher
+  const P=bot.person; P.x=lerp(P.x,P.tx,0.02); if(Math.abs(P.tx-P.x)<.01&&Math.random()<.004) P.tx=rand(.25,.95);
+  const walking=Math.abs(P.tx-P.x)>.01; if(walking) P.face=P.tx>P.x?1:-1;
+  drawPerson(x+P.x*w,gy+h*.2,h*.0045+.35,walking,P.face);
+  drawCrateDrop(x,y,w,h,gy);
+  if(storm){ g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(x,y,w,h); }
+  const ns=storm?40:night?14:8; for(let k=0;k<ns;k++){ const s=SNOW[k]; s.y+=(storm?.012:.003)*s.s; s.x+=(storm?.01:.001); if(s.y>1) s.y=0; if(s.x>1) s.x=0; circ(x+s.x*w,y+s.y*h,s.s*1.4,'rgba(255,255,255,.9)'); }
+  if(S.mode==='sand') HIT.objs.push({k:'sky',x:x,y:y,w:w,h:h*.3});
+  if(P.sayT>TT) bubble(x+P.x*w,gy+h*.2-h*.4,P.say,w);
+}
+function drawPerson(x,y,s,walk,face){
+  g.save(); g.translate(x,y); g.scale(s*face,s);
+  const st=walk?Math.sin(TT*9)*4:0;
+  rr(-7,-2+0,6,14+st*.3,3); g.fillStyle='#4b5578'; g.fill(); rr(1,-2,6,14-st*.3,3); g.fill();
+  rr(-9,10+st*.3,9,5,2.5); g.fillStyle='#8a5a44'; g.fill(); rr(0,10-st*.3,9,5,2.5); g.fill();
+  rr(-12,-26,24,26,10); g.fillStyle='#8edcc0'; g.fill(); g.fillStyle='#fff'; g.fillRect(-12,-6,24,3);
+  rr(10,-20,8,10,3); g.fillStyle='#5b6a92'; g.fill(); rr(11,-19,6,7,2); g.fillStyle='#bfefff'; g.fill();
+  circ(0,-38,15,'#fff6ee'); circ(0,-38,12.5,'#ffe1cc'); circ(-4.5,-38,1.9,'#3f4660'); circ(5,-38,1.9,'#3f4660'); circ(-8,-33.5,2.6,'rgba(255,150,160,.55)'); circ(8.5,-33.5,2.6,'rgba(255,150,160,.55)');
+  g.beginPath(); g.arc(0,-34.5,2.2,.2,Math.PI-.2); g.strokeStyle='#3f4660'; g.lineWidth=1.2; g.stroke();
+  g.beginPath(); g.arc(0,-40,16,Math.PI*1.05,Math.PI*1.95); g.strokeStyle='#8edcc0'; g.lineWidth=5; g.stroke();
+  g.restore();
+}
+function wrapLines(t,maxw,size){ g.font=`${size}px Jua,sans-serif`; const words=t.split(' '), out=[]; let cur='';
+  for(const w of words){ const tryS=cur?cur+' '+w:w; if(g.measureText(tryS).width>maxw&&cur){ out.push(cur); cur=w; } else cur=tryS; } if(cur) out.push(cur); return out; }
+function bubble(x,y,t,w){
+  const lines=wrapLines(t,Math.min(220,w*.62),13), bw=Math.min(240,w*.66), bh=lines.length*17+12;
+  let bx=clamp(x-bw/2,6,w-bw-6), by=Math.max(4,y-bh);
+  rr(bx,by,bw,bh,12); g.fillStyle='rgba(255,255,255,.96)'; g.fill(); g.strokeStyle='rgba(91,106,146,.25)'; g.lineWidth=1.5; g.stroke();
+  g.beginPath(); g.moveTo(clamp(x,bx+12,bx+bw-12)-5,by+bh); g.lineTo(clamp(x,bx+12,bx+bw-12),by+bh+7); g.lineTo(clamp(x,bx+12,bx+bw-12)+5,by+bh); g.fillStyle='#fff'; g.fill();
+  lines.forEach((l,k)=>txt(l,bx+bw/2,by+14+k*17,13,'#3f4660'));
+}
+function say(t){ bot.person.say=t; bot.person.sayT=TT+5; }
+// ================= robots on the farm =================
+function drawBots(){
+  if(S.rob.rover){ const R=bot.rover, hr=HIT.plots[R.to>=0?R.to:0]; if(hr){ const tx=hr.x+hr.w/2, ty=hr.soilTop-4; R.sx=lerp(R.sx||tx,tx,.06); R.sy=lerp(R.sy||ty,ty,.06); }
+    const x=R.sx,y=R.sy, sc=hr&&hr.big?1.5:1; g.save(); g.translate(x,y); g.scale(sc,sc);
+    rr(-11,-12,22,12,5); g.fillStyle='#ffb98a'; g.fill(); rr(-7,-10,14,7,3); g.fillStyle='#3f4660'; g.fill(); circ(-3,-6.5,1.3,'#9ff'); circ(3,-6.5,1.3,'#9ff');
+    circ(-7,1,3.5,'#5b6a92'); circ(7,1,3.5,'#5b6a92'); g.restore(); }
+  if(S.rob.drone){ const D=bot.drone; let tx=W*.5+Math.sin(TT*.7)*W*.35, ty=H*.5+Math.sin(TT*1.1)*H*.2; const hp=HIT.plots[D.to];
+    if(D.to>=0&&hp){ tx=hp.x+hp.w/2; ty=hp.y+hp.h*.3; if(Math.abs(D.sx-tx)<4&&Math.abs(D.sy-ty)<4) D.to=-1; }
+    D.sx=lerp(D.sx||tx,tx,.05); D.sy=lerp(D.sy||ty,ty,.05)+Math.sin(TT*6)*.4;
+    const x=D.sx,y=D.sy; rr(x-8,y-4,16,8,4); g.fillStyle='#b7a6f2'; g.fill(); circ(x-3,y,1.4,'#fff'); circ(x+3,y,1.4,'#fff');
+    [-12,12].forEach(dx=>{ g.strokeStyle='#8a90b0'; g.lineWidth=1.5; g.beginPath(); g.moveTo(x+dx*.6,y-3); g.lineTo(x+dx,y-7); g.stroke(); ell(x+dx,y-8,6*Math.abs(Math.sin(TT*30)),1.5,0,'rgba(140,150,190,.7)'); }); }
+}
+// ================= floating fx =================
+function floatTxt(i,t){ const r=HIT.plots[i]; if(!r) return; FX.push({x:r.x+r.w/2,y:r.y+r.h*.4,t,life:1.4}); }
+function drawFX(dt){ for(let k=FX.length-1;k>=0;k--){ const f=FX[k]; f.life-=dt; f.y-=dt*28; if(f.life<=0){FX.splice(k,1);continue;} g.globalAlpha=clamp(f.life,0,1); txt(f.t,f.x,f.y,16,'#5b6a92'); g.globalAlpha=1; } }
+function drawCooler(cx,cy,h){ rr(cx-13,cy-15,26,15,4); g.fillStyle='#cfeefe'; g.fill(); g.strokeStyle='#8cc8ea'; g.lineWidth=1.5; g.stroke();
+  g.strokeStyle='#8cc8ea'; for(let k=0;k<3;k++){ g.beginPath(); g.moveTo(cx-8+k*8,cy-12); g.lineTo(cx-8+k*8,cy-3); g.stroke(); }
+  const a=TT*6; g.save(); g.translate(cx,cy-21); g.rotate(a); g.fillStyle='#9ad8f5'; for(let b=0;b<3;b++){ g.rotate(2.094); g.beginPath(); g.ellipse(0,-3,1.8,3.5,0,0,7); g.fill(); } g.restore(); }
+function drawTank(cx,cy,h){ rr(cx-10,cy-24,20,24,6); g.fillStyle='#9cc7f0'; g.fill(); g.strokeStyle='#6fa6dc'; g.lineWidth=1.5; g.stroke();
+  const lv=S.up.tank/UPG.tank.max; g.fillStyle='rgba(70,150,230,.55)'; g.fillRect(cx-8,cy-2-lv*18,16,lv*18); g.fillStyle='#6fa6dc'; g.fillRect(cx-12,cy-26,24,3); }
+
+</script>
+
+<script>
+let CRD=null;
+function drawCrateDrop(x,y,w,h,gy){
+  if(!S.crates.length){ CRD=null; return; }
+  if(!CRD||CRD.id!==S.crates[0]) CRD={id:S.crates[0],t0:TT,lx:clamp(bot.person.x+(bot.person.x>.6?-.14:.14),.12,.9)};
+  const t=TT-CRD.t0, fall=1.8, lx=x+CRD.lx*w, ly=gy+h*.23;
+  let cy, para=1;
+  if(t<fall){ const k=t/fall; cy=y-20+(ly-y+20)*k; } else { const b=t-fall; cy=ly-Math.abs(Math.sin(b*7))*6*Math.exp(-b*3)-(b>1.2?Math.abs(Math.sin(TT*3))*2:0); para=Math.max(0,1-b*1.5); }
+  const sw=t<fall?Math.sin(t*4)*5:0, cx=lx+sw;
+  if(para>0){ g.globalAlpha=para; const py=cy-38;
+    g.beginPath(); g.arc(cx,py,20,Math.PI,0); g.closePath(); g.fillStyle='#ff9fb2'; g.fill(); g.fillStyle='#fff'; g.beginPath(); g.moveTo(cx-7,py); g.quadraticCurveTo(cx,py-26,cx+7,py); g.fill();
+    g.strokeStyle='rgba(120,110,140,.7)'; g.lineWidth=1; g.beginPath(); g.moveTo(cx-19,py); g.lineTo(cx-8,cy-16); g.moveTo(cx+19,py); g.lineTo(cx+8,cy-16); g.moveTo(cx,py); g.lineTo(cx,cy-16); g.stroke(); g.globalAlpha=1; }
+  else ell(lx,ly+2,15,4,0,'rgba(100,110,140,.2)');
+  rr(cx-13,cy-18,26,18,3); g.fillStyle='#d9a066'; g.fill(); g.fillStyle='#b77d47'; g.fillRect(cx-13,cy-11,26,3); g.fillRect(cx-2,cy-18,4,18);
+  if(t>=fall){ emo('🌱',cx,cy-26,13); twinkle(cx+14,cy-24,12,5); }
+  HIT.objs.unshift({k:'crate',x:cx-22,y:cy-44,w:44,h:50});
+}
+</script>
+<script>
+// ================= sound =================
+let AC=null, SND=true; try{ SND=localStorage.getItem(KEY+'.snd')!=='0'; }catch(e){}
+function tone(f,d=.12,type='sine',v=.08,slide=0){ if(!SND) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(), a=AC.createGain(); o.type=type; o.frequency.value=f; if(slide) o.frequency.linearRampToValueAtTime(f+slide,AC.currentTime+d); a.gain.value=v; a.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d); o.connect(a).connect(AC.destination); o.start(); o.stop(AC.currentTime+d); }catch(e){} }
+const sfx={tap:()=>tone(660,.06,'sine',.05),plant:()=>{tone(520,.08);setTimeout(()=>tone(780,.1),70);},harvest:()=>{tone(660,.1);setTimeout(()=>tone(880,.1),80);setTimeout(()=>tone(1100,.14),160);},
+  pop:()=>tone(900,.07,'triangle',.07,-400),alarm:()=>{tone(440,.18,'triangle',.06);setTimeout(()=>tone(350,.22,'triangle',.06),200);},good:()=>{[523,659,784,1046].forEach((f,k)=>setTimeout(()=>tone(f,.15,'sine',.07),k*90));},bad:()=>{tone(300,.25,'triangle',.06,-100);}};
+
+// ================= ui state =================
+const UI={sheet:null,zone:-1,plot:-1,tab:0,title:true,lab:{sp:null,a:null,b:null},confirm:0};
+let DEMO=null;
+function toast(t,ms=1800){ const el=$('#toast'); el.textContent=t; el.hidden=false; el.style.opacity=1; clearTimeout(toast._t); toast._t=setTimeout(()=>{ el.style.opacity=0; setTimeout(()=>el.hidden=true,300); },ms); }
+let _cardToast=0;
+function unlockCard(id){ if(!CARDS[id]||META.cards[id]) return; META.cards[id]=1; META.newc[id]=1; if(FEAT('archive')&&Date.now()-_cardToast>4000){ _cardToast=Date.now(); setTimeout(()=>toast(`📚 기록실에 새 카드: ${CARDS[id].t}`,2200),1200); } }
+function sayHint(k,t,card){ if(!S||UI.title||S.hint[k]) return; S.hint[k]=1; if(UI.sheet) toast(t,2600); else say(t); if(card) unlockCard(card); }
+function hints(p,s,v){
+  if(s.wet>.2) sayHint('rot','뿌리가 갈색이 됐어요. 물이 너무 많은가 봐요.','root');
+  if(s.dry>.2) sayHint('dry','잎이 축 처졌어요. 목이 마른가 봐요.');
+  if(s.over>.2) sayHint('hot','잎 끝이 타들어 가요. 너무 더워요!');
+  if(s.under>.2) sayHint('cold','잎이 보랏빛이에요. 추워하는 것 같아요.');
+  if(s.sal>.2) sayHint('salt','물을 줘도 시들어요. 흙이 짜졌나 봐요.','salt');
+  if(s.low>.3) sayHint('low','줄기만 길쭉하고 잎이 연해요. 빛이 모자라요.','light');
+  if(p.inf) sayHint('inf','하얀 곰팡이가 피었어요. 눌러서 약을 뿌려요!');
+  if(p.bug) sayHint('bug','진딧물이에요! 벌레를 눌러 잡아요.');
+}
+// ================= sheet =================
+function openSheet(kind,title,html,tall){ UI.sheet=kind; $('#shT').textContent=title; $('#shB').innerHTML=html; $('#sheet').hidden=false; $('#sheet').classList.toggle('tall',!!tall); }
+function closeSheet(){ UI.sheet=null; UI.zone=-1; UI.plot=-1; UI.confirm=0; $('#sheet').hidden=true; }
+$('#shX').onclick=()=>{ sfx.tap(); closeSheet(); };
+function showModal(html,bind){ $('#mc').innerHTML=html; $('#modal').hidden=false; if(bind) bind($('#mc')); }
+function closeModal(){ $('#modal').hidden=true; }
+const icoSp={rice:'🌾',wheat:'🌾',corn:'🌽',potato:'🥔',bean:'🫘',sorghum:'🌾'};
+const tag=v=>`<span class="tg ${v.k}">${v.k}</span>`;
+const traitsHTML=v=>`<span class="trs"><span title="수확량">🌾${v.y}</span>${TRAITS.map(([k,ic])=>`<i class="${v[k]?'on':''}">${ic}${v[k]||''}</i>`).join('')}</span>`;
+
+// ---- zone (floor) sheet ----
+const SL=[
+  ['T','🌡️ 온도',5,40,1,v=>v+'°C'],['W','💧 물',0,100,1,v=>v+'%'],['H','💨 습도',20,100,1,v=>v+'%'],
+  ['L','💡 빛',0,100,1,v=>(v*6)+'µmol'],['R','🌈 빛색',0,100,5,v=>`적${Math.round(v/10)}:청${10-Math.round(v/10)}`],['C','🫧 CO₂',400,1500,20,v=>v+'ppm']];
+function openZone(f,plot=-1){ UI.zone=f; UI.plot=plot; UI.confirm=0; unlockCard('led'); renderZone(); sfx.tap(); }
+function zoneTitle(f){ return `${f+1}층 재배실`+(FEAT('pow')?` · 전기 ⚡${zoneCost(f).toFixed(1)} 사용`:''); }
+function renderZone(){
+  const f=UI.zone, z=S.zones[f]; let h='';
+  const i=UI.plot, p=i>=0?S.plots[i]:null;
+  if(i>=0&&!p){
+    const th=threats(), score=v=>th.reduce((a,e)=>a+(v[EVTR[e]]||0),0)*10+(S.seeds[v.id]>0?100:0)+(floorFit(v,f,i).bad.length?0:50);
+    const list=S.unl.map(V).filter(Boolean).sort((a,b)=>score(b)-score(a));
+    const thTxt=th.map(e=>`${EVT[e].ic} ${EVT[e].n}`).join(' · ');
+    h+=`<p class="note">${(i%4)+1}번 화분에 심을 씨앗을 골라요. 🌡️💧 숫자는 좋아하는 범위예요${th.length?`<br>이번 위기: ${thTxt} · <b style="color:#2f7a40">💪 표시</b> 씨앗이 잘 견뎌요`:''}</p><div class="grid" style="margin-bottom:8px">`+list.map(v=>`<button class="sd" data-seed="${v.id}" ${S.seeds[v.id]>0?'':'disabled'} ${th.some(e=>v[EVTR[e]]>=2)?'style="border-color:#8edca2;background:#f3fcf5"':''}><span class="nm">${icoSp[v.sp]} ${v.n}${tag(v)}</span>${traitsHTML(v)}${rangeHTML(v)}${compatHTML(v,f,i)}${fitHTML(v,th)}<span class="ct">씨앗 ${S.seeds[v.id]||0}개${S.seeds[v.id]>0?'':' · 수확하면 생겨요'}</span></button>`).join('')+`</div>`;
+  } else if(p){
+    const v=V(p.v);
+    h+=`<div class="pinfo"><div style="flex:1;min-width:0"><div class="nm">${icoSp[v.sp]} ${v.n}${tag(v)}</div><div class="meta">${p.dead?'시들어 버렸어요':`❤️ 건강 ${p.hp|0} · 🌱 자람 ${p.g|0}% · 속도 ${Math.round(p.rate*100)}%`} · ${traitsHTML(v)}</div></div>
+      <button class="sbtn" id="bPull">${p.dead?'치우기':UI.confirm?'정말 뽑기':'뽑기'}</button></div>`;
+  }
+  if(!(i>=0&&!p)) h+=`<p class="note" style="margin:0 2px 6px">💡 층마다 환경을 따로 맞춰요. 좋아하는 범위가 겹치지 않는 작물은 다른 층에 심어요.${f===2&&FEAT('flush')?' 3층은 바닷물이 가장 먼저 스며들어요.':''}</p>`;
+  if(FEAT('flush')&&!(i>=0&&!p)){ const a0=actual(f), salty=S.plots.slice(f*4,f*4+4).some(q=>q&&!q.dead&&diag(q,a0).some(x=>x.k==='flush'));
+    if(salty||z.salt>1.5){ const ok=(!evOn('drought')||S.up.tank>0)&&S.fund>=3; h+=`<button class="flushBig" id="bFlush2" ${ok?'':'disabled'}><span style="font-size:30px">🚿</span><span style="flex:1;text-align:left"><b>흙이 짜요! 담수 세척하기</b><br><small>염분 EC ${z.salt.toFixed(1)} → ${Math.max(0.5,z.salt-3.5).toFixed(1)} · 🪙3${ok?'':S.fund<3?' · 기금이 모자라요':' · 가뭄이라 물이 없어요'}</small></span></button>`; } }
+  h+=`<div class="ctl">`;
+  const live=[]; for(let c=0;c<4;c++){ const q=S.plots[f*4+c]; if(q&&!q.dead&&!live.includes(q.v)) live.push(q.v); }
+  if(live.length&&!(i>=0&&!p)) h+=`<div class="lgd">${live.map((id,n)=>`<span><i style="background:${PAL[n]}"></i>${V(id).n}</span>`).join('')}<span style="color:var(--ink2)">좋아하는 범위</span></div>`;
+  SL.filter(r=>FEAT(r[0])).forEach(([k,lb,mn,mx,st,fmt])=>{
+    let bands='';
+    const pos=v=>clamp((v-mn)/(mx-mn)*100,0,100);
+    if(k==='R') bands=`<div class="bd" style="left:0;right:0;background:linear-gradient(90deg,#7f9bff,#d38cff,#ff7fa6)"></div>`;
+    else if(k==='C') bands=`<div class="bd" style="left:${pos(800)}%;width:${pos(1000)-pos(800)}%;background:#9fdcb0"></div>`;
+    else live.forEach((id,n)=>{ const v=V(id), t=tol(v); let lo,hi;
+      if(k==='T'){lo=t.tLo;hi=t.tHi;} if(k==='W'){lo=t.wLo;hi=t.wHi;} if(k==='H'){lo=t.hLo;hi=t.hHi;} if(k==='L'){lo=t.L-12;hi=100;}
+      bands+=`<div class="bd" style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%;background:${PAL[n]};opacity:.85;border-radius:4px;top:${n*100/live.length}%;height:${100/live.length}%"></div>`; });
+    if(k==='W'&&evOn('drought')) bands+=`<div class="bd" style="left:${pos(waterCap())}%;right:0;border-radius:0;background:repeating-linear-gradient(45deg,#d9dde6 0 4px,#c4c9d6 4px 8px);opacity:1"></div>`;
+    const cap=k==='W'&&z.W>waterCap();
+    h+=`<div class="row ${cap?'cap':''}" data-row="${k}"><span class="lb">${lb}</span><div class="trk"><div class="bands">${bands}</div><input type="range" id="sl${k}" min="${mn}" max="${mx}" step="${st}" value="${z[k]}" aria-label="${lb}"></div><span class="val" id="v${k}">${fmt(z[k])}${cap?'↓':''}</span></div>`;
+  });
+  const canFlush=!evOn('drought')||S.up.tank>0;
+  if(FEAT('flush')) h+=`<div class="row2"><span class="lb">🧂 염분</span><span style="font-size:13px;font-family:var(--fd);flex:1">EC ${z.salt.toFixed(1)} dS/m</span><button class="sbtn" id="bFlush" ${canFlush&&z.salt>0.7&&S.fund>=3?'':'disabled'}>담수 세척 🪙3</button></div>`;
+  h+=`</div>`;
+  if(S.rob.ai) h+=`<button class="sbtn pri" id="bAI" style="width:100%;margin-top:6px">📡 AI 추천 설정</button>`;
+  openSheet('zone',zoneTitle(f),h);
+  const B=$('#shB');
+  B.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>{ plant(UI.plot,b.dataset.seed); renderZone(); if(S.mode==='scn'&&S.si===0) sayHint('ctl','층마다 작물에 맞게 온도와 물을 맞춰 줘요. 색 띠가 좋아하는 범위예요.'); });
+  SL.filter(r=>FEAT(r[0])).forEach(([k,lb,mn,mx,st,fmt])=>{ const el=B.querySelector('#sl'+k); el.oninput=()=>{ z[k]=+el.value; const cap=k==='W'&&z.W>waterCap(); B.querySelector('#v'+k).textContent=fmt(z[k])+(cap?'↓':''); B.querySelector(`[data-row="${k}"]`).classList.toggle('cap',cap); $('#shT').textContent=zoneTitle(f); if(k==='C'&&z.C>=800) unlockCard('co2'); markRows(); }; });
+  markRows();
+  const bp=B.querySelector('#bPull'); if(bp) bp.onclick=()=>{ const q=S.plots[UI.plot]; if(!q) return; if(q.dead||UI.confirm){ S.plots[UI.plot]=null; UI.confirm=0; sfx.tap(); } else UI.confirm=1; renderZone(); };
+  const bf2=B.querySelector('#bFlush2'), bf=B.querySelector('#bFlush'); const doFlush=()=>{ if(S.fund<3) return; S.fund-=3; z.salt=Math.max(0.5,z.salt-3.5); sfx.good(); FX.push({x:W/2,y:80,t:'🚿 깨끗!',life:1}); renderZone(); }; if(bf2) bf2.onclick=doFlush; if(bf) bf.onclick=doFlush;
+  const ba=B.querySelector('#bAI'); if(ba) ba.onclick=()=>{ aiSet(f); renderZone(); sfx.good(); };
+}
+function aiSet(f){ const z=S.zones[f]; const ts=[]; for(let c=0;c<4;c++){ const q=S.plots[f*4+c]; if(q&&!q.dead) ts.push(tol(V(q.v))); } if(!ts.length) return;
+  const lo=k=>Math.max(...ts.map(t=>t[k])), hi=k=>Math.min(...ts.map(t=>t[k]));
+  z.T=Math.round(clamp((lo('tLo')+hi('tHi'))/2-(evOn('heat')?Math.max(0,8-S.up.cool*3):0),5,40));
+  z.W=Math.round(clamp((lo('wLo')+Math.min(100,hi('wHi')))/2,0,waterCap()));
+  z.H=Math.round((lo('hLo')+hi('hHi'))/2); z.L=Math.round(clamp(lo('L')+5,0,100)); z.C=800;
+  const avgG=[0,1,2,3].map(c=>S.plots[f*4+c]).filter(q=>q&&!q.dead).reduce((a,q)=>a+q.g,0)/ts.length; z.R=avgG<50?30:70;
+}
+// ---- vault sheet ----
+let VC=null;
+function openVault(){ const tab=0; UI.tab=0; unlockCard('cold'); sfx.tap();
+  let h=`<canvas class="mini" id="vcv" height="110"></canvas><div style="display:flex;justify-content:space-between;font-family:var(--fd);font-size:13.5px;margin:6px 2px 8px"><span id="vTemp"></span><span>${S.vault.leaks.length?'💧 물방울을 눌러 막아요':''}</span></div>`;
+  if(tab===0){
+    h+=`<div class="list">`+S.unl.map(V).filter(Boolean).map(v=>{ const bk=S.vault.bk[v.id], n=S.seeds[v.id]||0;
+      return `<div class="it"><span class="ic">${icoSp[v.sp]}</span><div class="tx"><div class="nm">${v.n}${tag(v)}</div><div class="ds">씨앗 ${n}개 · ${traitsHTML(v)}</div>${bk!=null?`<div class="gauge" style="margin-top:4px"><i style="width:${bk}%;background:${bk>60?'#8edcc0':bk>30?'#ffd060':'#ff8a7a'}"></i></div>`:''}</div>
+      ${bk!=null?`<button class="sbtn" data-out="${v.id}">꺼내기</button>`:`<button class="sbtn pri" data-in="${v.id}" ${n>=2?'':'disabled'}>봉인 🌱2</button>`}</div>`; }).join('')+`</div>`;
+  }
+  openSheet('vault','최후의 저장고',h,true);
+  const B=$('#shB'); VC=B.querySelector('#vcv');
+  B.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{ const id=b.dataset.in; S.seeds[id]-=2; S.vault.bk[id]=100; sfx.good(); toast(`❄️ ${V(id).n} 씨앗을 봉인했어요`); openVault(0); });
+  B.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{ const id=b.dataset.out, via=S.vault.bk[id]; const n=Math.max(0,Math.round(3*via/100)); delete S.vault.bk[id]; S.seeds[id]=(S.seeds[id]||0)+n; unlockCard('syria'); sfx.tap(); toast(n?`📦 씨앗 ${n}개를 꺼냈어요`:'씨앗이 힘을 잃어 싹이 트지 않아요'); openVault(0); });
+  VC.onpointerdown=e=>{ const r=VC.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; const k=S.vault.leaks.findIndex(l=>Math.hypot((l.x-x)*r.width,(l.y-y)*r.height)<22); if(k>=0){ S.vault.leaks.splice(k,1); sfx.pop(); } };
+}
+function drawVaultMini(){
+  if(UI.sheet!=='vault'||!VC) return; const r=VC.getBoundingClientRect(); if(!r.width) return;
+  const c=VC.getContext('2d'), w=r.width, h=r.height; if(VC.width!==(w*DPR|0)){ VC.width=w*DPR|0; VC.height=h*DPR|0; }
+  c.setTransform(DPR,0,0,DPR,0,0); if(UI.tab===1){ drawFacilities(c,w,h); const el=$('#vTemp'); if(el) el.textContent=`🌡️ 저장고 ${S.vault.temp.toFixed(1)}°C · 목표 -18°C`; return; } const T=S.vault.temp, warm=clamp((T+18)/14,0,1);
+  const bg=c.createLinearGradient(0,0,0,h); bg.addColorStop(0,rgb(mixc([206,228,250],[250,226,214],warm))); bg.addColorStop(1,rgb(mixc([236,244,252],[255,240,232],warm))); c.fillStyle=bg; c.fillRect(0,0,w,h);
+  // tunnel arch + shelves
+  c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.moveTo(w*.05,h); c.lineTo(w*.05,h*.35); c.quadraticCurveTo(w*.5,-h*.15,w*.95,h*.35); c.lineTo(w*.95,h); c.fill();
+  const keys=Object.keys(S.vault.bk); let k=0;
+  for(let row=0;row<3;row++){ const y=h*(.42+row*.18); c.fillStyle='#b9c4dc'; c.fillRect(w*.12,y+12,w*.76,3);
+    for(let col=0;col<8;col++){ const x=w*.13+col*w*.095; const id=keys[k]; const box=k<keys.length; k++;
+      c.fillStyle=box?rgb(mixc([140,200,240],[200,200,200],1-S.vault.bk[id]/100)):'rgba(185,196,220,.35)'; c.beginPath(); c.roundRect?c.roundRect(x,y,w*.08,12,3):c.rect(x,y,w*.08,12); c.fill(); } }
+  // frost or drips
+  if(T<-14){ for(let j=0;j<10;j++){ c.fillStyle='rgba(255,255,255,.8)'; c.font='10px sans-serif'; c.fillText('❄',(j*53+TT*8)%w,10+(j*29)%30); } }
+  S.vault.leaks.forEach(l=>{ const x=l.x*w, y=l.y*h+Math.sin(TT*3+l.ph)*2; c.beginPath(); c.moveTo(x,y-9); c.quadraticCurveTo(x+7,y+2,x,y+6); c.quadraticCurveTo(x-7,y+2,x,y-9); c.fillStyle='#62b4ff'; c.fill(); c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.arc(x-2,y,1.6,0,7); c.fill(); });
+  const el=$('#vTemp'); if(el) el.textContent=`🌡️ 저장고 ${T.toFixed(1)}°C · 목표 -18°C`;
+}
+// ---- lab (crossbreeding) ----
+let LC=null, LAB={drag:null,done:0};
+function openLab(){ sfx.tap(); const L=UI.lab;
+  const spOK=Object.keys(SP).filter(sp=>S.unl.map(V).filter(v=>v&&v.sp===sp&&S.seeds[v.id]>0).length>=2);
+  if(!spOK.includes(L.sp)){ L.sp=spOK[0]||null; L.a=null; L.b=null; }
+  let h='';
+  h=`<button class="sbtn" id="bGene" style="width:100%;margin-bottom:8px">🧬 교배·유전자 변형·유전자 편집은 어떻게 달라요?</button>`;
+  if(!spOK.length) h+=`<p class="note">같은 작물의 서로 다른 씨앗이 두 가지 있어야 교배할 수 있어요. 씨앗 상자를 열거나 수확해서 씨앗을 모아요.</p>`;
+  else {
+    h+=`<div class="tabs">${spOK.map(sp=>`<button class="tab ${L.sp===sp?'on':''}" data-sp="${sp}">${icoSp[sp]} ${SP[sp].n}</button>`).join('')}</div>`;
+    const vs=S.unl.map(V).filter(v=>v&&v.sp===L.sp&&S.seeds[v.id]>0);
+    if(!vs.find(v=>v.id===L.a)) L.a=vs[0].id; if(!vs.find(v=>v.id===L.b)||L.b===L.a) L.b=(vs.find(v=>v.id!==L.a)||{}).id;
+    const pick2=(key,lb)=>`<div class="note" style="margin:4px 0 3px">${lb}</div><div class="grid">${vs.map(v=>`<button class="sd" data-${key}="${v.id}" style="${L[key]===v.id?'border-color:#5b6a92;background:#eef3ff':''}" ${key==='b'&&v.id===L.a||key==='a'&&v.id===L.b?'disabled':''}><span class="nm">${v.n}${tag(v)}</span>${traitsHTML(v)}</button>`).join('')}</div>`;
+    h+=pick2('a','🌼 꽃가루를 줄 씨앗')+pick2('b','🌸 씨앗을 맺을 씨앗');
+    h+=`<canvas class="mini" id="lcv" height="130" style="margin-top:8px"></canvas><p class="note" style="text-align:center;margin-top:4px">왼쪽 꽃의 노란 꽃가루를 오른쪽 꽃으로 끌어다 놓아요</p>`;
+  }
+  openSheet('lab','교배 실험실',h,true);
+  const B=$('#shB'); LC=B.querySelector('#lcv'); LAB={drag:null,done:0}; B.querySelector('#bGene').onclick=geneInfo;
+  B.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ L.sp=b.dataset.sp; L.a=L.b=null; openLab(); });
+  B.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ L.a=b.dataset.a; openLab(); });
+  B.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ L.b=b.dataset.b; openLab(); });
+  if(LC){ const pos=e=>{ const r=LC.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top,r.width,r.height]; };
+    LC.onpointerdown=e=>{ const [x,y,w,h]=pos(e); if(Math.hypot(x-w*.22,y-h*.38)<34){ LAB.drag=[x,y]; LC.setPointerCapture(e.pointerId); sfx.tap(); } };
+    LC.onpointermove=e=>{ if(LAB.drag){ const [x,y]=pos(e); LAB.drag=[x,y]; } };
+    LC.onpointerup=e=>{ if(!LAB.drag) return; const [x,y,w,h]=pos(e); LAB.drag=null; if(Math.hypot(x-w*.78,y-h*.38)<38&&L.a&&L.b){ LAB.done=1; setTimeout(()=>crossResult(cross(L.a,L.b)),500); } };
+  }
+}
+function flower(c,x,y,s,col,center){ for(let k=0;k<6;k++){ const a=k*1.047+TT*.2; c.beginPath(); c.ellipse(x+Math.cos(a)*s*.55,y+Math.sin(a)*s*.55,s*.42,s*.26,a,0,7); c.fillStyle=col; c.fill(); } c.beginPath(); c.arc(x,y,s*.3,0,7); c.fillStyle=center; c.fill(); }
+function drawLabMini(){
+  if(UI.sheet!=='lab'||!LC) return; const r=LC.getBoundingClientRect(); if(!r.width) return;
+  const c=LC.getContext('2d'), w=r.width, h=r.height; if(LC.width!==(w*DPR|0)){ LC.width=w*DPR|0; LC.height=h*DPR|0; }
+  c.setTransform(DPR,0,0,DPR,0,0); c.fillStyle='#f6f0fb'; c.fillRect(0,0,w,h);
+  [[.22,'#fff3a8'],[.78,'#ffd0e4']].forEach(([fx,col],k)=>{ c.strokeStyle='#7fcf8a'; c.lineWidth=4; c.beginPath(); c.moveTo(w*fx,h*.38); c.quadraticCurveTo(w*fx+(k?-10:10),h*.7,w*fx,h); c.stroke();
+    c.beginPath(); c.ellipse(w*fx+(k?-14:14),h*.75,14,6,k?.5:-.5,0,7); c.fillStyle='#8edc9a'; c.fill();
+    flower(c,w*fx,h*.38,34,col,k?'#ff9fb4':'#ffc93c'); });
+  const L=UI.lab; c.font='13px Jua,sans-serif'; c.textAlign='center'; c.fillStyle='#5b6a92';
+  if(L.a) c.fillText(V(L.a).n,w*.22,h*.08+6); if(L.b) c.fillText(V(L.b).n,w*.78,h*.08+6);
+  const d=LAB.drag; if(d&&!LAB.done){ for(let k=0;k<7;k++){ c.beginPath(); c.arc(d[0]+Math.cos(k+TT*4)*6,d[1]+Math.sin(k*1.7+TT*4)*6,3,0,7); c.fillStyle='#ffc93c'; c.fill(); } }
+  else if(!LAB.done){ const ph=(TT*.6)%1; c.globalAlpha=1-ph; c.beginPath(); c.arc(lerp(w*.22,w*.78,ph),h*.38-Math.sin(ph*Math.PI)*30,4,0,7); c.fillStyle='#ffc93c'; c.fill(); c.globalAlpha=1; }
+  else { for(let k=0;k<10;k++){ c.font='14px sans-serif'; c.fillText('✨',w*.78+Math.cos(k*.63)*44*((TT*2)%1),h*.38+Math.sin(k*.63)*44*((TT*2)%1)); } }
+}
+function cross(a,b){
+  const A=V(a),B=V(b); S.seeds[a]--; S.seeds[b]--; S.cn++; S.crosses++;
+  const ch={id:'x'+S.cn+'_'+(Math.random()*1e4|0),sp:A.sp,n:`${SP[A.sp].n} 교배 ${S.cn}호`,k:'교배',from:`${A.n} × ${B.n}`};
+  ch.y=clamp(Math.round((A.y+B.y)/2+rand(-.6,1.1)),1,5);
+  TRAITS.forEach(([k])=>{ const r=Math.random(); ch[k]=r<.6?Math.max(A[k],B[k]):r<.85?Math.round((A[k]+B[k])/2):Math.min(A[k],B[k]); });
+  S.cv[ch.id]=ch; S.unl.push(ch.id); S.seeds[ch.id]=2; unlockCard('cross'); sfx.good(); return ch;
+}
+function crossResult(ch){ showModal(`<div class="big">🌸</div><h2>${ch.n}</h2><p class="note" style="margin:0">${ch.from}</p><p>${traitsHTML(ch)}</p><p>씨앗 2개를 얻었어요.</p><div class="btns"><button class="sbtn pri" id="mOk">좋아요</button></div>`,m=>m.querySelector('#mOk').onclick=()=>{ closeModal(); openLab(); }); }
+// ---- robots ----
+function openRobots(){ sfx.tap(); let h=`<div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px">${Object.keys(ROBOT).filter(k=>FEAT('rob_'+k)).map(k=>{ const on=S.rob[k]; return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:14px;border:2px ${on?'solid #8edca2':'dashed #c9d2e2'};background:${on?'#effbf2':'#f6f8fb'}"><span style="font-size:28px;${on?'':'filter:grayscale(1);opacity:.4'}">${ROBOT[k].ic}</span><span style="font-family:var(--fd);font-size:12px;text-align:center;line-height:1.2">${ROBOT[k].n.replace('AI 기후 도우미','AI 도우미')}</span><span style="font-size:11.5px;color:${on?'#2f7a40':'var(--ink2)'}">${on?(isGift('rob',k)?'🎁 일하는 중':'✓ 일하는 중'):'없음'}</span></div>`; }).join('')}</div><div class="list">`;
+  for(const k in ROBOT){ if(!FEAT('rob_'+k)) continue; const r=ROBOT[k], has=S.rob[k]; h+=`<div class="it"><span class="ic">${r.ic}</span><div class="tx"><div class="nm">${r.n}${isGift('rob',k)?' <span class="tg" style="background:#ffeef6;color:#b0306a">🎁 선물</span>':''}${k==='drone'&&!has&&needDrone()?' <span class="tg" style="background:#ffe1d6;color:#c0442a">지금 필요해요</span>':''}</div><div class="ds">${r.ds}</div></div>${has?`<span class="sbtn" style="border:0;background:#e3f6ea">일하는 중</span>`:`<button class="sbtn pri" data-r="${k}" ${S.fund>=r.cost?'':'disabled'}>🪙${r.cost}</button>`}</div>`; }
+  h+=`</div>`; openSheet('robot','로봇 차고',h);
+  $('#shB').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const k=b.dataset.r; S.fund-=ROBOT[k].cost; S.rob[k]=1; sfx.good(); openRobots(); });
+}
+// ---- archive ----
+function openArchive(){ sfx.tap(); const got=CARD_ORDER.filter(k=>META.cards[k]).length;
+  let h=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(100px,1fr))">`+CARD_ORDER.map(k=>{ const c=CARDS[k], on=META.cards[k];
+    return `<button class="sd" data-c="${k}" ${on?'':'disabled'} style="align-items:center;text-align:center;position:relative"><span style="font-size:24px">${on?c.ic:'🔒'}</span><span class="nm" style="font-size:13px">${on?c.t:'???'}</span>${META.newc[k]?'<span style="position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff8aa6"></span>':''}</button>`; }).join('')+`</div>`;
+  openSheet('archive',`저장고 기록실 · ${got}/${CARD_ORDER.length}`,h,true);
+  $('#shB').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ const k=b.dataset.c, c=CARDS[k]; delete META.newc[k]; save();
+    showModal(`<div class="big">${c.ic}</div><h2>${c.t}</h2><p class="arc">${c.x}</p><div class="btns"><button class="sbtn pri" id="mOk">닫기</button></div>`,m=>m.querySelector('#mOk').onclick=()=>{ closeModal(); if(UI.sheet==='archive') openArchive(); }); });
+}
+// ---- sandbox weather lab ----
+function openEvents(){ sfx.tap(); const lv=evfLevel();
+  let h=`<div style="font-family:var(--fd);font-size:15px;margin:0 2px 4px">🎲 저절로 오는 재난</div><div class="tabs">${EVF.map(([n],i)=>`<button class="tab ${i===lv?'on':''}" data-f="${i}">${n}</button>`).join('')}</div>
+  <p class="note" style="margin:0 2px 10px">${lv?`재난이 ${EVF[lv][1][0]}~${EVF[lv][1][1]}일마다 찾아와요.`:'재난이 저절로 오지 않아요.'}</p>
+  <div style="font-family:var(--fd);font-size:15px;margin:0 2px 4px">⚡ 지금 바로 일으키기</div><div class="list">`;
+  for(const k in EVT){ const e=EVT[k], on=evOn(k); h+=`<div class="it"><span class="ic">${e.ic}</span><div class="tx"><div class="nm">${e.n}</div><div class="ds">${e.tip}</div></div><button class="sbtn pri" data-e="${k}" ${on?'disabled':''}>${on?'진행 중':'일으키기'}</button></div>`; }
+  h+=`</div>`;
+  openSheet('events','날씨 실험',h);
+  $('#shB').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ startEvent({t:b.dataset.e,dur:EVT[b.dataset.e].dur}); openEvents(); });
+  $('#shB').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S.evf=+b.dataset.f; S.autoEv=S.evf>0; if(S.evf){ const [a]=EVF[S.evf][1]; S.nextAuto=Math.min(S.nextAuto||1e9,S.day+a); } openEvents(); });
+}
+// ---- crates ----
+function openCrate(){ const id=S.crates.shift(); if(!id) return; const v=V(id); S.unl.push(id); S.seeds[id]=(S.seeds[id]||0)+4; sfx.good(); unlockCard(id);
+  showModal(`<div class="big">📦</div><h2>${v.n}${tag(v)}</h2><p class="note" style="margin:0">${v.from}에서 온 씨앗 4개</p><p>${traitsHTML(v)}</p><p style="font-size:13.5px;color:var(--ink2)">${v.k==='개량'?'수확량이 많지만 환경 변화에 약해요.':'수확량은 적지만 거친 환경을 잘 견뎌요.'}</p><div class="btns"><button class="sbtn pri" id="mOk">받기</button></div>`,m=>m.querySelector('#mOk').onclick=closeModal); }
+</script>
+<script>
+// ================= level-up progression =================
+// scenario index at which each feature first opens; sandbox has everything
+const UNLOCK={tank:2,cool:3,floor2:1,floor3:2,H:1,L:1,R:3,C:3,div:1,archive:1,vault:2,crate:2,flush:2,energy:3,pow:3,robot:3,rob_rover:3,rob_drone:3,rob_ai:3,rob_fixer:4,lab:4};
+function FEAT(k){ if(!S||S.mode!=='scn') return true; return UNLOCK[k]==null||S.si>=UNLOCK[k]; }
+function floorOpen(f){ return f===0||(f===1&&FEAT('floor2'))||(f===2&&FEAT('floor3')); }
+const NEWS=[
+  ['🏗️ 1층 재배실','🌡️ 온도 · 💧 물 조절','🌱 개량 씨앗 3종'],
+  ['🏗️ 2층 재배실','💨 습도 · 💡 빛 조절','🧬 다양성','📚 저장고 기록실'],
+  ['❄️ 최후의 저장고 (씨앗 봉인)','🛢️ 빗물 저장탱크','📦 세계에서 오는 씨앗 상자','🏗️ 3층 재배실','🧂 담수 세척'],
+  ['🤖 로봇 차고','🧊 냉각기','🌈 빛색 · 🫧 CO₂ 조절','⚡ 발전소 (태양광 · 풍력 · 지열)','⚡ 전력 표시','🌌 극야'],
+  ['🔧 수리봇','💧 저장고 누수 막기','🌸 교배 실험실'],
+];
+const LOCKNAME={vault:'저장고',lab:'교배 실험실',archive:'기록실',robot:'로봇 차고',energy:'발전소'};
+function lockedToast(k){ const lv=UNLOCK[k]; toast(`🔒 ${LOCKNAME[k]||''} · ${lv+1}단계에서 열려요`); sfx.tap(); }
+function drawLockedFloor(f,x,y,w,h){
+  g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip();
+  g.fillStyle='#eef1f6'; g.fillRect(x,y,w,h);
+  g.globalAlpha=.5; for(let k=-h;k<w;k+=26){ g.beginPath(); g.moveTo(x+k,y+h); g.lineTo(x+k+h,y); g.lineTo(x+k+h+13,y); g.lineTo(x+k+13,y+h); g.fillStyle='#ffe7a8'; g.fill(); } g.globalAlpha=1;
+  g.strokeStyle='rgba(150,160,185,.6)'; g.lineWidth=3; for(let k=0;k<4;k++){ const xx=x+w*(.1+k*.27); g.beginPath(); g.moveTo(xx,y); g.lineTo(xx,y+h); g.stroke(); }
+  g.beginPath(); g.moveTo(x,y+h*.5); g.lineTo(x+w,y+h*.5); g.stroke();
+  rr(x+w/2-110,y+h/2-20,220,40,20); g.fillStyle='rgba(255,255,255,.95)'; g.fill();
+  emo('🏗️',x+w/2-82,y+h/2,20); txt(`${f+1}층 · ${UNLOCK[f===1?'floor2':'floor3']+1}단계에서 열려요`,x+w/2+12,y+h/2,14,'#5b6a92');
+  g.restore(); HIT.locked=HIT.locked||[]; HIT.locked[f]={x,y,w,h};
+}
+function needDrone(){ if(!S||!FEAT('rob_drone')||S.rob.drone) return false; const bugs=S.plots.filter(p=>p&&!p.dead&&p.bug).length; return bugs>=3||evOn('pests')||S.evq.some(e=>e.t==='pests'&&e.at-S.day<2.2); }
+function lockOverlays(){
+  const ro=HIT.objs.find(o=>o.k==='robot'); if(ro&&needDrone()&&FEAT('robot')){ const pul=.5+.5*Math.sin(TT*5); g.strokeStyle=`rgba(240,96,60,${.5+.5*pul})`; g.lineWidth=3; rr(ro.x-2,ro.y,ro.w+4,ro.h+4,12); g.stroke();
+    const bw=74, bx=Math.min(W-bw-4,ro.x+ro.w/2-bw/2), by=ro.y-26; rr(bx,by,bw,22,11); g.fillStyle='#fff'; g.fill(); g.strokeStyle='#ff9f80'; g.lineWidth=2; g.stroke(); txt('🛸 드론 필요',bx+bw/2,by+11.5,12,'#c0442a'); }
+  for(const o of HIT.objs){ if(!LOCKNAME[o.k]||FEAT(o.k)) continue; o.locked=1; if(o.k==='energy') continue;
+    rr(o.x+2,o.y+4,o.w-4,o.h-6,10); g.fillStyle='rgba(240,244,252,.72)'; g.fill(); emo('🔒',o.x+o.w/2,o.y+o.h*.55,Math.min(20,o.h*.4)); }
+}
+// ================= level-up gifts =================
+function adaptModal(v,nv,tr){ const T=TRAITS.find(t=>t[0]===tr), why={heat:'더위',dry:'가뭄',salt:'짠 흙',dis:'병'}[tr];
+  if(!$('#modal').hidden){ toast(`🏅 새 적응 씨앗: ${nv.n}`,2600); return; } sfx.good();
+  showModal(`<div class="big">🏅</div><h2>새 적응 씨앗이 생겼어요!</h2><p>${why}을 견디고 살아남은 <b>${v.n}</b>에서 더 강한 씨앗이 나왔어요.</p>
+    <div class="it" style="flex-direction:column;gap:4px"><div class="nm">${icoSp[nv.sp]} ${nv.n}${tag(nv)}</div><div style="font-family:var(--fd);font-size:16px">${T[1]} ${T[2]} 견디는 힘 ${v[tr]} → <b style="color:#2f7a40">${nv[tr]}</b></div>${traitsHTML(nv)}</div>
+    <p class="note" style="margin:0">씨앗 1개를 얻었어요. 씨앗 고르기 화면에서 '적응' 표시로 찾을 수 있어요.</p><div class="btns"><button class="sbtn pri" id="mOk">좋아요</button></div>`,m=>m.querySelector('#mOk').onclick=closeModal); }
+const GIFTS={2:[['up','tank','가뭄에도 물을 조금 더 줄 수 있어요']],
+  3:[['rob','drone','해충 떼가 오면 벌레를 저절로 잡아요'],['up','cool','폭염 때 온실이 덜 뜨거워져요'],['en','geo','눈폭풍에도 멈추지 않는 전기를 만들어요'],['en','wind','해가 없는 극야에도 바람으로 전기를 만들어요']],
+  4:[['rob','fixer','저장고에 새는 물을 저절로 막아요'],['rob','rover','익은 작물을 저절로 거둬 줘요'],['rob','ai','층 제어판에 📡 AI 추천 버튼이 생겨요']]};
+const giftInfo=([t,k,why])=>({...(t==='rob'?ROBOT:t==='up'?UPG:ENERGY)[k],why});
+const isGift=(t,k)=>S&&S.mode==='scn'&&(GIFTS[S.si]||[]).some(g=>g[0]===t&&g[1]===k);
+function giftChips(i){ const gs=GIFTS[i]; return gs?`<div style="font-family:var(--fd);font-size:14px">🎁 레벨업 선물</div><div class="news">${gs.map(g=>{ const x=giftInfo(g); return `<span style="background:#ffeef6;border-color:#ffc2dc">${x.ic} ${x.n}</span>`; }).join('')}</div>`:''; }
+function showGift(i,then){ const gs=GIFTS[i]; if(!gs){ then&&then(); return; } sfx.good();
+  showModal(`<div class="big">🎁</div><h2>레벨업 선물이 왔어요!</h2><p class="note" style="margin:0">이번 미션에 꼭 필요한 설비예요. 벌써 설치해 두었어요.</p><div class="list">${gs.map(g=>{ const x=giftInfo(g); return `<div class="it" style="text-align:left"><span class="ic">${x.ic}</span><div class="tx"><div class="nm">${x.n}</div><div class="ds">${x.why}</div></div></div>`; }).join('')}</div><div class="btns"><button class="sbtn pri" id="mOk">받았어요</button></div>`,
+    m=>m.querySelector('#mOk').onclick=()=>{ closeModal(); then&&then(); }); }
+// ================= facility yard (vault energy tab) =================
+function drawFacilities(c,w,h){
+  const sp=SUP||supply(), night=polarNight(), storm=evOn('storm');
+  const bg=c.createLinearGradient(0,0,0,h); bg.addColorStop(0,night?'#3a4688':'#cfe8fb'); bg.addColorStop(1,night?'#7d88c8':'#f2f8fd'); c.fillStyle=bg; c.fillRect(0,0,w,h);
+  c.fillStyle='#fff'; c.fillRect(0,h*.78,w,h*.22);
+  const items=[['⛽','연료',1,1,sp.diesel,'en'],['☀️','태양광',S.en.solar,ENERGY.solar.max,sp.solar,'en'],['🌬️','풍력',S.en.wind,ENERGY.wind.max,sp.wind,'en'],['♨️','지열',S.en.geo,ENERGY.geo.max,sp.geo,'en'],['🧊','냉각기',S.up.cool,UPG.cool.max,null,'up'],['🛢️','물탱크',S.up.tank,UPG.tank.max,null,'up']]
+    .filter(it=>it[5]!=='en'||FEAT('energy')||it[1]==='연료'||it[1]==='태양광');
+  const n=items.length, cw=w/n;
+  items.forEach(([ic,nm,lv,mx,out],k)=>{ const x=k*cw+cw/2, on=lv>0, y=h*.44+(on?Math.sin(TT*2+k)*1.5:0);
+    c.beginPath(); c.roundRect?c.roundRect(x-cw*.42,h*.1,cw*.84,h*.82,12):c.rect(x-cw*.42,h*.1,cw*.84,h*.82);
+    c.fillStyle=on?'rgba(255,255,255,.9)':'rgba(255,255,255,.35)'; c.fill(); c.setLineDash(on?[]:[4,3]); c.strokeStyle=on?'#8edca2':'rgba(140,150,180,.6)'; c.lineWidth=2; c.stroke(); c.setLineDash([]);
+    c.globalAlpha=on?1:.35; c.font=`${Math.min(30,cw*.5)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.textAlign='center'; c.textBaseline='middle'; c.fillText(ic,x,y); c.globalAlpha=1;
+    c.font='12px Jua,sans-serif'; c.fillStyle='#3f4660'; c.fillText(nm,x,h*.2);
+    c.font='11px Jua,sans-serif';
+    if(on){ const lb=mx>1?`Lv.${lv}`:'설치됨'; const tw=c.measureText(lb).width+10; c.beginPath(); c.roundRect?c.roundRect(x-tw/2,h*.62,tw,15,7):c.rect(x-tw/2,h*.62,tw,15); c.fillStyle='#5b6a92'; c.fill(); c.fillStyle='#fff'; c.fillText(lb,x,h*.62+8); }
+    else { c.fillStyle='#7b8199'; c.fillText('미설치',x,h*.62+8); }
+    if(out!=null&&on){ c.fillStyle=out>0?'#2f7a40':'#c0442a'; c.fillText(out>0?`⚡${out.toFixed(0)}`:'멈춤',x,h*.82); }
+  });
+}
+// ================= crisis fit for seeds =================
+const EVTR={drought:'dry',salt:'salt',fungus:'dis',pests:'dis',heat:'heat'};
+function threats(){ if(!S) return []; const t=[]; [...S.act,...S.evq].forEach(e=>{ if(EVTR[e.t]&&!t.includes(e.t)) t.push(e.t); }); return t; }
+function fitHTML(v,th){ const out=[]; th.forEach(e=>{ const k=EVTR[e], n=v[k]||0; const nm=EVT[e].n.replace('신종 ','').replace('토양 ','');
+  if(n>=2) out.push(`<span style="font-family:var(--fd);font-size:12px;color:#2f7a40">💪 ${nm}에 강해요</span>`);
+  else if(n===0) out.push(`<span style="font-size:12px;color:#c0603f">⚠️ ${nm}에 약해요</span>`); });
+  return out.join(''); }
+// ================= floor compatibility (before planting) =================
+const RANGEK=[['T','온도',t=>[t.tLo,t.tHi]],['W','물',t=>[t.wLo,Math.min(100,t.wHi)]],['H','습도',t=>[t.hLo,t.hHi]]];
+function floorFit(v,f,skip){ const ts=[]; for(let c=0;c<4;c++){ const i=f*4+c; if(i===skip) continue; const q=S.plots[i]; if(q&&!q.dead) ts.push(tol(V(q.v))); }
+  const mine=tol(v), bad=[]; RANGEK.forEach(([k,nm,r])=>{ if(k==='H'&&!FEAT('H')) return; const rs=[...ts,mine].map(r); if(Math.max(...rs.map(x=>x[0]))>Math.min(...rs.map(x=>x[1]))) bad.push(nm); });
+  return {n:ts.length,bad}; }
+function bestFloor(v,f){ for(let k=0;k<3;k++){ if(k===f||!floorOpen(k)) continue; const r=floorFit(v,k,-1); if(!r.bad.length&&S.plots.slice(k*4,k*4+4).some(q=>!q||q.dead)) return k; } return -1; }
+function rangeHTML(v){ const t=tol(v); return `<span style="font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums">🌡️${Math.round(t.tLo)}~${Math.round(t.tHi)}° 💧${Math.max(0,Math.round(t.wLo))}~${Math.min(100,t.wHi)}%</span>`; }
+function compatHTML(v,f,i){ const r=floorFit(v,f,i);
+  if(!r.n) return `<span style="font-size:12px;color:#3f6fb0">🆕 빈 층이라 이 씨앗에 맞추면 돼요</span>`;
+  if(!r.bad.length) return `<span style="font-family:var(--fd);font-size:12px;color:#2f7a40">✅ 이 층 작물과 잘 맞아요</span>`;
+  const b=bestFloor(v,f); return `<span style="font-family:var(--fd);font-size:12px;color:#c0442a">❌ ${r.bad.join('·')}가 안 맞아요${b>=0?` · 👉 ${b+1}층 추천`:''}</span>`; }
+// ================= plant diagnosis =================
+const PAL=['#4f8dff','#ff8a3d','#a35cff','#1fb87a'];
+const FIXLB={T:'🌡️ 온도',W:'💧 물',H:'💨 습도',L:'💡 빛',flush:'🧂 담수 세척 누르기'};
+function diag(p,a){
+  if(!p||p.dead) return [];
+  const s=stress(V(p.v),a), o=[];
+  if(p.inf) o.push({ic:'🍄',t:'곰팡이',fix:'눌러서 약 뿌리기',sev:5});
+  if(p.bug) o.push({ic:'🐛',t:'벌레',fix:'벌레 눌러 잡기',sev:4});
+  const add=(v,ic,t,k,d)=>{ if(v>.02) o.push({ic,t,k,d,sev:v,fix:FIXLB[k]+(k==='flush'?'':d>0?' ▲ 올리기':' ▼ 내리기')}); };
+  add(s.over,'🥵','더워요','T',-1); add(s.under,'🥶','추워요','T',1); add(s.dry,'🏜️','목말라요','W',1); add(s.wet,'🫧','물이 많아요','W',-1);
+  add(s.sal,'🧂','흙이 짜요','flush',0); add(s.low,'🌑','빛이 부족해요','L',1); add(s.humid,'💦','너무 습해요','H',-1); add(s.aird,'🌵','공기가 말라요','H',1);
+  if(evOn('drought')){ const w=o.find(x=>x.k==='W'&&x.d>0); if(w&&S.zones[0]&&a.W>=waterCap()-.5) w.fix='가뭄이라 물이 모자라요'; }
+  if(evOn('heat')){ const h=o.find(x=>x.k==='T'&&x.d<0); if(h) h.fix='🌡️ 온도 ▼ 더 내리기'; }
+  if(EF<.97){ const l=o.find(x=>x.k==='L'); if(l){ l.ic='⚡'; l.t='전기가 모자라 빛이 부족해요'; l.s='전기 부족'; l.k='power'; l.fix=FEAT('energy')?'발전소 레벨업 · 다른 층 빛 낮추기':'다른 층 빛·온도 낮추기'; } }
+  return o.sort((x,y)=>y.sev-x.sev);
+}
+function plotBadge(p,i,a,x,y,w,big,soilTop){
+  const d=diag(p,a), top=d[0];
+  if(!big){ if(top){ const label=`${top.ic} ${top.s||top.t}`; let fs=13; g.font=`${fs}px Jua,sans-serif`; while(g.measureText(label).width>w-14&&fs>9){ fs-=.5; g.font=`${fs}px Jua,sans-serif`; }
+      const tw=Math.min(w-4,g.measureText(label).width+14), bx=x+w/2-tw/2, by=y+3, pul=.5+.5*Math.sin(TT*5);
+      rr(bx,by,tw,22,11); g.fillStyle='rgba(255,255,255,.97)'; g.fill(); g.strokeStyle=`rgba(240,96,60,${.55+.45*pul})`; g.lineWidth=2.2; g.stroke();
+      txt(label,x+w/2,by+11.5,fs,'#c0442a'); } return; }
+  const n=S.plots.slice((i/4|0)*4,(i/4|0)*4+4).filter(q=>q&&!q.dead).map(q=>q.v).filter((v,k,ar)=>ar.indexOf(v)===k).indexOf(p.v);
+  if(n>=0){ rr(x+5,soilTop+5,14,14,4); g.fillStyle=PAL[n]; g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke(); }
+  const by=y+66, bw=w-6, bx=x+3;
+  if(p.g>=100){ rr(bx,by,bw,24,12); g.fillStyle='rgba(255,247,200,.95)'; g.fill(); txt('✦ 눌러서 수확',bx+bw/2,by+12,12,'#8a6d10'); return; }
+  if(!top){ rr(bx,by,bw,24,12); g.fillStyle='rgba(225,247,232,.92)'; g.fill(); txt('😊 좋아요',bx+bw/2,by+12,12,'#2f7a40'); return; }
+  rr(bx,by,bw,40,12); g.fillStyle='rgba(255,255,255,.96)'; g.fill(); g.strokeStyle='#ff9f80'; g.lineWidth=1.5; g.stroke();
+  txt(`${top.ic} ${top.t}`,bx+bw/2,by+12,12.5,'#c0503a');
+  const fs=Math.min(11.5,bw/ (top.fix.length*.62)); txt(top.fix,bx+bw/2,by+28,fs,'#4a5478');
+}
+function topProblem(){
+  let best=null;
+  for(let i=0;i<12;i++){ const p=S.plots[i]; if(!p||p.dead||!floorOpen(i/4|0)) continue; const d=diag(p,actual(i/4|0))[0]; if(d&&(!best||d.sev>best.d.sev)) best={i,d}; }
+  return best;
+}
+function todoText(b){ const f=(b.i/4|0)+1, d=b.d;
+  if(!d.k) return `⚠️ ${f}층 ${b.i%4+1}번 ${d.ic} ${d.t} → 화분을 ${d.ic==='🐛'?'눌러 벌레 잡기':'눌러 약 뿌리기'}`;
+  if(d.k==='power') return `⚠️ ${f}층 ⚡ 전기가 모자라 빛이 부족해요 → ${FEAT('energy')?'밖에 있는 발전소(☀️🌬️♨️)를 눌러 레벨업하거나, ':''}다른 층의 빛·온도를 낮춰 전기를 아껴요`;
+  return `⚠️ ${f}층 ${d.ic} ${d.t} → ${f}층 제어판에서 ${d.fix}`; }
+function energyPreview(t,k){ computeEnergy(); const b={sup:SUP.total,ef:EF}; const o=(t==='en'?S.en:S.up); o[k]++; computeEnergy(); const a={sup:SUP.total,ef:EF}; o[k]--; computeEnergy(); return {b,a}; }
+function upgradeModal(t,k,b,a){ const e=(t==='en'?ENERGY:UPG)[k], lv=(t==='en'?S.en:S.up)[k]; let lines='';
+  if(t==='en') lines=`<div style="font-family:var(--fd);font-size:16px">⚡ 전기 생산 ${b.sup.toFixed(0)} → <b style="color:#2f7a40">${a.sup.toFixed(0)}</b></div><div style="font-family:var(--fd);font-size:15px">💡 농장 조명·난방 ${Math.round(b.ef*100)}% → <b style="color:#2f7a40">${Math.round(a.ef*100)}%</b></div>${a.ef>=1&&b.ef<1?'<p class="note" style="margin:0">이제 전기가 넉넉해서 모든 층이 제 밝기를 내요!</p>':b.ef>=1?'<p class="note" style="margin:0">지금은 전기가 넉넉해요. 극야나 눈폭풍처럼 다른 발전소가 멈출 때 든든해요.</p>':''}`;
+  else lines=`<div style="font-family:var(--fd);font-size:16px">${upEffect(k,lv-1)} → <b style="color:#2f7a40">${upEffect(k,lv)}</b></div>`;
+  showModal(`<div class="big">${e.ic}</div><h2>${e.n} Lv.${lv}</h2>${lines}<div class="btns"><button class="sbtn pri" id="mOk">좋아요</button></div>`,m=>m.querySelector('#mOk').onclick=()=>{ closeModal(); openFac(k); }); }
+function upEffect(k,lv){ return k==='cool'?`폭염 때 온실 +${Math.max(0,8-lv*3)}°C`:`가뭄 때 물 최대 ${32+lv*10}%`; }
+function enOut(k,lv){ return k==='solar'?lv*7:k==='wind'?lv*5:lv*6; }
+function markRows(){
+  if(UI.sheet!=='zone'||UI.zone<0) return; const f=UI.zone, a=actual(f), need={}; let salt=false;
+  for(let c=0;c<4;c++){ const p=S.plots[f*4+c]; diag(p,a).forEach(x=>{ if(x.k==='flush') salt=true; else if(x.k) need[x.k]=(need[x.k]||0)+x.d*x.sev; }); }
+  document.querySelectorAll('#shB .row[data-row]').forEach(r=>{ const k=r.dataset.row, v=need[k]||0; r.classList.toggle('up',v>0); r.classList.toggle('down',v<0); });
+  const fb=$('#bFlush'); if(fb) fb.classList.toggle('need',salt);
+}
+// ================= tutorial =================
+let TUT=null;
+const AR=()=>$('#app').getBoundingClientRect();
+function atEl(sel){ const e=typeof sel==='string'?document.querySelector(sel):sel; if(!e||e.hidden||!e.offsetParent&&e!==document.body) return null; const r=e.getBoundingClientRect(), a=AR(); if(!r.width) return null; return {x:r.left-a.left,y:r.top-a.top,w:r.width,h:r.height}; }
+function atCv(o){ if(!o) return null; const r=cv.getBoundingClientRect(), a=AR(); return {x:o.x+r.left-a.left,y:o.y+r.top-a.top,w:o.w,h:o.h}; }
+const atPlot=i=>atCv(HIT.plots[i]), atPanel=f=>atCv(HIT.panels[f]), atObj=k=>atCv(HIT.objs.find(o=>o.k===k));
+const atFloor=f=>{ const a=HIT.panels[f], b=HIT.plots[f*4+3]; return a&&b?atCv({x:a.x,y:a.y,w:b.x+b.w-a.x,h:a.h}):null; };
+const atView=()=>UI.sheet==='zone'?atCv({x:4,y:4,w:W-8,h:HIT.view-8}):null;
+const zoneOpen=()=>UI.sheet==='zone';
+const TUTS=[
+ [ {at:()=>atEl('#goal'),t:'🎯 이번 단계의 목표예요. 3번 수확하면 성공이에요!'},
+   {at:()=>atEl('#pDay'),t:'📅 날짜예요. 날짜 제한은 없으니 천천히 해 보세요. 빨리 끝낼수록 ⭐을 더 받아요. ☀️는 해가 지지 않는 백야라는 뜻이에요.'},
+   {at:()=>atEl('#pFund'),t:'🪙 기금이에요. 수확하면 늘어나고, 설비를 짓거나 약을 뿌릴 때 써요.'},
+   {at:()=>atEl('#spd'),t:'시간 버튼이에요. ⏸ 멈춤, ▶ 보통, ⏩ 빠르게예요.'},
+   {at:()=>atFloor(0),t:'🏗️ 여기가 1층 재배실이에요. 위층은 단계를 깨면 하나씩 지어져요.'},
+   {at:()=>atPlot(1),t:'빈 화분을 눌러 보세요.',until:()=>zoneOpen()||S.plots.some(p=>p)},
+   {at:()=>atEl('#shB .grid'),t:'씨앗 카드예요. 🌾는 수확량, 🔥🏜️🧂🛡️는 더위·가뭄·소금·병을 견디는 힘이에요. 숫자가 클수록 세요.',skip:()=>!zoneOpen()||S.plots.some(p=>p)},
+   {at:()=>atEl('#shB .grid'),t:'심을 씨앗을 하나 골라요.',until:()=>S.plots.some(p=>p)},
+   {at:()=>atEl('[data-row="T"]'),t:'🌡️ 온도 조절이에요. 노란 띠가 심은 작물이 좋아하는 범위예요. 손잡이를 띠 안으로 옮겨 주세요.',skip:()=>!zoneOpen()},
+   {at:()=>atEl('[data-row="W"]'),t:'💧 물 조절이에요. 고쳐야 할 조절에는 ▲(올리기)나 ▼(내리기)가 붙어요. 여러 작물을 심으면 색깔 띠가 겹치는 곳을 찾아요.',skip:()=>!zoneOpen()},
+   {at:()=>atView(),t:'작물 위 말풍선이 지금 무엇이 문제인지, 무엇을 바꾸면 되는지 알려 줘요. 화분 아래 ❤️ 막대는 건강, 🌱 막대는 자란 정도예요.',skip:()=>!zoneOpen()},
+   {at:()=>atEl('#shX'),t:'✕를 눌러 농장으로 돌아가요.',until:()=>!UI.sheet,skip:()=>!UI.sheet},
+   {at:()=>atPanel(0),t:'층 왼쪽의 제어판이에요. 눌러도 환경을 바꿀 수 있어요. 불빛 세 개는 온도·물·흙 상태예요. 초록이면 좋아요.'},
+   {at:()=>atFloor(0),t:'나머지 화분도 채워 보세요. 다 자라면 ✦가 반짝여요. 그때 눌러서 수확해요!'} ],
+ [ {at:()=>atFloor(1),t:'🏗️ 2층 재배실이 생겼어요! 층마다 환경을 따로 맞출 수 있어요.'},
+   {at:()=>atPanel(0),t:'제어판에 💨 습도와 💡 빛 조절이 새로 생겼어요. 습도가 높으면 곰팡이가 잘 퍼져요.'},
+   {at:()=>atEl('#pDiv'),t:'🧬 다양성이에요. 지금 키우는 서로 다른 품종의 수예요. 많을수록 병에 강해요.'},
+   {at:()=>atPlot(1),t:'곧 곰팡이병이 와요. 병은 같은 작물끼리 붙어 있으면 옆으로 옮아요. 작물을 누르고 뽑기로 다른 품종으로 바꿀 수 있어요.'},
+   {at:()=>atEl('#goal'),t:'이번 목표에는 🌱 개량 밀이 아닌 다른 품종 수확이 들어 있어요. 에머밀, 앉은뱅이밀, 감자를 섞어 길러야 성공해요.'},
+   {at:()=>atFloor(1),t:'하얀 곰팡이가 핀 작물을 누르면 🪙3으로 약을 뿌려요. 초록 벌레는 눌러서 잡아요.'},
+   {at:()=>atEl('#arc'),t:'📚 기록실이 열렸어요. 플레이하며 모은 진짜 씨앗 이야기 카드를 볼 수 있어요. 새 카드가 생기면 반짝여요.'} ],
+ [    {at:()=>atObj('vault'),t:'❄️ 최후의 저장고 문이 열렸어요! 씨앗이 2개 모이면 봉인해서 지킬 수 있어요.'},
+   {at:()=>atObj('fac_tank'),t:'🎁 선물로 받은 🛢️ 빗물 저장탱크는 밖에 따로 있어요. 눌러서 레벨업하면 가뭄에도 물을 더 줄 수 있어요. 🪙기금이 모이면 설비가 반짝반짝 빛나요.'},
+   {at:()=>atObj('crate')||atObj('vault'),t:'세계 곳곳에서 씨앗 상자가 하늘에서 배달돼요. 떨어진 상자를 눌러 열어요.',until:()=>S.unl.includes('sor_af')&&$('#modal').hidden},
+   {t:'개량 씨앗은 수확이 많지만 약해요. 토종·야생 씨앗은 적게 나와도 거친 환경을 잘 견뎌요.'},
+   {at:()=>atPanel(0),t:'가뭄이 오면 💧 물 막대에 회색 빗금이 생겨요. 그 이상은 물을 줄 수 없어요.'},
+   {at:()=>atFloor(2),t:'🏗️ 3층 재배실도 생겼어요! 이제 화분이 12개예요. 가뭄 다음엔 바닷물이 와요.'},
+   {at:()=>atPanel(2),t:'바닷물은 아래층부터 스며들어요. 흙에 하얀 소금이 보이면 제어판의 🧂 담수 세척으로 씻어 내요.'} ],
+ [ {at:()=>atObj('robot'),t:'🤖 로봇 차고가 열렸어요. 수확 로버, 방제 드론, AI 기후 도우미를 들일 수 있어요.'},
+   {at:()=>atObj('robot'),t:'🎁 선물로 받은 🛸 방제 드론이 벌써 일하고 있어요. 중간에 🐛 해충 떼가 와도 드론이 날아다니며 벌레를 잡아 줘요.'},
+   {at:()=>atPanel(0),t:'제어판에 🌈 빛색과 🫧 CO₂가 생겼어요. 파란빛은 잎을, 빨간빛은 꽃과 열매를 도와요. CO₂를 높이면 더 빨리 자라요.'},
+   {at:()=>atObj('fac_cool'),t:'🎁 선물로 받은 🧊 냉각기예요. 눌러서 레벨업하면 폭염 때 온실이 더 시원해져요. 그래도 말풍선이 🥵라고 하면 온도를 조금 낮춰 주세요.'},
+   {at:()=>atEl('#pPow'),t:'⚡ 전력이에요. 앞 숫자는 쓰는 양, 뒤 숫자는 만드는 양이에요. 모자라면 조명과 난방이 약해지고 빨갛게 바뀌어요.'},
+   {at:()=>atEl('#pDay'),t:'날짜 옆이 🌌로 바뀌면 해가 뜨지 않는 극야예요. 태양광 발전이 멈춰요.'},
+   {at:()=>atObj('fac_geo'),t:'🎁 선물로 ♨️ 지열 발전과 🌬️ 풍력 터빈이 생겼어요. 극야엔 태양광이, 눈폭풍엔 연료·태양광·풍력이 멈추지만 지열은 계속 돌아요. 발전소를 눌러 레벨업하면 전기가 늘어요.'} ],
+ [ {at:()=>atObj('vault'),t:'씨앗이 2개 모이면 저장고에서 ❄️ 봉인해요. 저장고가 따뜻해지면 봉인한 씨앗이 힘을 잃어요.'},
+   {at:()=>atObj('vault'),t:'영구동토층이 녹으면 저장고에 물이 새요. 🎁 선물로 받은 🔧 수리봇이 물을 막아 주지만, 많이 새면 저장고 화면의 물방울을 직접 눌러 막아요.'},
+   {at:()=>atObj('lab'),t:'🌸 교배 실험실이 열렸어요! 같은 작물의 두 씨앗을 고르고 꽃가루를 옮기면 새 품종이 태어나요.'},
+   {at:()=>atPanel(0),t:'🎁 선물로 🚜 수확 로버와 📡 AI 기후 도우미가 왔어요. 로버는 익은 작물을 거두고, 제어판의 📡 AI 추천 버튼을 누르면 심은 작물에 맞게 설정해 줘요.'} ],
+];
+function startTut(lv){ const st=TUTS[lv]; if(!st) return; TUT={lv,steps:st,i:-1}; nextTut(); }
+function nextTut(){ if(!TUT) return; TUT.i++; while(TUT.i<TUT.steps.length&&TUT.steps[TUT.i].skip&&TUT.steps[TUT.i].skip()) TUT.i++;
+  if(TUT.i>=TUT.steps.length){ endTut(); return; }
+  const s=TUT.steps[TUT.i]; $('#tutTx').textContent=s.t; $('#tutNext').hidden=!!s.until; $('#tutNext').textContent=TUT.i===TUT.steps.length-1?'알겠어요':'다음';
+  $('#tutStep').textContent=`${TUT.i+1}/${TUT.steps.length}`; TUT.block=!s.until; $('#tut').classList.toggle('block',TUT.block); $('#tut').hidden=false; tutPlace(true); }
+function endTut(){ if(TUT){ META.tut=META.tut||{}; META.tut[TUT.lv]=1; save(); } TUT=null; $('#tut').hidden=true; }
+function tutPlace(force){
+  if(!TUT) return; const s=TUT.steps[TUT.i]; if(!s) return;
+  if(s.until&&s.until()){ nextTut(); return; }
+  const modal=!$('#modal').hidden; $('#tut').style.visibility=modal?'hidden':'';
+  const r=s.at?s.at():null, hole=$('#tutHole'), card=$('#tutCard'), a=AR();
+  if(r){ const p=6; hole.hidden=false; Object.assign(hole.style,{left:(r.x-p)+'px',top:(r.y-p)+'px',width:(r.w+p*2)+'px',height:(r.h+p*2)+'px'}); }
+  else { hole.hidden=false; Object.assign(hole.style,{left:a.width/2+'px',top:a.height/2+'px',width:'0px',height:'0px'}); }
+  const below=!r||(r.y+r.h/2)<a.height*.5; card.style.top=below?Math.min(a.height-card.offsetHeight-12,(r?r.y+r.h+16:a.height*.4))+'px':'';
+  card.style.bottom=below?'':Math.min(a.height-card.offsetHeight-12,a.height-r.y+16)+'px';
+}
+</script>
+<div id="tut" hidden><div id="tutHole"></div><div id="tutCard"><div id="tutTx"></div><div class="tr"><span id="tutStep"></span><button class="sbtn" id="tutSkip">안내 끄기</button><button class="sbtn pri" id="tutNext">다음</button></div></div></div>
+<script>
+$('#app').appendChild($('#tut'));
+$('#tutNext').onclick=()=>{ sfx.tap(); nextTut(); };
+$('#tutSkip').onclick=()=>{ sfx.tap(); endTut(); };
+// ================= outdoor facilities (each tappable, level-up) =================
+const FACS=[['diesel','en'],['solar','en'],['geo','en'],['cool','up'],['wind','en'],['tank','up']];
+const facT=k=>(FACS.find(f=>f[0]===k)||[])[1];
+const facDef=k=>k==='diesel'?{n:'연료 발전기',ic:'⛽',max:0,ds:'연료로 늘 ⚡10을 만들어요. 눈폭풍이 오면 배달이 끊겨 멈춰요.'}:(facT(k)==='en'?ENERGY:UPG)[k];
+const facLv=k=>k==='diesel'?1:(facT(k)==='en'?S.en:S.up)[k];
+function facCost(k){ const e=facDef(k); return e.cost+(e.step||0)*facLv(k); }
+function facOpen(k){ if(!S) return false; if(k==='tank'||k==='cool') return FEAT(k)||facLv(k)>0; return FEAT('energy'); }
+const facCanUp=k=>k!=='diesel'&&facLv(k)<facDef(k).max&&S.fund>=facCost(k);
+const FACW={solar:n=>n*28,wind:n=>(n-1)*26+46,geo:()=>50,cool:n=>30+n*4,tank:n=>34+n*3,diesel:()=>46};
+function facMarks(x,y,w,h,gy){
+  const ks=['diesel','solar','wind','geo','cool','tank'].filter(k=>facOpen(k)||facLv(k)>0);
+  if(!ks.length) return; const x0=x+w*.31, x1=x+w*.86, slot=(x1-x0)/ks.length, by=gy+h*.06;
+  ks.forEach((k,i)=>{ const cx=x0+slot*(i+.5), lv=facLv(k), open=facOpen(k);
+    const dl=(k==='solar'||k==='wind')?Math.min(lv,1):lv, sc=Math.min(clamp(h/170,.8,1.05)*(k==='wind'?.9:1),(slot-8)/FACW[k](Math.max(1,dl)));
+    const up=open&&facCanUp(k), top=by-(k==='wind'?58:40)*sc;
+    ell(cx,by+1,slot*.42,3,0,'rgba(150,160,190,.2)');
+    const L=k==='tank'?lv:dl; facArt(g,k,cx,by,sc,L,!lv&&!up);
+    if(up){ const pul=.5+.5*Math.sin(TT*4+i); g.save(); g.globalCompositeOperation='lighter'; g.globalAlpha=.05+.17*pul; facArt(g,k,cx,by,sc,Math.max(1,L),false); g.restore();
+      for(let q=0;q<2;q++){ const ph=(TT*.6+q/2+i*.17)%1; twinkle(cx+(q-.5)*slot*.35,by-(10+ph*22)*sc,5+4*Math.sin(ph*Math.PI),i+q); } }
+    if(open) HIT.objs.unshift({k:'fac_'+k,x:cx-slot/2+1,y:top-6,w:slot-2,h:by+6-top+6}); });
+}
+function pickFac(){ for(const k of ['geo','wind','solar']) if(facOpen(k)&&facLv(k)<facDef(k).max) return k; return 'diesel'; }
+function powerHTML(){ const sp=SUP||supply(); computeEnergy();
+  return `<div class="it" style="flex-direction:column;align-items:stretch;gap:4px;margin-top:8px"><div class="nm" style="font-family:var(--fd)">전기 생산 ⚡${sp.total.toFixed(0)} · 사용 ⚡${DEM.toFixed(0)}</div>
+  <div class="gauge" style="height:12px"><i style="width:${clamp(DEM/Math.max(1,sp.total)*100,0,100)}%;background:${DEM>sp.total?'#ff8a7a':'#8edcc0'}"></i></div>
+  <div class="ds">⛽ 연료 ${sp.diesel} · ☀️ 태양광 ${sp.solar.toFixed(0)}${polarNight()?'(극야)':''} · 🌬️ 풍력 ${sp.wind.toFixed(0)} · ♨️ 지열 ${sp.geo}</div>
+  <div class="ds">${EF<1?`⚠️ 전기가 모자라 농장 조명·난방이 ${Math.round(EF*100)}%로 줄었어요. 저장고 냉각이 먼저예요.`:'전기가 넉넉해요.'}</div></div>`; }
+function facNow(k,lv){ if(k==='diesel') return evOn('storm')?'멈춤':'⚡10'; return facT(k)==='en'?`⚡${enOut(k,lv)}${k==='wind'?'(바람 따라)':''}`:upEffect(k,lv); }
+function openFac(k){ if(!facOpen(k)) return; UI.fac=k; sfx.tap(); const e=facDef(k), lv=facLv(k), mx=e.max, c=facCost(k);
+  const chips=FACS.filter(([q])=>facOpen(q)).map(([q])=>{ const d=facDef(q), l=facLv(q); return `<button class="tab ${q===k?'on':''}" data-fk="${q}" style="flex:0 0 auto;padding:4px 8px">${d.ic} ${q==='diesel'?'':l?'Lv.'+l:'＋'}${facCanUp(q)?' ⬆':''}</button>`; }).join('');
+  let body=`<div class="tabs" style="overflow-x:auto;flex-wrap:nowrap">${chips}</div>
+  <canvas class="mini" id="fcv" height="130" style="height:130px;margin-bottom:8px"></canvas><div class="it" style="gap:12px"><div class="tx"><div class="nm" style="font-family:var(--fd);font-size:17px">${e.n} ${k==='diesel'?'':lv?`Lv.${lv}`:'(미설치)'}</div>
+  ${mx?`<div style="letter-spacing:2px;color:#43b06a">${'●'.repeat(lv)}<span style="color:#d5d9e6">${'●'.repeat(mx-lv)}</span></div>`:''}<div class="ds">${e.ds}</div></div></div>`;
+  if(k!=='diesel'){
+    body+=lv<mx?`<div style="font-family:var(--fd);font-size:15.5px;text-align:center;margin:10px 0 6px">${lv?`지금 ${facNow(k,lv)}`:'지금 없음'} → <b style="color:#2f7a40">Lv.${lv+1} ${facNow(k,lv+1)}</b></div>
+      <button class="sbtn pri" id="facUp" style="width:100%;font-size:17px;padding:10px" ${S.fund>=c?'':'disabled'}>${S.fund>=c?`${lv?'⬆ 레벨업':'🔨 설치하기'} 🪙${c}`:`🪙${c-S.fund} 더 모으면 ${lv?'레벨업':'설치'}할 수 있어요`}</button>`
+      :`<div style="font-family:var(--fd);font-size:15.5px;text-align:center;margin:10px 0">${facNow(k,lv)} · 최고 레벨이에요 🎉</div>`; }
+  if(facT(k)==='en') body+=powerHTML();
+  openSheet('fac',`${e.ic} ${e.n}`,body,false);
+  const B=$('#shB'); FCV=B.querySelector('#fcv'); B.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>openFac(b.dataset.fk));
+  const u=B.querySelector('#facUp'); if(u) u.onclick=()=>{ const t=facT(k), cost=facCost(k); if(S.fund<cost) return; const pv=t==='en'?energyPreview('en',k):{};
+    S.fund-=cost; (t==='en'?S.en:S.up)[k]++; sfx.good(); if(t==='en') unlockCard('energy'); FX.push({x:W/2,y:60,t:'⬆ Lv.'+facLv(k),life:1.2}); openFac(k); upgradeModal(t,k,pv.b,pv.a); };
+}
+
+</script>
+<script>
+// ================= facility illustrations (outside + facility sheet) =================
+function facArt(c,k,cx,by,s,lv,ghost){
+  const night=polarNight(), storm=evOn('storm'), n=Math.max(1,lv);
+  const R=(x,y,w,h,r)=>{ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); };
+  const C=(x,y,r,f)=>{ c.beginPath(); c.arc(x,y,Math.max(.1,r),0,7); c.fillStyle=f; c.fill(); };
+  c.save(); if(ghost){ c.globalAlpha=.32; }
+  c.lineJoin='round';
+  if(k==='solar'){ const pw=24*s, gap=4*s, tot=n*pw+(n-1)*gap;
+    for(let i=0;i<n;i++){ const x=cx-tot/2+i*(pw+gap);
+      c.strokeStyle='#9aa3bf'; c.lineWidth=2*s; c.beginPath(); c.moveTo(x+pw*.3,by); c.lineTo(x+pw*.3,by-9*s); c.moveTo(x+pw*.75,by); c.lineTo(x+pw*.75,by-13*s); c.stroke();
+      c.save(); c.translate(x,by-10*s); c.transform(1,-.32,0,1,0,0);
+      R(0,-14*s,pw,14*s,2*s); c.fillStyle=(night||storm)&&!ghost?'#6f7aa8':'#4f72d4'; c.fill(); c.strokeStyle='#e6ecff'; c.lineWidth=1.4*s; c.stroke();
+      c.strokeStyle='rgba(230,238,255,.6)'; c.lineWidth=.8*s; c.beginPath(); for(let q=1;q<3;q++){ c.moveTo(pw*q/3,-14*s); c.lineTo(pw*q/3,0); } c.moveTo(0,-7*s); c.lineTo(pw,-7*s); c.stroke();
+      if(storm){ c.fillStyle='#fff'; R(0,-14*s,pw,5*s,2*s); c.fill(); } else if(!night&&!ghost){ c.fillStyle='rgba(255,255,255,.55)'; c.fillRect(pw*.1,-13*s,pw*.12,12*s); }
+      c.restore(); }
+    if(!night&&!storm&&!ghost&&lv) for(let i=0;i<3;i++){ const ph=(TT*.7+i/3)%1; C(cx-tot/2+tot*((i*.37+.2)%1),by-30*s+ph*6*s,1.6*s*(1-ph),'rgba(255,220,90,.9)'); } }
+  else if(k==='wind'){ for(let i=0;i<n;i++){ const sc=1-i*.18, tx=cx+(i-(n-1)/2)*30*s, th=46*s*sc, ty=by-th;
+      c.strokeStyle='#b8c2dc'; c.lineWidth=4*s*sc; c.lineCap='round'; c.beginPath(); c.moveTo(tx,by); c.lineTo(tx,ty); c.stroke(); c.strokeStyle='#c6cde3'; c.lineWidth=1*s; c.beginPath(); c.moveTo(tx+1.5*s,by); c.lineTo(tx+1*s,ty); c.stroke();
+      const ang=storm||ghost?.3:TT*2.6*WINDV+i; for(let b=0;b<3;b++){ const aa=ang+b*2.094; c.save(); c.translate(tx,ty); c.rotate(aa); c.beginPath(); c.moveTo(0,-1.5*s); c.quadraticCurveTo(12*s*sc,-4*s,22*s*sc,0); c.quadraticCurveTo(12*s*sc,2.5*s,0,1.5*s); c.fillStyle='#f4f8ff'; c.fill(); c.strokeStyle='#8f9cc2'; c.lineWidth=1*s; c.stroke(); c.restore(); }
+      C(tx,ty,3.2*s*sc,'#7f8cb4'); } }
+  else if(k==='geo'){ const bw=40*s, bh=20*s;
+    R(cx-bw/2,by-bh,bw,bh,3*s); c.fillStyle='#ffe1c2'; c.fill(); c.strokeStyle='#e8b080'; c.lineWidth=1.4*s; c.stroke();
+    c.fillStyle='#f0a874'; c.beginPath(); c.moveTo(cx-bw/2-3*s,by-bh); c.lineTo(cx-bw/4,by-bh-7*s); c.lineTo(cx+bw/2+3*s,by-bh-7*s); c.lineTo(cx+bw/2+3*s,by-bh); c.fill();
+    R(cx-6*s,by-11*s,12*s,11*s,2*s); c.fillStyle='#c97a4c'; c.fill(); C(cx+bw*.3,by-bh*.5,3.2*s,'#fff6d8');
+    c.strokeStyle='#d98a5c'; c.lineWidth=3*s; c.beginPath(); c.moveTo(cx-bw/2,by-4*s); c.lineTo(cx-bw/2-8*s,by-4*s); c.lineTo(cx-bw/2-8*s,by); c.stroke();
+    for(let t=0;t<n;t++){ const px=cx+bw*(.12+t*.22); R(px-3.5*s,by-bh-16*s,7*s,10*s,2*s); c.fillStyle='#e4e8f2'; c.fill();
+      if(!ghost&&lv) for(let q=0;q<3;q++){ const ph=(TT*.5+q/3+t*.2)%1; C(px+Math.sin(ph*6+t)*3*s,by-bh-18*s-ph*18*s,(3+ph*5)*s*.7,`rgba(255,255,255,${.9*(1-ph)})`); } } }
+  else if(k==='cool'){ const bw=(28+n*4)*s, bh=18*s;
+    R(cx-bw/2,by-bh,bw,bh,4*s); c.fillStyle='#d6f2ff'; c.fill(); c.strokeStyle='#86c4e6'; c.lineWidth=1.5*s; c.stroke();
+    c.strokeStyle='#9ad0ee'; c.lineWidth=1.2*s; c.beginPath(); for(let q=0;q<5;q++){ const y=by-bh+4*s+q*2.6*s; c.moveTo(cx-bw/2+4*s,y); c.lineTo(cx+bw/2-16*s,y); } c.stroke();
+    C(cx+bw/2-8*s,by-bh/2,6*s,'#fff'); c.strokeStyle='#86c4e6'; c.lineWidth=1.2*s; c.stroke();
+    c.save(); c.translate(cx+bw/2-8*s,by-bh/2); c.rotate(ghost?0:TT*8); c.fillStyle='#7cc0e8'; for(let b=0;b<3;b++){ c.rotate(2.094); c.beginPath(); c.ellipse(0,-2.6*s,1.5*s,2.8*s,0,0,7); c.fill(); } c.restore();
+    c.fillStyle='#9bd6f5'; for(let q=0;q<n;q++){ R(cx-bw/2+3*s+q*7*s,by-bh-4*s,5*s,4*s,1*s); c.fill(); }
+    if(!ghost&&lv) for(let q=0;q<2+n;q++){ const ph=(TT*.6+q/(2+n))%1; c.fillStyle=`rgba(150,215,255,${1-ph})`; c.font=`${7*s}px sans-serif`; c.textAlign='center'; c.fillText('❄',cx-bw/2+bw*((q*.31+.1)%1),by-bh-6*s-ph*12*s); } }
+  else if(k==='tank'){ const mx=UPG.tank.max, tw=(18+n*3)*s, th=(22+n*4)*s;
+    R(cx-tw/2,by-th,tw,th,6*s); c.fillStyle='#e8f2fd'; c.fill(); c.strokeStyle='#6fa6dc'; c.lineWidth=1.6*s; c.stroke();
+    const fl=(lv/mx)*(th-6*s); c.save(); R(cx-tw/2+2*s,by-th+2*s,tw-4*s,th-4*s,5*s); c.clip(); c.fillStyle='rgba(80,160,235,.75)'; c.beginPath(); c.moveTo(cx-tw/2,by);
+      for(let q=0;q<=10;q++){ const xx=cx-tw/2+tw*q/10; c.lineTo(xx,by-3*s-fl+Math.sin(TT*3+q)*1.2*s); } c.lineTo(cx+tw/2,by); c.fill(); c.restore();
+    c.strokeStyle='rgba(111,166,220,.5)'; c.lineWidth=1*s; for(let q=1;q<mx;q++){ const y=by-3*s-(q/mx)*(th-6*s); c.beginPath(); c.moveTo(cx-tw/2,y); c.lineTo(cx-tw/2+5*s,y); c.stroke(); }
+    c.fillStyle='#5c95cf'; R(cx-tw/2-3*s,by-th-3*s,tw+6*s,4*s,2*s); c.fill();
+    c.strokeStyle='#9aa3bf'; c.lineWidth=2.4*s; c.beginPath(); c.moveTo(cx+tw/2-3*s,by-th-2*s); c.lineTo(cx+tw/2-3*s,by-th-10*s); c.lineTo(cx+tw/2+10*s,by-th-10*s); c.stroke();
+    if(!ghost&&lv) for(let q=0;q<3;q++){ const ph=(TT*1.4+q/3)%1; C(cx+(q-1)*4*s,by-th-12*s+ph*10*s,1.4*s,`rgba(90,170,255,${1-ph})`); } }
+  else if(k==='diesel'){ const tw=36*s, th=16*s;
+    c.strokeStyle='#8f98b6'; c.lineWidth=2*s; c.beginPath(); c.moveTo(cx-tw*.3,by); c.lineTo(cx-tw*.3,by-5*s); c.moveTo(cx+tw*.3,by); c.lineTo(cx+tw*.3,by-5*s); c.stroke();
+    R(cx-tw/2,by-5*s-th,tw,th,th/2); c.fillStyle='#ffd88a'; c.fill(); c.strokeStyle='#d8a94a'; c.lineWidth=1.4*s; c.stroke();
+    c.fillStyle='#e8a93c'; c.fillRect(cx-tw*.1,by-5*s-th,3*s,th);
+    R(cx+tw/2-2*s,by-5*s-th-10*s,6*s,10*s,1.5*s); c.fillStyle='#9aa3bf'; c.fill();
+    if(!storm&&!ghost) for(let q=0;q<3;q++){ const ph=(TT*.35+q/3)%1; C(cx+tw/2+1*s+ph*6*s,by-th-16*s-ph*16*s,(3+ph*5)*s*.7,`rgba(190,195,210,${.6*(1-ph)})`); }
+    if(storm){ c.fillStyle='#fff'; R(cx-tw/2,by-5*s-th,tw,5*s,3*s); c.fill(); } }
+  c.restore();
+}
+let FCV=null;
+function drawFacMini(){
+  if(UI.sheet!=='fac'||!FCV) return; const r=FCV.getBoundingClientRect(); if(!r.width) return;
+  const c=FCV.getContext('2d'), w=r.width, h=r.height; if(FCV.width!==(w*DPR|0)){ FCV.width=w*DPR|0; FCV.height=h*DPR|0; }
+  c.setTransform(DPR,0,0,DPR,0,0); const night=polarNight(), storm=evOn('storm'), k=UI.fac, lv=facLv(k);
+  const bg=c.createLinearGradient(0,0,0,h); bg.addColorStop(0,night?'#3a4688':'#cfe8fb'); bg.addColorStop(1,night?'#7d88c8':'#f2f8fd'); c.fillStyle=bg; c.fillRect(0,0,w,h);
+  if(!night){ c.fillStyle='rgba(255,230,140,.9)'; c.beginPath(); c.arc(w*.88,h*.22,12,0,7); c.fill(); }
+  c.fillStyle=night?'#c9cdee':'#ffffff'; c.beginPath(); c.moveTo(0,h*.6); c.lineTo(w*.18,h*.3); c.lineTo(w*.4,h*.6); c.fill();
+  c.fillStyle=night?'#dfe3fa':'#fff'; c.fillRect(0,h*.8,w,h*.2); c.fillStyle=night?'#c6cbef':'#e6eefa'; c.beginPath(); c.ellipse(w/2,h*.82,w*.4,h*.05,0,0,7); c.fill();
+  const s=k==='wind'?1.55:k==='solar'?2.1:2.3;
+  facArt(c,k,w/2,h*.82,s,lv,!lv&&k!=='diesel');
+  if(!lv&&k!=='diesel'){ c.font='14px Jua,sans-serif'; c.textAlign='center'; c.fillStyle='#5b6380'; c.fillText('설치하면 여기에 생겨요',w/2,h*.94); }
+  if(storm){ c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(0,0,w,h); }
+}
+</script>
+<script>
+// ================= story mode =================
+// lines: [[portraitId,name],text]; a function entry returns extra lines from S.flags (resolved when played)
+const ME=['me','나'], CHIEF=['chief','한 소장'], AMINA=['amina','아미나'], RADIO=['radio','무전'], LINH=['linh','린'], CAPT=['capt','선장'], MEMO=['memo','이전 관리인의 쪽지'];
+const F=()=>S&&S.flags||{};
+const gd=k=>{ const B=S.base||{}; return k==='food'?S.food-(B.food||0):k==='harvests'?S.harvests-(B.harvests||0):k==='crosses'?S.crosses-(B.crosses||0):k==='backup'?backups():k==='div'?diversity():0; };
+const STORY=[
+ {n:'새 관리인',ic:'🏔️',d:'씨앗은 잠들어 있지만, 세상은 기다려 주지 않아요. 잠든 온실을 깨워요.',fund:30,limit:16,
+  seeds:{rice_hy:2,wheat_gr:2,pot_hy:2,bean_hy:2},ev:[{t:'pests',at:6}],crates:[],goal:{harvest:6,div:4},
+  pro:[[ME,'2051년 겨울. 비행기 창밖으로 끝없는 눈과 검은 산이 보였다.'],[ME,'스발바르 국제씨앗저장고. 오늘부터 나는 이곳의 새 관리인이다.'],
+    [CHIEF,'한입니다. 이 산속 터널 끝에는 세계 곳곳의 유전자 은행이 맡긴 씨앗 표본이 백만 개 넘게 잠들어 있습니다.'],
+    [ME,'기록실 서랍을 정리하다가 누렇게 바랜 쪽지 한 장을 발견했다.'],
+    [MEMO,'“씨앗을 얼음 속에 넣는 것만으로는 충분하지 않다. 언젠가 누군가 다시 심을 수 있어야 한다.”'],
+    [CHIEF,'아, 그 쪽지… 오래전 관리인의 감상입니다. 우리 일은 씨앗을 안전하게 지키는 것이지요.'],
+    [ME,'소장님은 쪽지를 서랍에 다시 넣었다. 그 손이 잠깐 멈칫한 것 같았다.']],
+  intro:[[CHIEF,'우리는 씨앗을 안전하게 보관하는 사람들입니다. 그런데 씨앗도 너무 오래 잠만 자면 힘을 잃지요.'],
+    [CHIEF,'그래서 가끔 온실에서 깨워 기르고, 새 씨앗을 얻어 다시 넣습니다.'],
+    [ME,'그럼 씨앗은 언제 다시 세상으로 나가나요?'],
+    [CHIEF,'…그 질문에 답하는 것이 관리인의 일이지요.'],
+    [CHIEF,'지금은 서로 다른 품종 네 가지를 함께 길러서 여섯 번 수확해 보세요.']],
+  beats:[{when:()=>evOn('pests'),lines:[[CHIEF,'벌레입니다! 손으로 눌러 잡으세요. 한 번 번지면 순식간입니다.'],[ME,'소장님 목소리가 평소보다 날카로웠다.']]},
+    {when:()=>gd('harvests')>=3,lines:[[CHIEF,'잘하고 있습니다. 오늘 거둔 씨앗이 다음 세대의 씨앗이 됩니다.'],[RADIO,'치직… 치지직… (잡음 사이로 누군가 저장고를 부르는 것 같다)']]}],
+  outro:[[RADIO,'치직… 여기는 니제르 사헬… 저장고, 들리나요?'],[AMINA,'저는 아미나예요. 우리 마을에는 다음 농사를 시작할 씨앗이 없어요.'],
+    [CHIEF,'저장고의 씨앗은 원래 맡긴 유전자 은행에만 돌려줄 수 있습니다. 마을로 바로 보낼 수는 없지요.'],
+    [ME,'하지만 온실에서 길러 불린 씨앗이라면요? 그건 우리가 새로 얻은 씨앗이잖아요.'],
+    [CHIEF,'…해 봅시다. 대신 저장고에 넣을 몫은 꼭 남겨 두세요.']]},
+ {n:'사헬에서 온 편지',ic:'🏜️',d:'마지막 수수 한 줌. 가뭄을 버티며 수수를 불려 봉인하고, 아미나에게 보낼 몫을 만들어요.',fund:10,limit:20,
+  seeds:{},ev:[{t:'drought',at:1.5,dur:12}],crates:[{at:.6,v:'sor_af'},{at:2,v:'corn_te'}],goal:{food:80,backup:3},
+  intro:[[AMINA,'3년째 비가 거의 오지 않았어요. 우물은 점점 깊어지고, 밭은 거북이 등처럼 갈라졌어요.'],
+    [AMINA,'할머니가 물려준 수수 씨앗은 지난 가뭄 때 먹어야 했어요. 아이들을 굶길 수는 없었으니까요.'],
+    [AMINA,'남은 건 할머니의 빈 천 주머니뿐이에요. 그래도 씨앗 이름과 심는 때는 아직 기억해요.'],
+    [CHIEF,'아프리카 수수, 그리고 멕시코의 테오신트. 둘 다 물이 적어도 버티는 씨앗입니다. 상자로 보내 드리지요.'],
+    [CAPT,'이쪽에도 곧 마른 날이 이어진다더군. 온실 물을 아껴 쓰시오.'],
+    [CHIEF,'가뭄을 버티며 식량을 모으고, 씨앗 세 종을 봉인하세요. 우리 몫을 지켜야 보낼 몫도 생깁니다.']],
+  beats:[{when:()=>evOn('drought'),lines:[[ME,'물 막대에 회색 빗금이 생겼다. 아미나의 마을은 매일 이런 하늘을 보고 있겠지.']]},
+    {when:()=>backups()>=2,lines:[[AMINA,'씨앗이 봉인됐다고요? 할머니 주머니가 조금씩 다시 채워지는 기분이에요.']]}],
+  outro:[[AMINA,'씨앗이 도착했어요! 할머니 주머니에 담아 마을 사람들과 함께 심었어요.']]},
+ {n:'한 가지 밀의 들판',ic:'🍄',d:'모두가 같은 씨앗을 심었을 때. 서로 다른 품종 다섯 가지를 섞어 길러요.',fund:10,limit:20,fdmg:55,
+  seeds:{wheat_gr:4},ev:[{t:'fungus',at:2},{t:'fungus',at:7},{t:'fungus',at:12}],crates:[{at:1,v:'wheat_em'},{at:3,v:'pot_an'}],goal:{food:90,div:5},
+  intro:[[RADIO,'긴급 뉴스. 신종 곰팡이병이 여러 대륙의 밀밭으로 번지고 있습니다. 피해 지역 대부분이 같은 고수확 품종을 심었습니다.'],
+    [CHIEF,'저장고 목록을 보세요. 이 밀만 상자가 수백 개입니다. 씨앗이 많다고 다양한 건 아니지요.'],
+    [CHIEF,'1840년대 아일랜드는 몇 안 되는 감자 품종에 기대다가 감자역병으로 큰 기근을 겪었습니다.'],
+    [ME,'그럼 저장고에는 가장 좋은 씨앗만 남기면 안 되는 건가요?'],
+    [CHIEF,'좋은 씨앗 하나가 모든 미래에 좋은 씨앗일 수는 없습니다.'],
+    [CHIEF,'에머밀, 앉은뱅이밀, 감자… 서로 다른 품종 다섯 가지를 섞어 기르세요. 병은 같은 품종을 따라 번집니다.']],
+  beats:[{when:()=>evOn('fungus'),lines:[[ME,'하얀 곰팡이가 번진다. 같은 품종이 나란히 붙어 있는 곳부터다.']]},
+    {when:()=>diversity()>=5,lines:[[CHIEF,'섞어 심으니 병이 건너가지 못하는군요. …그때 이걸 알았더라면.'],[ME,'그때요?'],[CHIEF,'나중에 이야기합시다. 지금은 밭이 먼저입니다.']]}],
+  outro:[[CHIEF,'오래된 에머밀이 큰 힘이 됐습니다. 오래됐다고 낡은 건 아니었군요.'],
+    ()=>F().amina?[[AMINA,'소식 전해요! 이웃 마을에서도 수수 싹이 났어요. 할머니 주머니가 두 마을을 오가고 있어요.']]:[[AMINA,'우리 밭의 수수가 자라요. 거두면 약속대로 일부는 이웃 마을 몫으로 남겨 둘 거예요.']],
+    [LINH,'안녕하세요, 베트남 메콩 삼각주의 린이에요. 우리 논에… 바닷물이 들어와요!']]},
+ {n:'바다가 올라온다',ic:'🌊',d:'사라지는 논, 기억 속의 벼. 짠 흙을 씻어 내며 짠물에 강한 벼를 길러요.',fund:15,limit:20,
+  seeds:{rice_hy:2},ev:[{t:'salt',at:1.5,dur:8},{t:'heat',at:7,dur:5},{t:'pests',at:11}],crates:[{at:1,v:'rice_pk'},{at:3,v:'bean_wd'}],goal:{food:100},
+  intro:[[LINH,'건기가 되면 강물이 줄고, 바닷물이 강을 거슬러 올라와요. 올해는 훨씬 멀리까지 왔어요.'],
+    [LINH,'아버지 논의 벼가 누렇게 말라요. 물은 넘치는데 벼는 목이 마르대요.'],
+    [LINH,'할아버지가 그랬어요. 옛날엔 바닷가 짠 땅에서도 자라는 벼가 있었다고. 이름은 기억 못 하세요.'],
+    [CHIEF,'인도 케랄라 해안의 포칼리 벼일지 모릅니다. 짠물이 드나드는 논에서 길러 온 토종 벼지요.'],
+    [ME,'목록에 있어요! 온실에서 불려서 보낼게요.'],
+    [CHIEF,'여기도 곧 흙이 짜질 겁니다. 아래층부터 소금이 올라오면 담수로 씻어 주세요.']],
+  beats:[{when:()=>evOn('salt'),lines:[[LINH,'우리 논도 저래요. 흙이 하얗게 반짝여요.']]},
+    {when:()=>gd('food')>=50,lines:[[CAPT,'항구에서 소문을 들었소. 어떤 씨앗 회사가 포칼리 벼를 찾고 있다더군.'],[ME,'…왜 지금 그 벼를?']]}],
+  outro:[[LINH,'포칼리 벼가 짠 논에서도 이삭을 맺었어요! 할아버지가 한참 들여다보셨어요.']]},
+ {n:'긴 밤, 눈폭풍',ic:'🌌',d:'빛이 사라져도 지켜야 할 것. 여러 에너지원을 섞어 저장고와 온실을 함께 지켜요.',fund:30,night:1,limit:18,
+  setup:()=>{ if(F().sold) S.en.geo=Math.max(1,S.en.geo); S.vmax=S.vault.temp; },
+  seeds:{},ev:[{t:'storm',at:3,dur:5},{t:'fungus',at:9}],crates:[],goal:{food:70,backup:5},
+  intro:[[ME,'오후 두 시인데 하늘이 남색이다. 극야가 시작됐다.'],
+    [CAPT,'눈폭풍이 오고 있소. 연료선은 한동안 들어가지 못할 거요.'],
+    ()=>F().sold?[[CHIEF,'회사 돈으로 지열 발전기를 들였습니다. 그래도 방심하면 안 됩니다.']]:[[CHIEF,'발전소는 우리 기금으로 올려야 합니다. 태양광은 극야엔 쉽니다.']],
+    ()=>F().amina?[[AMINA,'(편지) 이웃 마을 수수가 벌써 씨앗을 맺었어요. 할머니 주머니가 세 번째 마을로 갔어요.']]:F().amina===0?[[AMINA,'(편지) 우리 마을은 재와 함께 항아리에 씨앗을 묻는 옛 방법을 다시 쓰기 시작했어요. 조금 서운했지만, 덕분에 배운 게 있어요.']]:[],
+    [CHIEF,'전기가 모자라면 온실을 끄고 저장고 냉각에만 쓰는 게 원칙입니다.'],
+    [ME,'온실을 끄면 지금 기르는 씨앗이 다 죽어요. 그 씨앗이 다음 세대예요.'],
+    [CHIEF,'…그럼 둘 다 지킬 전기를 만들어 봅시다. 바람, 땅속 열, 연료를 섞어서.'],
+    [CHIEF,'씨앗 다섯 종을 봉인하고, 저장고를 영하 18도로 지키세요.']],
+  beats:[{when:()=>evOn('storm'),lines:[[CAPT,'(무전) 바람이 배를 집어삼킬 듯하오. 그래도 저장고 불빛이 보이니 안심이오.']]},
+    {when:()=>EF<.9,lines:[[CHIEF,'조명이 약해졌습니다! 발전소를 올리거나 다른 층 빛을 낮추세요.'],[ME,'저장고 냉각이 먼저다. 그래도 온실도 포기할 수 없다.']]}],
+  outro:[[ME,'드디어 수평선 위로 해가 떴다. 저장고는 끝까지 차갑게 버텼다.'],
+    [CHIEF,'원칙만 지켰다면 온실을 잃었을 겁니다. 고맙습니다.'],
+    [CAPT,'그런데 관리인, 입구 터널 벽에 물기가 번져 있소. 얼음이 갈라지는 소리도 나오.']]},
+ {n:'녹아내리는 산',ic:'💧',d:'얼음이 지키던 문이 열리다. 새는 물을 막고, 교배로 새 씨앗을 만들어요.',fund:20,limit:22,
+  seeds:{},ev:[{t:'thaw',at:1.5,dur:8},{t:'pests',at:4},{t:'drought',at:8,dur:6},{t:'heat',at:14,dur:4}],crates:[{at:3,v:'rice_wd'}],goal:{backup:9,cross:2},
+  intro:[()=>{ const f=F(); return f.epol==='vault'?[[CHIEF,'극야 동안 저장고는 끄떡없었습니다. 대신 온실 수확이 줄었지요.']]:f.epol==='farm'?[[CHIEF,'온실은 풍성했지만, 저장고 온도계가 몇 번 위험하게 올라갔습니다.']]:f.epol==='dist'?(f.distOK?[[CAPT,'발전소 세 가지가 번갈아 돌더군. 폭풍 속에서도 불이 꺼지지 않았소.']]:[[CHIEF,'나눠 쓰려던 계획은 설비가 모자라 반쯤만 됐습니다. 마지막 장 전에 발전소를 갖춰 두십시오.']]):[]; },
+    [CHIEF,'영구동토층이 녹고 있습니다. 얼음이 지키던 문으로 물이 스며듭니다.'],
+    [ME,'저장고는 영원히 안전한 곳인 줄 알았어요.'],
+    [CHIEF,'2016년에도 이상 고온으로 입구 터널에 물이 든 적이 있습니다. 씨앗은 무사했지만 모두 놀랐지요.'],
+    [ME,'물을 퍼내다가 기록실 아래 칸에서 낡은 기록장을 찾았다. 그 쪽지와 같은 글씨다.'],
+    [MEMO,'“저장고 하나만 믿지 말 것. 세계 곳곳에 씨앗을 다시 심을 사람들이 있어야 한다. 그들이 진짜 저장고다.”'],
+    [CHIEF,'…그분은 제 선배였습니다. 저는 씨앗을 금고에 넣는 일만 중요하다고 믿었고, 한 마을의 씨앗 요청을 규정대로 거절했습니다.'],
+    [CHIEF,'그 마을의 토종 씨앗은 그 뒤로 사라졌습니다. 이번엔… 날씨가 바뀌는 만큼 씨앗도 함께 걸어가게 해 봅시다. 교배로 새 씨앗을 만드세요.']],
+  beats:[{when:()=>evOn('thaw'),lines:[[ME,'천장에서 물방울이 떨어진다. 저장고 화면에서 하나씩 눌러 막자.']]},
+    {when:()=>gd('crosses')>=1,lines:[[CHIEF,'새 품종이 태어났습니다. 두 부모의 장점을 함께 받은 씨앗입니다.'],[ME,'오래된 씨앗이 없었다면 이 씨앗도 없었겠죠.']]}],
+  outro:[[RADIO,'긴급 요청 두 건입니다. 사헬에 다시 가뭄, 메콩에는 큰 해일 예보.']]},
+ {n:'씨앗의 방주',ic:'🌱',d:'마지막으로 지켜야 할 약속. 모든 위기가 차례로 와요. 지금까지 배운 것을 모두 써요.',fund:20,limit:28,fdmg:55,
+  setup:()=>{ S.finaleL=finaleExtra(); },
+  seeds:{},ev:[{t:'fungus',at:1.5},{t:'heat',at:4,dur:5},{t:'salt',at:7,dur:5},{t:'storm',at:10,dur:4},{t:'pests',at:13},{t:'thaw',at:15,dur:5},{t:'drought',at:18,dur:5}],crates:[],goal:{food:200,backup:12},
+  intro:[[RADIO,'전 세계 유전자 은행에 알립니다. 병, 폭염, 바닷물, 눈폭풍, 해충, 해빙, 가뭄이 줄줄이 예보됐습니다.'],
+    ()=>S.finaleL||[],
+    [ME,'저장고 혼자서는 모든 것을 막을 수 없다. 하지만 혼자가 아니다.'],
+    [CHIEF,'씨앗 12종을 봉인하고 식량을 모으세요. 그리고 끝나면… 이 씨앗을 어떻게 돌려보낼지 함께 정합시다.']],
+  beats:[{when:()=>backups()>=8,lines:[[CHIEF,'봉인한 상자가 늘어 갑니다. 상자 하나하나가 누군가의 밭이지요.']]},
+    {when:()=>evOn('storm'),lines:[[CAPT,'이번 폭풍이 마지막이길 바라오. 항구 사람들이 저장고 불빛을 등대처럼 본다더군.']]}],
+  outro:[]},
+];
+const CHOICES={
+ 1:{who:AMINA,pre:[[AMINA,'그런데… 이웃 마을도 씨앗이 없대요. 조금만 더 나눠 줄 수 있을까요?'],[CHIEF,'더 보내면 저장고 몫이 줄어듭니다. 다음 위기가 언제 올지 모릅니다.'],[ME,'둘 다 맞는 말이다. 씨앗은 한정되어 있다.']],
+   q:'남은 수수 씨앗을 이웃 마을에 더 보낼까요, 저장고에 남길까요?',
+   o:[{l:'🤝 더 보내 줄게요',d:'수수 씨앗 2개가 줄어요. 대신 아미나의 마을이 이웃과 씨앗을 나눌 수 있어요.',fx:()=>{ S.seeds.sor_af=Math.max(0,(S.seeds.sor_af||0)-2); S.flags.amina=1; },
+       after:[[AMINA,'고마워요. 할머니 주머니를 이웃 마을에도 돌릴게요.'],[CHIEF,'…이전 관리인이라면 같은 선택을 했겠군요.']]},
+      {l:'❄️ 저장고에 남길게요',d:'수수 씨앗 2개를 더 얻어 다음 위기에 대비해요. 이웃 마을의 나눔은 조금 늦어져요.',fx:()=>{ S.seeds.sor_af=(S.seeds.sor_af||0)+2; if(!S.unl.includes('sor_af')) S.unl.push('sor_af'); S.flags.amina=0; },
+       after:[[AMINA,'알겠어요. 저장고가 무너지면 모두가 잃으니까요. 우리 밭에서 늘면 그때 이웃과 나눌게요.'],[CHIEF,'옳은 판단입니다. …아마도요.']]}],
+   hook:[[AMINA,'이번에는 수확한 씨앗 일부를 다음 마을을 위해 남겨 둘게요.'],[RADIO,'치직… 여러 대륙의 밀밭에서 이상한 하얀 반점이 보고되고 있습니다…']]},
+ 3:{who:CAPT,pre:[[CAPT,'회사 사람을 태워 왔소. 직접 들어 보시오.'],[CAPT,'(회사 사람의 말) “포칼리 벼를 저희만 팔게 해 주시면, 저장고 시설비를 대겠습니다. 냉각기도, 발전소도요.”'],
+     [CHIEF,'솔직히 돈이 필요합니다. 극야가 오면 전기가 모자랄 겁니다.'],[LINH,'회사가 씨앗을 잘 퍼뜨려 줄 수도 있겠죠. 그런데 우리 마을 사람들은 씨앗값을 낼 여유가 없어요…']],
+   q:'포칼리 벼를 모두와 나눌까요, 회사에 독점 판매권을 줄까요?',
+   o:[{l:'🌾 모두와 나눌게요',d:'돈은 받지 않아요. 농부들이 포칼리 벼를 자유롭게 심고 나눠요. 대신 시설비는 직접 모아야 해요.',fx:()=>{ S.flags.sold=0; },
+       after:[[LINH,'마을마다 씨앗 나눔 날을 만들게요. 할아버지 이야기도 함께 적어 둘 거예요.'],[CHIEF,'극야를 버틸 전기는 우리 힘으로 마련해야겠군요.']]},
+      {l:'🪙 회사에 맡길게요',d:'🪙80을 받아 시설을 갖추고, 다음 장에 지열 발전기도 들여요. 대신 포칼리 벼를 심으려면 회사에 씨앗값을 내야 해요.',fx:()=>{ S.flags.sold=1; S.fund+=80; },
+       after:[[LINH,'…저장고도 지켜야 하니까요. 씨앗값을 모아 볼게요.'],[CHIEF,'이제 시설 걱정은 덜었습니다. 그런데 왜 마음이 무거운지.']]}],
+   hook:[[LINH,'이 씨앗은 오래된 씨앗이지만, 우리에게는 새로운 내일이에요.'],[CHIEF,'이제 북극의 긴 밤이 옵니다. 몇 주 동안 해가 뜨지 않을 겁니다.']]},
+ 5:{who:RADIO,pre:[[AMINA,'비가 또 멈췄어요. 수수 싹이 말라 가요.'],[LINH,'해일이 오면 논이 다 잠겨요. 포칼리 벼를 더 심어야 해요.'],[CAPT,'폭풍 사이로 갈 수 있는 배는 한 척뿐이오. 한 번에 한 곳.']],
+   q:'배는 한 척뿐이에요. 누구를 먼저 도울까요?',
+   o:[{l:'🏜️ 아미나 먼저',d:'사헬에 가뭄에 강한 씨앗을 보내요. 린은 남은 볍씨로 버티며 기다려요.',fx:()=>{ S.flags.help='amina'; },
+       after:[[AMINA,'씨앗이 왔어요! 이번엔 우리 마을이 받은 걸 더 멀리 보낼 차례예요.'],[LINH,'…괜찮아요. 짠 논에서 남은 볍씨를 모아 버텨 볼게요. 다음 배를 기다릴게요.']]},
+      {l:'🌊 린 먼저',d:'메콩에 짠물에 강한 씨앗을 보내요. 아미나는 할머니 주머니의 씨앗을 아껴 심으며 기다려요.',fx:()=>{ S.flags.help='linh'; },
+       after:[[LINH,'씨앗이 도착했어요! 메콩 농부들과 씨앗 모임을 만들게요.'],[AMINA,'기다릴게요. 할머니 주머니에 남은 씨앗을 아껴 심으면서요.']]}],
+   hook:[[RADIO,'전 세계 유전자 은행에 알립니다. 여러 위기가 한꺼번에 오고 있습니다.'],[ME,'이제 저장고 혼자서는 모든 문제를 막을 수 없다.']]},
+};
+function resolveLines(lines){ const out=[]; (lines||[]).forEach(x=>{ if(typeof x==='function') out.push(...(x()||[])); else out.push(x); }); return out; }
+// ---- character voices: colour, font, tag, bubble style per speaker ----
+const VOICE={
+ me:{tag:'관리인 · 나',c:'#1f7f74',bg:'#e3f6f1',f:"'Gowun Dodum'",sz:17},
+ chief:{tag:'저장고 소장',c:'#34477f',bg:'#eaf0ff',f:"'Gowun Batang'",sz:17,w:700},
+ amina:{tag:'사헬 · 수수 농부',c:'#b9561a',bg:'#fff0dc',f:"'Jua'",sz:18},
+ linh:{tag:'메콩 · 씨앗 모임',c:'#2c8248',bg:'#e8f7e3',f:"'Gaegu'",sz:20,w:700},
+ capt:{tag:'보급선 선장',c:'#7a4524',bg:'#f5e9dc',f:"'Do Hyeon'",sz:18},
+ radio:{tag:'국제 유전자 은행 무전',c:'#9ff0bf',bg:'#1f2a3a',f:"'Nanum Gothic Coding'",sz:15.5,dark:1},
+ memo:{tag:'이전 관리인의 쪽지',c:'#6b5530',bg:'#fbf2d6',f:"'Nanum Pen Script'",sz:24,paper:1},
+};
+function voiceCSS(){ if(document.getElementById('voiceCss')) return; const s=document.createElement('style'); s.id='voiceCss';
+ s.textContent=`.vname{display:inline-flex;align-items:baseline;gap:6px;margin:2px auto 0;padding:3px 12px;border-radius:999px;color:#fff;font-family:var(--fd);font-size:16px}
+.vname small{font-family:var(--fb);font-size:11.5px;opacity:.85}
+.vbub{position:relative;margin:10px 0 0;padding:12px 14px;border-radius:16px;border:2.5px solid;text-align:left;word-break:keep-all;line-height:1.6;min-height:3.4em}
+.vbub:before{content:'';position:absolute;top:-10px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom:10px solid;border-bottom-color:inherit}
+.vbub.dark{box-shadow:inset 0 0 0 2px rgba(159,240,191,.15);background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+.vbub.dark .vt:before{content:'📻 '}
+.vbub.paper{background-image:repeating-linear-gradient(0deg,transparent 0 1.55em,rgba(107,85,48,.18) 1.55em calc(1.55em + 1px));line-height:1.55;transform:rotate(-.6deg)}
+.vbub.think{border-style:dashed;background:rgba(255,255,255,.7)!important}
+.vbub.think .vt{font-style:normal;opacity:.92}
+.vbub .vt b{font-weight:inherit;background:linear-gradient(transparent 60%,rgba(255,214,90,.55) 60%)}
+.vcur{display:inline-block;width:.5em;animation:vblink .8s steps(1) infinite}
+@keyframes vblink{50%{opacity:0}}
+#cineTx .vbub:before{left:30px}
+@media (prefers-reduced-motion:reduce){.vcur{animation:none}}`; document.head.appendChild(s); }
+function voiceOf(id){ return VOICE[id]||{tag:'',c:'#5b6a92',bg:'#f1f3fb',f:'var(--fb)',sz:17}; }
+// narration by the player (ends with ~다.) is shown as a dashed "속마음" bubble
+function isThought(id,t){ return id==='me'&&/다[.…!?]?['”]?$/.test(String(t).trim()); }
+function voiceText(id,t){ t=String(t); if(id==='radio'&&!/^치직/.test(t)) t='치직… '+t; return t; }
+function voiceBubble(who,t,extra){ const [id,nm]=who, v=voiceOf(id), th=isThought(id,t);
+ const cls=['vbub',v.dark?'dark':'',v.paper?'paper':'',th?'think':''].join(' ');
+ const bc=v.dark?'#3d5068':v.c;
+ return `<div class="vname" style="background:${v.dark?'#3d5068':v.c}">${th?'💭 ':''}${nm}${v.tag&&v.tag!==nm?`<small>${th?'속마음':v.tag}</small>`:''}</div>
+ <div class="${cls}" style="border-color:${bc};background-color:${v.bg};color:${v.dark?v.c:'var(--ink)'};font-family:${v.f},var(--fb),sans-serif;font-size:${v.sz}px;font-weight:${v.w||400}${extra||''}"><span class="vt" data-full="${encodeURIComponent(voiceText(id,t))}">${voiceText(id,t)}</span></div>`; }
+// typewriter reveal; returns true while still typing so the first tap completes the line
+let VTY=null;
+function voiceType(root){ const el=root&&root.querySelector('.vt'); if(VTY){ clearInterval(VTY.h); VTY=null; } if(!el) return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; const full=decodeURIComponent(el.dataset.full); let n=0;
+ const step=()=>{ n+=2; if(n>=full.length){ el.textContent=full; clearInterval(VTY.h); VTY=null; return; } el.innerHTML=full.slice(0,n).replace(/</g,'&lt;')+'<span class="vcur">▍</span>'; };
+ el.textContent=''; VTY={h:setInterval(step,28),done:()=>{ clearInterval(VTY.h); VTY=null; el.textContent=full; }}; step(); }
+function voiceSkipType(){ if(VTY){ VTY.done(); return true; } return false; }
+function lineCard(L,i,n,skip){ voiceCSS(); const [who,t]=L, v=voiceOf(who[0]);
+ return `<canvas id="chCv" data-ch="${who[0]}" style="width:150px;height:150px;display:block;margin:0 auto"></canvas>${voiceBubble(who,t)}<div class="btns"><span class="note" style="flex:1;align-self:center;text-align:left">${i+1}/${n}</span>${skip?'<button class="sbtn" id="mSk">건너뛰기</button>':''}<button class="sbtn pri" id="mNx">${i+1<n?'다음':'좋아요'}</button></div>`; }
+function playLines(raw,then,key){ const lines=resolveLines(raw); if(!lines.length){ then&&then(); return; } let i=0; const sp=S.speed; S.speed=0;
+  META.seen=META.seen||{}; const skip=key&&META.seen[key];
+  const end=()=>{ closeModal(); if(key){ META.seen[key]=1; save(); } S.speed=sp||1; then&&then(); };
+  const show=()=>showModal(lineCard(lines[i],i,lines.length,skip),m=>{ chStart(); voiceType(m);
+    const nx=()=>{ if(voiceSkipType()) return; sfx.tap(); i++; if(i<lines.length) show(); else end(); };
+    m.querySelector('#mNx').onclick=nx; const b=m.querySelector('.vbub'); if(b) b.onclick=nx;
+    const k=m.querySelector('#mSk'); if(k) k.onclick=()=>{ voiceSkipType(); sfx.tap(); end(); }; }); show(); }
+function newStory(){ const s=newRun('story'); s.seeds={}; s.unl=[]; s.fund=0; s.autoEv=false; s.ch=-1; s.flags={}; s.bt={}; return s; }
+function beginChapter(i){ const c=STORY[i]; S.ch=i; S.chDone=0; S.flags=S.flags||{}; S.bt={}; S.base={food:S.food,harvests:S.harvests,crosses:S.crosses};
+  for(const k in c.seeds){ S.seeds[k]=(S.seeds[k]||0)+c.seeds[k]; if(!S.unl.includes(k)) S.unl.push(k); }
+  c.ev.forEach(e=>S.evq.push({t:e.t,at:S.day+e.at,dur:e.dur||EVT[e.t].dur}));
+  S.crq=(S.crq||[]).concat(c.crates.map(x=>({at:S.day+x.at,v:x.v})));
+  S.fund+=c.fund||0; (c.gift||[]).forEach(([t,k])=>{ if(t==='en') S.en[k]=Math.max(1,S.en[k]); else if(t==='up') S.up[k]=Math.max(1,S.up[k]); else S.rob[k]=1; });
+  if(c.night!=null){ const d=S.day+c.night; S.season=((12-d)%24+24)%24; }
+  if(c.setup) c.setup();
+  S.base.day=S.day; S.snap=null; S.snap=JSON.stringify(S); save(); }
+// mid-chapter story beats: checked every sim step from checkGoal
+function storyBeats(){ const c=STORY[S.ch]; if(!c||!c.beats||!$('#modal').hidden||TUT) return; S.bt=S.bt||{};
+  for(let k=0;k<c.beats.length;k++){ if(S.bt[k]) continue; let ok=false; try{ ok=c.beats[k].when(); }catch(e){} if(ok){ S.bt[k]=1; playLines(c.beats[k].lines,null,`b${S.ch}_${k}`); return; } } }
+function storyTick(){ if(S.ch>=4) S.vmax=Math.max(S.vmax??-99,S.vault.temp); storyBeats(); }
+function storyLeft(){ const c=STORY[S.ch]; return c&&c.limit?Math.max(0,Math.ceil(c.limit-(S.day-S.base.day))):0; }
+function storyFail(){ S.chDone=1; S.speed=0; sfx.bad(); const i=S.ch;
+  showModal(`<div class="big">🥀</div><h2>${i+1}장 · 시간이 다 됐어요</h2><p>${STORY[i].limit}일 안에 목표를 이루지 못했어요. 이 장의 처음으로 돌아가 다시 도전해요. 지금까지 고른 선택은 그대로 남아요.</p><div class="btns"><button class="sbtn" id="mHome">처음 화면</button><button class="sbtn pri" id="mRe">이 장 다시 하기</button></div>`,m=>{
+    m.querySelector('#mHome').onclick=()=>{ closeModal(); const r=JSON.parse(S.snap); r.snap=S.snap; S=r; save(); showTitle(); };
+    m.querySelector('#mRe').onclick=()=>{ closeModal(); const sn=S.snap, r=JSON.parse(sn); r.snap=sn; startRun(r); storyIntro(r.ch,false); }; }); }
+function storyIntro(i,inGame){ const c=STORY[i], evs=c.ev.map(e=>`${EVT[e.t].ic} ${EVT[e.t].n}`).join(' · ');
+  showModal(`<div class="big">${c.ic}</div><h2>${i+1}장. ${c.n}</h2><p>${c.d}</p>
+    <div class="it" style="flex-direction:column;align-items:flex-start;text-align:left;gap:2px"><b style="font-family:var(--fd);font-weight:400">🎯 ${c.limit?c.limit+'일 안에 이루기':'이번 장의 목표'}</b>${goalText(c.goal).map(t=>`<span style="font-size:14px">${t}</span>`).join('')}</div>
+    ${evs?`<p class="note" style="margin:0">다가오는 위기: ${evs}</p>`:''}
+    <div class="btns">${inGame?`<button class="sbtn" id="mLn">이야기 다시 보기</button>`:''}<button class="sbtn pri" id="mGo">${inGame?'계속하기':'시작'}</button></div>`,m=>{
+    m.querySelector('#mGo').onclick=()=>{ sfx.tap(); closeModal(); };
+    const ln=m.querySelector('#mLn'); if(ln) ln.onclick=()=>{ closeModal(); playLines(c.intro,()=>storyIntro(i,true)); };
+  }); }
+function storyOpen(){ return !!(META.done&&META.done[SCN.length-1])||(META.story||0)>0; }
+function startStory(plus){ startRun(newStory()); if(plus){ S.fund+=30; S.plus=1; } beginChapter(0); playLines(STORY[0].pro.concat(STORY[0].intro),()=>storyIntro(0,false),'pro'); }
+// ---- chapter choices (C1 sorghum, C3 pokkali, C5 one ship = existing; energy, renegotiation, new variety = new) ----
+const XCH={
+ energy:{who:CHIEF,pre:[[CHIEF,'원칙은 원칙입니다. 그래도 당신 생각을 듣고 싶군요. 극야 동안 전기를 어디에 먼저 쓸까요?']],
+   q:'극야와 눈폭풍 동안 전기를 어디에 집중할까요?',
+   o:[{l:'❄️ 저장고 냉각 우선',d:'저장고가 2도 더 차갑게 버텨요. 대신 온실 조명·난방이 85%로 줄어 작물이 천천히 자라요.',fx:()=>{ S.flags.epol='vault'; },
+       after:[[CHIEF,'씨앗 상자는 걱정 없겠군요.'],[ME,'온실 작물은 조금 더 천천히 자라겠지. 그래도 금고는 안전하다.']]},
+      {l:'🌾 온실·식량 우선',d:'온실에 전기를 더 돌려 작물이 잘 자라요. 대신 저장고 냉각이 약해져 온도가 오를 수 있어요.',fx:()=>{ S.flags.epol='farm'; },
+       after:[[CHIEF,'저장고 온도계를 자주 보세요. 영하 12도를 넘으면 씨앗이 힘을 잃습니다.'],[ME,'지금 자라는 씨앗도 미래다. 둘 다 지켜 보자.']]},
+      {l:'🔀 에너지를 나눠 늘리기',d:'🪙20으로 설비를 점검해요. 이 장이 끝날 때 태양광·풍력·지열을 모두 갖췄다면, 마지막 장에 풍력·지열이 한 단계씩 오르고 지역 협력도 쌓여요.',dis:()=>S.fund<20?'🪙20이 필요해요':'',fx:()=>{ S.fund-=20; S.flags.epol='dist'; },
+       after:[[CHIEF,'당장은 손해 같지만… 한 가지가 멈춰도 다른 게 돌아가겠군요.'],[CAPT,'바람, 땅속 열, 연료. 배도 엔진이 하나뿐이면 위험하오.']]}],
+   hook:[]},
+ renego:{who:LINH,pre:[[LINH,'회사 씨앗값 때문에 이웃 세 집이 포칼리 벼를 포기하고 옛 벼로 돌아갔어요.'],[LINH,'그 벼는 짠물에 다시 말라요. 씨앗이 있는데도 심지 못하는 거예요.'],
+     [CAPT,'회사 쪽에서도 협상할 뜻이 있다더군. 받은 돈 일부를 돌려주면 공공 배포를 허락하겠다고.'],[CHIEF,'그 돈으로 이미 시설을 고쳤습니다. 기금이 넉넉해야 가능합니다.']],
+   q:'회사와 다시 협상할까요?',
+   o:[{l:'🤝 🪙50을 돌려주고 공공 배포 되찾기',d:'포칼리 벼를 누구나 다시 심을 수 있어요. 기금이 크게 줄어요.',dis:()=>S.fund<50?'🪙50이 필요해요. 기금을 모으면 나중에 다른 기회가 올지도 몰라요.':'',fx:()=>{ S.fund-=50; S.flags.renego=1; },
+       after:[[LINH,'정말요? 다음 주에 바로 씨앗 나눔 날을 열게요!'],[CHIEF,'돈으로 산 시간을, 돈으로 되돌렸군요. 잘했습니다.']]},
+      {l:'📜 계약을 지키기',d:'기금은 그대로예요. 포칼리 벼는 계속 씨앗값을 내야 심을 수 있어요.',fx:()=>{ S.flags.renego=0; },
+       after:[[LINH,'…알겠어요. 우리끼리 씨앗값을 모아 볼게요.'],[CAPT,'회사 사람이 그러더군. 새 품종이 나오면 다시 이야기하자고.']]}],hook:[]},
+ variety:{who:CHIEF,pre:()=>[[CHIEF,'교배로 태어난 새 품종입니다. 이 씨앗을 어떻게 세상에 내보내겠습니까?'],
+     F().sold&&!F().renego?[CAPT,'회사가 새 품종 공동 라이선스를 제안했소. 받아들이면 포칼리 벼를 공공 배포로 풀어 주겠다는군.']:[CAPT,'회사가 공동 라이선스를 제안했소. 자금과 냉각 설비를 대겠다고.'],
+     [LINH,'메콩 씨앗 모임은 먼저 시험 재배를 해 보고 싶어 해요.'],[AMINA,'우리 마을도요. 우리 땅에서 어떻게 자라는지 봐야 믿을 수 있어요.']],
+   q:'새 품종을 누구와 먼저 나눌까요?',
+   o:[{l:'🌍 누구나 쓰게 공개 배포',d:'누구나 자유롭게 심고 연구해요. 받는 돈은 없어요.',fx:()=>{ S.flags.dist='open'; },
+       after:[[RADIO,'여러 대학과 농부 단체가 새 품종 시험 재배를 신청했습니다.'],[CHIEF,'씨앗이 문을 열고 나가는군요.']]},
+      {l:'🏘️ 지역 씨앗 모임 먼저',d:'아미나와 린의 씨앗 모임이 먼저 길러 보고 늘려요. 퍼지는 속도는 느리지만 지역끼리 더 단단히 이어져요.',fx:()=>{ S.flags.dist='local'; },
+       after:[[AMINA,'우리 땅에서 먼저 길러 보고 결과를 꼭 알려 줄게요.'],[LINH,'메콩 모임이 거둔 씨앗은 다른 해안 마을과 바꿀게요.']]},
+      {l:'🏢 회사와 공동 라이선스',d:F_licText(),fx:()=>{ const f=S.flags; f.dist='lic'; if(f.sold&&!f.renego){ f.renego=1; f.renegoBy='lic'; S.fund+=20; } else { S.fund+=60; S.up.cool=Math.min(UPG.cool.max,(S.up.cool||0)+1); } },
+       after:()=>[[CHIEF,'자금은 든든해졌습니다. 다만 새 품종을 쓰려면 계약서를 읽어야겠지요.'],...(S.flags.renegoBy==='lic'?[[LINH,'포칼리 벼가 공공 배포로 풀렸대요! 대신 새 품종은 회사와 나누는 거죠?']]:[])]}],hook:[]},
+};
+function F_licText(){ return '자금을 받아요. 이미 회사와 계약했다면 대신 포칼리 벼 공공 배포를 되찾아요. 새 품종은 사용료를 내야 쓸 수 있어요.'; }
+function showChoice(ch,then){ S.flags=S.flags||{}; const sp=S.speed; S.speed=0;
+  const opts=ch.o.map((o,k)=>{ const why=o.dis?o.dis():''; return `<button class="sd" data-o="${k}" ${why?'disabled':''} style="text-align:left;align-items:flex-start"><span class="nm" style="font-size:16px">${o.l}</span><span style="font-size:13px;color:var(--ink2)">${o.d}</span>${why?`<span style="font-size:12.5px;color:#c0603f">🔒 ${why}</span>`:''}</button>`; }).join('');
+  showModal(`<canvas id="chCv" data-ch="${ch.who[0]}" style="width:130px;height:130px;display:block;margin:0 auto"></canvas><div style="font-family:var(--fd);font-size:15px;color:var(--ink2)">${ch.who[1]}</div><p style="font-size:16.5px;line-height:1.55;margin:4px 0 2px">${ch.q}</p>
+    <div class="list">${opts}</div><p class="note" style="margin:0">정답은 없어요. 고른 길에 따라 자원, 이웃, 엔딩이 달라져요.</p>`,m=>{ chStart(); m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true); sfx.good(); const o=ch.o[+b.dataset.o]; o.fx(); closeModal(); S.speed=sp||1; save(); playLines((typeof o.after==='function'?o.after():o.after).concat(ch.hook||[]),then); }); }); }
+function runChoice(ch,then){ playLines(typeof ch.pre==='function'?ch.pre():ch.pre,()=>showChoice(ch,then)); }
+// choice at the start of a chapter (after its intro); the chapter snapshot is retaken so a retry keeps it
+function chapterChoice(i,then){ const f=F(); let ch=null;
+  if(i===4&&!f.epol) ch=XCH.energy; else if(i===5&&f.sold&&f.renego==null) ch=XCH.renego;
+  if(!ch){ then(); return; } runChoice(ch,()=>{ S.snap=null; S.snap=JSON.stringify(S); save(); then(); }); }
+function finaleExtra(){ const f=F(), L=[]; const add=(ks,n=3)=>ks.forEach(k=>{ S.seeds[k]=(S.seeds[k]||0)+n; if(!S.unl.includes(k)) S.unl.push(k); });
+  if(f.help==='amina'){ L.push([AMINA,'사헬 마을들이 씨앗 모임을 만들었어요. 가뭄에 강한 씨앗과 심는 법을 적은 쪽지를 함께 보내요!']); add(['sor_af','corn_te']);
+    L.push([LINH,'우리도 버텼어요. 늦게 온 배 덕분에 다시 모판을 만들었어요. 메콩 씨앗도 조금 보낼게요.']); add(['rice_pk'],1); }
+  if(f.help==='linh'){ L.push([LINH,'메콩 농부 씨앗 모임이 짠물에 강한 벼와 콩을 모았어요. 보내 드릴게요!']); add(['rice_pk','bean_wd']);
+    L.push([AMINA,'우리 마을도 살아 있어요. 할머니 주머니의 마지막 씨앗이 싹 텄어요. 수수도 조금 보낼게요.']); add(['sor_af'],1); }
+  if(f.amina){ L.push([AMINA,'그때 더 보내 준 씨앗을 이웃 마을들이 불려서 모았어요. 저장고에 써 주세요.']); S.fund+=40; }
+  else if(f.amina===0) L.push([AMINA,'우리는 옛날처럼 재와 함께 항아리에 씨앗을 묻어 지켰어요. 이번엔 우리 힘으로 버텼어요.']);
+  if(f.sold&&!f.renego){ const n=S.seeds.rice_pk||0; S.seeds.rice_pk=0; S.lockPk=n; L.push([CAPT,'회사 배가 새 냉각 장비를 싣고 왔소. 그런데 계약상 포칼리 벼는 허가 없이 심을 수 없다는군.']); S.up.cool=Math.min(UPG.cool.max,(S.up.cool||0)+1); }
+  else if(f.sold&&f.renego) L.push([LINH,'다시 열린 포칼리 벼 나눔 날에 다른 나라 농부들도 왔어요.']);
+  else L.push([LINH,'포칼리 벼 나눔 날에 다른 마을 사람들도 왔어요. 씨앗이 씨앗을 불러요.']);
+  if(f.epol==='dist'&&f.distOK){ S.en.wind=Math.min(ENERGY.wind.max,S.en.wind+1); S.en.geo=Math.min(ENERGY.geo.max,S.en.geo+1); L.push([CHIEF,'나눠 늘린 발전소 덕분에 풍력과 지열을 한 단계씩 더 올렸습니다.']); }
+  else if(f.epol==='dist') L.push([CHIEF,'발전소 세 가지를 다 갖추지 못해서, 나눠 쓰기 계획은 절반만 이뤘습니다.']);
+  if(f.epol==='farm'){ for(let k=0;k<2;k++) S.vault.leaks.push({x:rand(.15,.85),y:rand(.15,.6),ph:rand(0,6)}); L.push([CHIEF,'온실에 전기를 몰아 쓰는 동안 냉각 배관이 낡았습니다. 물이 샙니다!']); }
+  if(f.dist==='open'){ add(['wheat_em','pot_an'],1); L.push([RADIO,'공개된 새 품종으로 시험 재배를 한 연구소들이 결과와 씨앗을 보내왔습니다.']); }
+  if(f.dist==='local'){ add(['bean_wd','corn_te'],1); L.push([AMINA,'지역 씨앗 모임끼리 새 품종을 바꿔 길렀어요. 늘어난 씨앗을 보내요.']); }
+  return L; }
+function storyNext(){ const i=S.ch; S.chDone=1; sfx.good(); unlockCard(['vault','sorghum','monoculture','pokkali','energy','thaw','cbd'][i]||'vault');
+  if(i===4&&F().epol==='dist') S.flags.distOK=['solar','wind','geo'].every(k=>S.en[k]>0)?1:0;
+  const done=()=>{ if(i+1<STORY.length){ beginChapter(i+1); playLines(STORY[i+1].intro,()=>chapterChoice(i+1,()=>storyIntro(i+1,false)),`i${i+1}`); } else storyEnding(); };
+  const after=()=>{ if(i===5) runChoice(XCH.variety,()=>runChoice(CHOICES[5],done)); else if(CHOICES[i]) runChoice(CHOICES[i],done); else done(); };
+  showModal(`<div class="big">${STORY[i].ic}</div><h2>${i+1}장 완료!</h2><p>${STORY[i].n}</p><div class="btns"><button class="sbtn pri" id="mOk">이야기 계속</button></div>`,m=>m.querySelector('#mOk').onclick=()=>{ closeModal(); playLines(STORY[i].outro,after,`o${i}`); }); }
+// ================= endings: metrics, 5 endings, cinematic, report, gallery =================
+const ENDS={
+  ark:{ic:'🌍',n:'씨앗의 방주',sub:'함께 나눈 미래',fin:'당신은 씨앗을 지켰고, 씨앗이 살아갈 세상도 함께 지켰다.',hint:'씨앗을 나누면서도, 저장고를 끝까지 차갑게 지켜 보세요.'},
+  network:{ic:'🕸️',n:'살아 있는 씨앗 네트워크',sub:'씨앗은 국경을 넘는다',fin:'가장 안전한 저장고는 가장 많은 씨앗을 가진 곳이 아니라, 씨앗을 함께 지키는 사람이 많은 곳이었다.',hint:'저장고 하나보다 여러 곳의 사람들을 믿어 보면 어떨까요?'},
+  gold:{ic:'🔒',n:'황금 금고',sub:'안전하지만 닫힌 미래',fin:'안전한 금고는 만들었다. 이제 그 문을 누구에게 열 것인지 결정해야 한다.',hint:'돈이 꼭 필요한 순간에, 다른 길을 골라 본다면…'},
+  spring:{ic:'🌱',n:'한 줌의 봄',sub:'불완전하지만 다시 시작하는 미래',fin:'완벽하게 지키지는 못했지만, 다시 시작할 이유는 지켜 냈다.',hint:'모든 것을 지키지 못해도, 끝은 아니에요.'},
+  winter:{ic:'❄️',n:'마지막 겨울',sub:'얼음 속에 남은 약속',fin:'마지막 겨울이 모든 이야기의 끝이 되지 않도록, 우리는 씨앗과 함께 기록을 남겼다.',hint:'저장고도, 이웃도 지키지 못한다면 어떤 겨울이 올까요?'}};
+const END_ORDER=['ark','network','gold','spring','winter'];
+function storyStats(){ const f=F(), bkv=Object.values(S.vault.bk), avgBk=bkv.length?bkv.reduce((a,b)=>a+b,0)/bkv.length:0, types=['solar','wind','geo'].filter(k=>S.en[k]>0).length+1;
+  const vmax=S.vmax??S.vault.temp, leaks=S.vault.leaks.length;
+  const stab=(vmax<=-12?2:vmax<=-8?1:0)+(avgBk>=70?1:0)+(leaks===0?1:0)+(types>=4?1:0);
+  const open=!f.sold||f.renego;
+  const share=(f.amina?1:0)+(f.help?1:0)+(f.dist==='open'?2:f.dist==='local'?1:f.dist==='lic'?-1:0)+(f.sold&&!f.renego?-2:0)+(f.renego?1:0);
+  const coop=(f.amina?1:0)+(f.help?1:0)+(f.dist==='local'?2:f.dist==='open'?1:0)+(f.epol==='dist'&&f.distOK?1:0)+(open?1:0);
+  const access=2+(f.sold?-2:0)+(f.renego?2:0)+(f.dist==='open'?2:f.dist==='local'?1:f.dist==='lic'?-1:0);
+  return {bk:backups(),kinds:S.unl.length,food:S.food|0,harv:S.harvests,crosses:S.crosses,deaths:S.deaths,vtemp:+S.vault.temp.toFixed(1),vmax:+vmax.toFixed(1),leaks,avgBk:Math.round(avgBk),types,
+    en:{solar:S.en.solar,wind:S.en.wind,geo:S.en.geo,cool:S.up.cool,tank:S.up.tank},stab,share,coop,access,day:Math.floor(S.day)+1}; }
+// priority: 마지막 겨울 > 살아 있는 씨앗 네트워크 > 황금 금고 > 씨앗의 방주 > 한 줌의 봄
+function endingOf(st,f){ f=f||{};
+  if(st.stab<=1&&(st.avgBk<45||st.bk<6)&&st.coop<=2) return 'winter';
+  if(st.coop>=4&&st.kinds>=12&&st.crosses>=2) return 'network';
+  if(f.sold&&!f.renego&&st.access<=1) return 'gold';
+  if(st.stab>=3&&st.bk>=12&&st.deaths<=15&&st.share>=2&&st.access>=3) return 'ark';
+  return 'spring'; }
+function regionStatus(k,f,st,end){ f=f||{};
+  if(k==='sval') return end==='winter'?'심각한 위기':end==='gold'?'제한적 접근':st.stab>=3?'안정 운영':'회복 중';
+  if(k==='sahel'){ const helped=f.amina||f.help==='amina'; if(end==='winter') return helped?'회복 중':'심각한 위기'; return (helped&&(f.dist==='local'||f.dist==='open'||st.coop>=4))?'네트워크 형성':helped?'안정 운영':'회복 중'; }
+  if(k==='mekong'){ if(f.sold&&!f.renego) return '제한적 접근'; if(end==='winter') return f.help==='linh'?'회복 중':'심각한 위기'; return (f.help==='linh'||st.coop>=4)?'네트워크 형성':'회복 중'; }
+  if(k==='lab'){ if(f.dist==='lic') return '제한적 접근'; if(end==='winter') return '심각한 위기'; return (f.dist==='open'||f.dist==='local')&&st.crosses>=2?'네트워크 형성':'회복 중'; } }
+const STCOL={'안정 운영':'#2f9a5a','네트워크 형성':'#3b7fd9','회복 중':'#d08a1e','제한적 접근':'#8a6fc0','심각한 위기':'#d0503a'};
+function choiceLog(f){ f=f||{}; const r=[];
+  r.push(['🌾 아미나의 두 번째 요청',f.amina?'수수를 더 보냄':f.amina===0?'저장고에 남김':'—']);
+  r.push(['🌊 포칼리 벼',f.sold?(f.renego?(f.renegoBy==='lic'?'회사 계약 → 라이선스로 공공 배포 되찾음':'회사 계약 → 재협상으로 공공 배포'):'회사 독점 계약'):(f.sold===0?'모두와 나눔':'—')]);
+  r.push(['⚡ 극야의 전기',f.epol==='vault'?'저장고 냉각 우선':f.epol==='farm'?'온실·식량 우선':f.epol==='dist'?(f.distOK?'에너지 나눠 늘리기 (성공)':'에너지 나눠 늘리기 (설비 부족)'):'—']);
+  r.push(['🌸 새 품종',f.dist==='open'?'공개 배포':f.dist==='local'?'지역 씨앗 모임 먼저':f.dist==='lic'?'회사와 공동 라이선스':'—']);
+  r.push(['🚢 한 척의 배',f.help==='amina'?'사헬(아미나) 먼저':f.help==='linh'?'메콩(린) 먼저':'—']);
+  return r; }
+function storyEnding(){ if(S.end) return; S.end=1; S.speed=0; const f=Object.assign({},F()), st=storyStats(), end=endingOf(st,f);
+  if(S.lockPk){ S.seeds.rice_pk=(S.seeds.rice_pk||0)+S.lockPk; S.lockPk=0; }
+  META.ends=META.ends||{}; if(META.ends.field){ META.ends.spring=1; delete META.ends.field; }
+  const first=!META.ends[end]; META.ends[end]=1; META.endRec=META.endRec||{}; META.endRec[end]={f,st,t:Date.now()};
+  META.story=Math.max(META.story||0,end==='ark'||end==='network'?2:1); unlockCard('korea'); unlockCard('cbd'); save();
+  playLines([[CHIEF,'우리는 이 씨앗들을 지켰습니다. 이제 이 씨앗을 누구에게, 어떤 방식으로 돌려보내야 할까요?'],finalWord(end,f)],()=>playCine(end,{f,st},{first,live:true})); }
+function finalWord(end,f){ return {ark:[ME,'필요한 곳으로 돌려보내요. 그리고 그곳에서 다시 늘어난 씨앗을 또 받아 둬요.'],network:[ME,'한 곳에만 두지 말아요. 아미나와 린처럼 씨앗을 지킬 사람들에게 나눠 맡겨요.'],
+  gold:[ME,'…계약서에 적힌 대로겠죠. 그래도 문을 넓힐 방법을 찾아볼게요.'],spring:[ME,'남은 씨앗부터, 가장 먼저 기다린 사람에게요.'],winter:[ME,'지금은 돌려보낼 씨앗보다 남길 기록이 먼저예요.']}[end]; }
+// scenes: {bg, v (bg variant), who, say, nar}
+function cineScenes(end,d){ const f=d.f||{}, st=d.st||{};
+  const aid=f.amina||f.help==='amina', pk=f.sold&&!f.renego;
+  const am=aid?'이웃 마을들과 수수를 나눴어요.':'처음엔 서운했어요. 그래도 우리끼리 씨앗을 지키는 법을 찾았어요.';
+  const ln=pk?'포칼리 벼는 잘 자라요. 그런데 씨앗값 때문에 다시 심지 못한 집도 있어요.':f.renego?'계약을 다시 맺어서 포칼리 벼를 누구나 심을 수 있게 됐어요.':'포칼리 벼를 마을마다 늘려서 나눴어요.';
+  const S7={bg:'report'};
+  const by={
+   ark:[{bg:'vault',v:'ok',who:ME,nar:'마지막 폭풍이 지나간 아침.',say:'저장고는 영하 18도. 온실 세 층의 불빛도 그대로다.'},
+    {bg:'sea',v:'back',who:CAPT,nar:'씨앗이 나갔다가, 더 많아져서 돌아왔다.',say:'씨앗을 싣고 떠났던 배요. 이번엔 지역에서 늘린 씨앗을 싣고 돌아왔소.'},
+    {bg:'sahel',v:3,who:AMINA,nar:'사헬, 비가 온 다음 날.',say:am+' 아이에게 말했어요. “함께 심으면 씨앗은 다시 늘어난단다.”'},
+    {bg:'mekong',v:3,who:LINH,nar:'메콩 삼각주, 짠 논의 가을.',say:ln+(f.help==='linh'?' 그때 먼저 와 준 배를 잊지 않아요.':' 우리가 기다린 만큼, 이번엔 다른 마을을 먼저 도울게요.')},
+    {bg:'map',v:'ark',nar:'스발바르와 사헬, 메콩, 연구소가 이어졌다. 씨앗이 오가는 길이 생겼다.'},
+    {bg:'vault',v:'aurora',who:CHIEF,nar:'몇 년 뒤, 저장고 회의실.',say:'성공의 기준을 바꿉시다. 봉인한 상자 수만이 아니라, 씨앗을 다시 심을 수 있는 지역의 수로.'},S7],
+   network:[{bg:'vault',v:st.stab>=3?'ok':'dmg',who:ME,nar:st.stab>=3?'저장고는 버텼다. 하지만 이제 혼자 버틸 필요가 없다.':'중앙 저장고 한쪽 구역이 물과 열에 상했다.',say:'그런데 이상하게 두렵지 않다. 씨앗 목록 옆에 백업이 있는 곳들이 줄줄이 적혀 있으니까.'},
+    {bg:'sea',v:'many',who:CAPT,nar:'항로가 늘었다.',say:'이제 내 배는 스발바르만 오가지 않소. 사헬에서 메콩으로, 메콩에서 학교로.'},
+    {bg:'sahel',v:3,who:AMINA,nar:'사헬 지역 씨앗 은행.',say:(aid?'':'처음엔 우리 힘으로 버텼죠. ')+'이제 마을끼리 서로의 저장고가 되었어요. 한 마을이 가물면 옆 마을이 씨앗을 빌려줘요.'},
+    {bg:'mekong',v:3,who:LINH,nar:'메콩 농부 씨앗 모임.',say:'우리 땅에 맞는 품종과 기르는 법을 정리해서 다른 해안 마을에 보냈어요.'+(pk?' 회사 계약은 남았지만, 다른 벼로 길을 냈어요.':'')},
+    {bg:'map',v:'mesh',nar:'중심 하나에 매달렸던 선이, 지역과 지역을 잇는 그물로 바뀌었다.'},
+    {bg:'vault',v:'aurora',who:CHIEF,nar:'몇 년 뒤.',say:'저는 금고를 지켰고, 당신은 그물을 짰군요. 이전 관리인의 쪽지가 이제야 이해됩니다.'},S7],
+   gold:[{bg:'vault',v:'lux',who:ME,nar:'저장고는 세계에서 가장 정교한 시설이 되었다.',say:'그런데 온실 세 층 중 두 층은 불이 꺼져 있다. 운영비 절감이라고 했다.'},
+    {bg:'sea',v:'docs',who:CAPT,nar:'반출 허가서가 한 뭉치.',say:'서류를 기다리다 파종 시기를 놓친 마을도 있소. 씨앗은 배 안에 있는데 말이오.'},
+    {bg:'sahel',v:aid?2:1,who:AMINA,nar:'사헬.',say:'씨앗이 어딘가에 있다는 것만으론 충분하지 않아요. 심을 수 있어야 해요.'},
+    {bg:'mekong',v:1,who:LINH,nar:'메콩, 씨앗 가게 앞.',say:'할아버지의 벼였는데, 다시 심으려면 돈을 내야 해요. 이건 아니라고 회사에 편지를 썼어요.'},
+    {bg:'map',v:'gate',nar:'씨앗은 스발바르에 안전하게 있다. 하지만 밖으로 나가는 길마다 자물쇠가 걸렸다.'},
+    {bg:'vault',v:'lux',who:CHIEF,nar:'저장고 회의실.',say:'그때는 돈이 필요했습니다. 그 덕에 냉각기는 한 번도 멈추지 않았지요. 하지만 공공 배포를 지키지 못한 대가도 우리가 치르고 있습니다.'},S7],
+   spring:[{bg:'vault',v:'dmg',who:ME,nar:'폭풍이 지나간 뒤.',say:'몇몇 상자는 힘을 잃었다. 온실 한 층은 아직 수리 중이다.'},
+    {bg:'sea',v:'one',who:CAPT,nar:'연료선이 다시 다닌다.',say:'남은 씨앗 상자부터 싣겠소. 기다린 순서대로.'},
+    {bg:'sahel',v:1,who:AMINA,nar:'작은 밭.',say:'작은 밭에 심었어요. 거둔 씨앗의 절반은 다음 계절을 위해 남겨요. 아직 끝나지 않았어요.'},
+    {bg:'mekong',v:1,who:LINH,nar:'염분이 낮은 작은 논 하나.',say:'살아남은 벼를 한 줄씩 늘리고 있어요. 새싹 사진 보낼게요.'},
+    {bg:'map',v:'sparse',nar:'선은 가늘지만 끊어지지 않았다.'},
+    {bg:'vault',v:'dawn',who:CHIEF,nar:'봄이 오는 스발바르.',say:'살아남은 씨앗부터, 지역과 함께 다시 늘립시다. 이번엔 기록도 더 꼼꼼히.'},S7],
+   winter:[{bg:'vault',v:'dark',who:ME,nar:'냉각기가 멈췄다. 정전과 누수가 겹치며 저장 구역 몇 곳의 온도가 올라갔다.',say:'손전등 불빛 아래에서 상자 번호를 하나씩 확인한다.'},
+    {bg:'sea',v:'ice',who:CAPT,nar:'항구는 얼음에 갇혔다.',say:'배는 못 움직이오. 그래도 기록 상자 하나는 남쪽 배에 실어 보냈소.'},
+    {bg:'sahel',v:0,who:AMINA,nar:'사헬, 밤의 무전.',say:'할머니 주머니에 남은 씨앗 몇 알과 심는 법을 적은 공책. 이건 꼭 지킬게요.'},
+    {bg:'mekong',v:0,who:LINH,nar:'메콩, 물에 잠긴 논.',say:'볍씨 한 줌과 할아버지 이야기를 적어 두었어요. 언젠가 누군가 읽을 수 있게요.'},
+    {bg:'archive',who:CHIEF,nar:'기록실.',say:'씨앗 목록, 재배법, 지역 연락처. 모두 기록 장치에 남깁니다. 이전 관리인의 쪽지도 함께요.'},
+    {bg:'future',nar:'먼 훗날, 누군가 얼음 속에서 기록 장치를 찾았다. 그는 씨앗 한 알을 흙에 묻었다.'},S7]};
+  return by[end]; }
+let CINE=null;
+function cineCSS(){ if(document.getElementById('cineCss')) return; const s=document.createElement('style'); s.id='cineCss';
+  s.textContent=`#cine{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;background:#1f2540;color:var(--ink)}
+#cine canvas{display:block;width:100%;flex:0 0 42%;min-height:170px}
+#cineBox{flex:1;min-height:0;background:var(--paper,#fff);border-radius:20px 20px 0 0;margin-top:-16px;padding:14px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;position:relative}
+#cineTx{flex:1;min-height:0;overflow:auto;word-break:keep-all}
+#cineTx .nar{font-size:14px;color:var(--ink2);font-style:italic;margin:0 0 6px}
+#cineTx .who{font-family:var(--fd);font-size:14.5px;color:var(--ink2)}
+#cineTx .say{font-size:17px;line-height:1.6;margin:2px 0 0}
+#cineTx .fin{font-family:var(--fd);font-size:18px;line-height:1.5;text-align:center;margin:6px 0 10px}
+#cineTx .grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:13.5px}
+#cineTx .grid2 span{background:#f3f6fb;border-radius:10px;padding:5px 8px}
+#cineTx .reg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}
+#cineTx .reg div{border:1.5px solid var(--line);border-radius:12px;padding:5px 8px;font-size:13px}
+#cineTx .cl{font-size:13px;margin:2px 0;color:var(--ink2)}
+#cineBar{display:flex;align-items:center;gap:8px}
+#cineDots{flex:1;display:flex;gap:4px}#cineDots i{width:7px;height:7px;border-radius:50%;background:#d5d9e6}#cineDots i.on{background:#5b6a92}
+.cfade{animation:cfade .45s ease}@keyframes cfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cfade{animation:none}}`; document.head.appendChild(s); }
+function playCine(end,d,opt){ opt=opt||{}; cineCSS(); voiceCSS(); closeModal(); if(S) S.speed=0; const sc=cineScenes(end,d); const E=ENDS[end];
+  let el=document.getElementById('cine'); if(el) el.remove(); el=document.createElement('div'); el.id='cine';
+  el.innerHTML=`<canvas id="cineCv"></canvas><div id="cineBox"><div id="cineTx"></div><div id="cineBar"><div id="cineDots">${sc.map(()=>'<i></i>').join('')}</div><button class="sbtn" id="cineSk">건너뛰기</button><button class="sbtn pri" id="cineNx">다음</button></div></div>`;
+  $('#app').appendChild(el); CINE={end,d,sc,i:-1,opt,t0:performance.now()};
+  const go=k=>{ CINE.i=k; CINE.t0=performance.now(); const s=sc[k], tx=$('#cineTx'); tx.classList.remove('cfade'); void tx.offsetWidth; tx.classList.add('cfade');
+    el.querySelectorAll('#cineDots i').forEach((x,j)=>x.classList.toggle('on',j<=k));
+    if(s.bg==='report') tx.innerHTML=cineReport(end,d,opt); else tx.innerHTML=`${k===0?`<div style="font-family:var(--fd);font-size:13px;color:var(--ink2)">${E.ic} 엔딩 · ${E.n} — ${E.sub}</div>`:''}${s.nar?`<p class="nar">${s.nar}</p>`:''}${s.who?voiceBubble(s.who,s.say,";margin-top:12px"):''}`;
+    voiceType(tx); const last=k===sc.length-1; $('#cineNx').textContent=last?(opt.live?'마치기':'닫기'):'다음'; $('#cineSk').hidden=last;
+    if(last) bindReport(); sfx.tap(); };
+  const finish=()=>{ el.remove(); CINE=null; if(opt.live) endMenu(end,d); else if(opt.back) opt.back(); };
+  $('#cineNx').onclick=()=>{ if(voiceSkipType()) return; if(CINE.i<sc.length-1) go(CINE.i+1); else finish(); };
+  $('#cineSk').onclick=()=>{ voiceSkipType(); go(sc.length-1); };
+  go(0); requestAnimationFrame(cineLoop); }
+function cineReport(end,d,opt){ const E=ENDS[end], st=d.st||{}, f=d.f||{};
+  const regs=[['sval','🏔️ 스발바르'],['sahel','🏜️ 사헬'],['mekong','🌾 메콩'],['lab','🔬 연구·공동체']].map(([k,n])=>{ const s=regionStatus(k,f,st,end); return `<div>${n}<br><b style="color:${STCOL[s]};font-family:var(--fd);font-weight:400">${s}</b></div>`; }).join('');
+  const got=END_ORDER.filter(k=>(META.ends||{})[k]).length;
+  return `<p class="fin">“${E.fin}”</p><div style="font-family:var(--fd);font-size:15px;margin-bottom:4px">📋 관리 보고서 · ${E.ic} ${E.n}${opt.first?' <span style="color:#d0503a">NEW</span>':''}</div>
+   <div class="grid2"><span>❄️ 봉인 품종 ${st.bk}종</span><span>🌱 모은 품종 ${st.kinds}종</span><span>🌾 식량 ${st.food}</span><span>✂️ 수확 ${st.harv}번</span><span>🌸 교배 ${st.crosses}번</span><span>🥀 시든 작물 ${st.deaths}</span>
+   <span>🌡️ 저장고 ${st.vtemp}°C (가장 따뜻할 때 ${st.vmax}°C)</span><span>💧 새는 곳 ${st.leaks} · 씨앗 힘 ${st.avgBk}%</span></div>
+   <div class="cl" style="margin-top:6px">설비: ☀️Lv${st.en.solar} 🌬️Lv${st.en.wind} ♨️Lv${st.en.geo} 🧊Lv${st.en.cool} 🛢️Lv${st.en.tank} · ${st.day}일</div>
+   <div style="font-family:var(--fd);font-size:14.5px;margin-top:8px">🗺️ 세계의 지금</div><div class="reg">${regs}</div>
+   <div style="font-family:var(--fd);font-size:14.5px">🧭 이번 플레이의 선택</div>${choiceLog(f).map(([a,b])=>`<div class="cl">${a} · <b>${b}</b></div>`).join('')}
+   <div class="cl" style="margin-top:6px">나눔 ${st.share} · 지역 협력 ${st.coop} · 씨앗 접근성 ${st.access} · 저장고 안정 ${st.stab}/5</div>
+   <div style="font-family:var(--fd);font-size:14px;margin-top:8px">🏁 찾은 엔딩 ${got}/5</div>
+   ${END_ORDER.filter(k=>!(META.ends||{})[k]).map(k=>`<div class="cl">❔ ${ENDS[k].hint}</div>`).join('')}
+   <p class="cl" style="text-align:center;margin-top:10px">최후의 저장고 · 기획 다혜 · 함께 만든 이 Claude</p>`; }
+function bindReport(){}
+function endMenu(end,d){ const all=END_ORDER.every(k=>(META.ends||{})[k]);
+  showModal(`<div class="big">${ENDS[end].ic}</div><h2>${ENDS[end].n}</h2><p class="note" style="margin:0">다른 선택을 했다면 어떤 세계가 되었을까요?</p>
+    <div class="btns" style="flex-wrap:wrap"><button class="sbtn" id="mHome">처음 화면</button><button class="sbtn" id="mGal">엔딩 도감</button><button class="sbtn pri" id="mRe">처음부터 다시</button>${all?'<button class="sbtn pri" id="mPlus">새 게임+ (🪙30)</button>':''}</div>`,m=>{
+    m.querySelector('#mHome').onclick=()=>{ closeModal(); showTitle(); }; m.querySelector('#mGal').onclick=()=>endingGallery(()=>endMenu(end,d));
+    m.querySelector('#mRe').onclick=()=>{ closeModal(); startStory(); }; const p=m.querySelector('#mPlus'); if(p) p.onclick=()=>{ closeModal(); startStory(true); }; }); }
+function endingGallery(back){ META.ends=META.ends||{}; if(META.ends.field){ META.ends.spring=1; delete META.ends.field; } const R=META.endRec||{};
+  showModal(`<h2>🏁 엔딩 도감</h2><p class="note" style="margin:0">찾은 엔딩 ${END_ORDER.filter(k=>META.ends[k]).length}/5</p><div class="list" style="max-height:60vh;overflow:auto">${END_ORDER.map(k=>{ const E=ENDS[k], got=META.ends[k], r=R[k];
+      return `<div class="it" style="text-align:left;align-items:flex-start"><span class="ic" style="${got?'':'filter:grayscale(1) brightness(.3);opacity:.5'}">${E.ic}</span><div class="tx"><div class="nm">${got?`${E.n} · ${E.sub}`:'???'}</div><div class="ds">${got?(r?choiceLog(r.f).filter(x=>x[1]!=='—').map(x=>x[1]).join(' · '):'예전 버전에서 찾은 엔딩이에요'):'💡 '+E.hint}</div></div>${got?`<button class="sbtn" data-rv="${k}">다시 보기</button>`:''}</div>`; }).join('')}</div>
+    <div class="btns"><button class="sbtn pri" id="mX">닫기</button></div>`,m=>{ m.querySelector('#mX').onclick=()=>{ closeModal(); if(back) back(); };
+    m.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{ const k=b.dataset.rv, r=R[k]||{f:{},st:{bk:0,kinds:0,food:0,harv:0,crosses:0,deaths:0,vtemp:-18,vmax:-18,leaks:0,avgBk:0,types:1,en:{solar:0,wind:0,geo:0,cool:0,tank:0},stab:0,share:0,coop:0,access:0,day:0}};
+      playCine(k,r,{back:()=>endingGallery(back)}); }); }); }
+// ---- cinematic backgrounds ----
+function cineLoop(){ const cv=document.getElementById('cineCv'); if(!cv||!CINE){ return; } const r=cv.getBoundingClientRect(); if(!r.width){ requestAnimationFrame(cineLoop); return; }
+  if(cv.width!==(r.width*DPR|0)||cv.height!==(r.height*DPR|0)){ cv.width=r.width*DPR|0; cv.height=r.height*DPR|0; }
+  const c=cv.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0); const w=r.width,h=r.height, s=CINE.sc[CINE.i], t=performance.now()/1000, red=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;
+  c.clearRect(0,0,w,h); cineBg(c,w,h,s,t*red,CINE);
+  if(s.who&&s.bg!=='report'){ c.save(); const sc=Math.min(2.1,h/105); c.translate(w*.8,h*.96); c.scale(sc,sc); drawChar(c,s.who[0],t); c.restore(); }
+  requestAnimationFrame(cineLoop); }
+function cineBg(c,w,h,s,t,C){ const bg=s.bg, v=s.v; const R=(x,y,ww,hh,r,f)=>{ c.beginPath(); c.roundRect?c.roundRect(x,y,ww,hh,r):c.rect(x,y,ww,hh); c.fillStyle=f; c.fill(); }, O=(x,y,r,f)=>{ c.beginPath(); c.arc(x,y,Math.max(.1,r),0,7); c.fillStyle=f; c.fill(); };
+  const grad=(a,b)=>{ const g2=c.createLinearGradient(0,0,0,h); g2.addColorStop(0,a); g2.addColorStop(1,b); c.fillStyle=g2; c.fillRect(0,0,w,h); };
+  const snow=(n,sp)=>{ for(let k=0;k<n;k++){ const x=(k*97.3+t*sp*(10+k%5))%w, y=(k*53.1+t*sp*(18+k%7))%h; O(x,y,1.2+k%3*.5,'rgba(255,255,255,.85)'); } };
+  if(bg==='vault'){ const dark=v==='dark', aur=v==='aurora'||v==='ok', dawn=v==='dawn';
+    grad(dark?'#0f1428':aur?'#23306b':dawn?'#f7c9b6':'#9fc6ef',dark?'#2a3150':aur?'#5b6bb8':dawn?'#fde9d6':'#e6f1fb');
+    if(aur&&!dark) for(let b=0;b<2;b++){ c.beginPath(); for(let k=0;k<=24;k++){ const x=w*k/24, y=h*(.18+b*.1)+Math.sin(k*.5+t*.6+b*2)*h*.05; k?c.lineTo(x,y):c.moveTo(x,y); } c.strokeStyle=b?'rgba(170,140,255,.35)':'rgba(120,255,200,.4)'; c.lineWidth=h*.07; c.stroke(); }
+    c.fillStyle=dark?'#3a4266':'#e9edf8'; c.beginPath(); c.moveTo(0,h*.72); c.lineTo(w*.3,h*.28); c.lineTo(w*.55,h*.72); c.fill(); c.fillStyle=dark?'#2e3556':'#d6ddf2'; c.beginPath(); c.moveTo(w*.35,h*.72); c.lineTo(w*.7,h*.36); c.lineTo(w,h*.72); c.fill();
+    c.fillStyle=dark?'#c8cde6':'#fff'; c.fillRect(0,h*.72,w,h*.28);
+    const vx=w*.12, vy=h*.74; c.fillStyle=dark?'#666d8a':'#b9c0d6'; c.beginPath(); c.moveTo(vx,vy); c.lineTo(vx,vy-h*.24); c.lineTo(vx+w*.16,vy-h*.32); c.lineTo(vx+w*.16,vy); c.fill();
+    const glow=dark?(Math.sin(t*7)>.6?'#ff7a6a':'#553'):v==='lux'?'#ffd36b':'#8ff3e6'; c.fillStyle=glow; c.globalAlpha=.85; c.beginPath(); c.moveTo(vx+3,vy-h*.22); c.lineTo(vx+w*.16-3,vy-h*.29); c.lineTo(vx+w*.16-3,vy-h*.2); c.lineTo(vx+3,vy-h*.14); c.fill(); c.globalAlpha=1;
+    R(vx+w*.05,vy-h*.1,w*.06,h*.1,3,'#4b5578');
+    const gx=w*.36, gw=w*.24; for(let f=0;f<3;f++){ const on=dark?0:v==='lux'?f===0:v==='dmg'?f!==1:1; R(gx,vy-h*.12*(f+1)-2,gw,h*.11,4,on?'rgba(255,240,190,.95)':'rgba(120,130,160,.8)'); if(on) for(let k=0;k<5;k++) O(gx+gw*(.12+k*.19),vy-h*.12*f-h*.05,3,'#5fbf86'); }
+    if(v==='dmg'){ for(let k=0;k<3;k++){ const ph=(t*.8+k/3)%1; O(vx+w*.04+k*w*.04,vy-h*.18+ph*h*.18,2.5,`rgba(90,170,255,${1-ph})`); } }
+    if(v==='lux'){ R(gx+gw+w*.03,vy-h*.16,w*.08,h*.16,4,'#cfeefe'); O(gx+gw+w*.07,vy-h*.08,6,'#9ad8f5'); }
+    snow(dark?40:18,dark?2:1); return; }
+  if(bg==='sea'){ grad(v==='ice'?'#7d8bb8':'#9fd0f5',v==='ice'?'#c9d3ee':'#e8f5ff'); const sy=h*.62;
+    c.fillStyle=v==='ice'?'#e9eef8':'#5aa7df'; c.fillRect(0,sy,w,h-sy); if(v!=='ice') for(let k=0;k<6;k++){ c.strokeStyle='rgba(255,255,255,.5)'; c.lineWidth=2; c.beginPath(); for(let x=0;x<=w;x+=8) c.lineTo(x,sy+12+k*12+Math.sin(x*.05+t*2+k)*3); c.stroke(); }
+    const ships=v==='many'?3:1; for(let k=0;k<ships;k++){ const x=v==='ice'?w*.35:((t*20*(k+1)+k*w*.4)%(w+120))-60, y=sy+(k*10)+Math.sin(t*2+k)*2;
+      c.fillStyle='#c0503a'; c.beginPath(); c.moveTo(x,y); c.lineTo(x+70,y); c.lineTo(x+60,y+16); c.lineTo(x+8,y+16); c.fill(); R(x+18,y-16,28,16,3,'#fff'); R(x+48,y-26,6,26,2,'#5b6380');
+      const cr=v==='docs'?2:v==='one'?2:4; for(let q=0;q<cr;q++) R(x+6+q*12,y-10,10,10,2,v==='docs'&&q?'#fff8e6':'#d9a066'); }
+    if(v==='ice') for(let k=0;k<8;k++) R(k*w/8,sy-4+((k*37)%9),w/9,10,4,'#fff');
+    if(v==='docs') for(let k=0;k<6;k++){ const ph=(t*.4+k/6)%1; c.save(); c.translate(w*.2+k*w*.1,h*.1+ph*h*.4); c.rotate(ph*3); R(-7,-9,14,18,2,'#fff8e6'); c.restore(); }
+    return; }
+  if(bg==='sahel'){ grad(v===0?'#2b2d52':'#ffcf8a',v===0?'#6b5a7a':'#ffeccc'); if(v!==0) O(w*.18,h*.25,h*.12,'rgba(255,240,170,.95)'); else for(let k=0;k<20;k++) O((k*71)%w,(k*37)%(h*.5),1.2,'#fff');
+    c.fillStyle=v===0?'#7a5a4a':'#e8b06a'; c.beginPath(); c.moveTo(0,h*.7); c.quadraticCurveTo(w*.3,h*.55,w*.6,h*.68); c.quadraticCurveTo(w*.8,h*.75,w,h*.62); c.lineTo(w,h); c.lineTo(0,h); c.fill();
+    c.fillStyle=v===0?'#5e4438':'#d39a55'; c.fillRect(0,h*.8,w,h*.2);
+    const n=[2,6,10,16][v]||8; for(let k=0;k<n;k++){ const x=w*.05+k*(w*.6/n), y=h*.84+(k%2)*6, sw=Math.sin(t*1.5+k)*3; c.strokeStyle='#7a9a4a'; c.lineWidth=2; c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+sw,y-h*.12,x+sw*1.5,y-h*.2); c.stroke(); for(let q=0;q<4;q++) O(x+sw*1.5+Math.sin(q)*2,y-h*.2-q*3,2.6,'#c0503a'); }
+    R(w*.6,h*.66,w*.1,h*.14,3,'#c98a5a'); c.fillStyle='#a8683a'; c.beginPath(); c.moveTo(w*.59,h*.66); c.lineTo(w*.65,h*.56); c.lineTo(w*.71,h*.66); c.fill(); return; }
+  if(bg==='mekong'){ grad('#bfe6f5','#effaf2'); c.fillStyle='#7cc0e8'; c.fillRect(0,h*.5,w,h*.08);
+    for(let r=0;r<4;r++){ const y=h*.58+r*h*.105; c.fillStyle=r%2?'#a9d9c3':'#b9e3cc'; c.fillRect(0,y,w,h*.105); c.fillStyle='rgba(120,190,230,.35)'; c.fillRect(0,y+h*.08,w,3);
+      const n=[1,3,5,8][v]||5; for(let k=0;k<n*2;k++){ const x=w*.04+k*(w*.6/(n*2)), sw=Math.sin(t*1.4+k+r)*2; c.strokeStyle=v===0?'#a7a07a':'#4f9a4a'; c.lineWidth=1.6; for(let q=-1;q<=1;q++){ c.beginPath(); c.moveTo(x,y+h*.08); c.lineTo(x+q*3+sw,y+h*.01); c.stroke(); } if(v>=3) O(x+sw,y,2.2,'#e8c24a'); } }
+    if(v===0){ c.fillStyle='rgba(90,150,210,.45)'; c.fillRect(0,h*.58,w,h*.42); } return; }
+  if(bg==='map'){ grad('#cfe8f8','#e9f5fd'); c.fillStyle='#f6efd9'; [[.5,.14,.18,.08],[.32,.6,.16,.14],[.78,.56,.13,.16],[.55,.86,.2,.09]].forEach(([x,y,rx,ry])=>{ c.beginPath(); c.ellipse(w*x,h*y,w*rx,h*ry,0,0,7); c.fill(); });
+    const N={sv:[.5,.14,'스발바르'],sa:[.3,.58,'사헬'],me:[.78,.56,'메콩'],lab:[.55,.86,'연구소·학교'],c1:[.15,.82,'마을 씨앗 은행'],c2:[.9,.84,'해안 마을']};
+    const L={ark:[['sv','sa'],['sv','me'],['sv','lab'],['sa','me'],['me','lab']],mesh:[['sa','me'],['me','lab'],['lab','sa'],['sa','c1'],['me','c2'],['c1','lab'],['c2','lab'],['sv','sa']],gate:[['sv','sa'],['sv','me'],['sv','lab']],sparse:[['sv','sa'],['sv','me']]}[v]||[];
+    const P=k=>[w*N[k][0],h*N[k][1]];
+    L.forEach(([a,b],j)=>{ const [x1,y1]=P(a),[x2,y2]=P(b); c.strokeStyle=v==='gate'?'rgba(140,120,190,.5)':v==='sparse'?'rgba(91,106,146,.35)':'rgba(59,127,217,.6)'; c.lineWidth=v==='sparse'?1.5:2.5; c.setLineDash(v==='gate'?[5,5]:[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.setLineDash([]);
+      const n=v==='gate'?1:2; for(let q=0;q<n;q++){ let ph=(t*.25+j*.17+q*.5)%1; if(v==='gate') ph=Math.min(ph,.45); const back=(q%2)&&v!=='gate'; const x=back?x2+(x1-x2)*ph:x1+(x2-x1)*ph, y=back?y2+(y1-y2)*ph:y1+(y2-y1)*ph; O(x,y,4,'#7cc56a'); O(x,y,1.8,'#fff'); }
+      if(v==='gate'){ const mx=x1+(x2-x1)*.5, my=y1+(y2-y1)*.5; R(mx-6,my-4,12,10,2,'#8a6fc0'); c.strokeStyle='#8a6fc0'; c.lineWidth=2; c.beginPath(); c.arc(mx,my-4,4,Math.PI,0); c.stroke(); } });
+    const st=C.d.st||{}, f=C.d.f||{}, used=new Set(L.flat()); const regK={sv:'sval',sa:'sahel',me:'mekong',lab:'lab'};
+    for(const k in N){ if(!used.has(k)&&!regK[k]) continue; const [x,y]=P(k), main=k==='sv'&&v!=='mesh'; O(x,y,main?11:8,'#fff'); O(x,y,main?7:5,k==='sv'?'#5b6a92':'#3b7fd9');
+      c.font='12px Jua,sans-serif'; c.textAlign='center'; c.fillStyle='#3f4660'; c.fillText(N[k][2],x,y+(y>h*.8?-14:22));
+      if(regK[k]){ const s2=regionStatus(regK[k],f,st,C.end); c.font='11px Jua,sans-serif'; c.fillStyle=STCOL[s2]; c.fillText(s2,x,y+(y>h*.8?-28:36)); } }
+    return; }
+  if(bg==='archive'){ grad('#1d2238','#3a3f60'); for(let r=0;r<4;r++){ c.fillStyle='#5a4a3a'; c.fillRect(w*.05,h*(.2+r*.18),w*.55,4); for(let k=0;k<8;k++) R(w*.07+k*w*.065,h*(.2+r*.18)-h*.12,w*.05,h*.12,2,['#8a7a6a','#a08a6a','#6a5a4a'][(k+r)%3]); }
+    const pul=.5+.5*Math.sin(t*3); R(w*.3,h*.82,w*.18,h*.1,4,'#5b6a92'); O(w*.39,h*.87,6,`rgba(120,255,200,${.4+.5*pul})`); R(w*.12,h*.84,w*.12,h*.08,2,'#fff8e6'); return; }
+  if(bg==='future'){ grad('#e8eef8','#ffffff'); c.fillStyle='#dfe6f2'; c.fillRect(0,h*.7,w,h*.3); snow(14,.6);
+    R(w*.2,h*.74,w*.14,h*.07,4,'#5b6a92'); O(w*.27,h*.775,3,'rgba(120,255,200,.8)');
+    c.fillStyle='#8a6a4a'; c.beginPath(); c.ellipse(w*.55,h*.8,w*.09,h*.035,0,Math.PI,0); c.fill();
+    const k=Math.min(1,(performance.now()-C.t0)/2500); O(w*.55,h*.62+k*h*.15,3.2,'#c9a26a'); c.fillStyle='#ffe1cc'; R(w*.53,h*.55+k*h*.12,w*.05,h*.05,8,'#ffe1cc'); return; }
+  grad('#2b3366','#6b78bd'); for(let k=0;k<30;k++) O((k*71+t*5)%w,(k*37)%h,1.2,'rgba(255,255,255,.8)');
+  c.font='42px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(ENDS[C.end].ic,w/2,h/2); }
+// ================= free mode: challenges + disaster frequency =================
+const FREEG=[{ic:'🌾',lb:'수확',k:'harvests',n:5,r:30},{ic:'🧬',lb:'다양성',k:'div',n:4,r:30},{ic:'❄️',lb:'봉인',k:'backup',n:3,r:40},{ic:'🌾',lb:'식량',k:'food',n:100,r:40},
+  {ic:'📅',lb:'버틴 날',k:'day',n:20,r:50},{ic:'🌸',lb:'교배',k:'crosses',n:1,r:50},{ic:'❄️',lb:'봉인',k:'backup',n:8,r:60},{ic:'🌾',lb:'식량',k:'food',n:300,r:60},{ic:'📅',lb:'버틴 날',k:'day',n:60,r:80},{ic:'🧬',lb:'다양성',k:'div',n:8,r:80},{ic:'❄️',lb:'봉인',k:'backup',n:15,r:100}];
+function freeVal(k){ return k==='div'?diversity():k==='backup'?backups():k==='day'?Math.floor(S.day):S[k]||0; }
+function freeGoal(){ const g=FREEG[S.fg||0]; return g?[{ic:g.ic,lb:g.lb,v:freeVal(g.k),n:g.n}]:null; }
+function freeCheck(){ const g=FREEG[S.fg||0]; if(!g||freeVal(g.k)<g.n) return; S.fg=(S.fg||0)+1; S.fund+=g.r; sfx.good(); toast(`🏅 도전 성공! ${g.ic} ${g.lb} ${g.n} · 🪙${g.r} 보상`); if(!FREEG[S.fg]) toast('🏆 모든 도전을 이뤘어요!'); }
+const EVF=[['끔',0],['가끔',[10,14]],['보통',[6,9]],['자주',[3,5]]];
+function evfLevel(){ return S.evf!=null?S.evf:(S.autoEv?2:0); }
+// ================= lab: what does "changing genes" mean? =================
+function geneInfo(){ unlockCard('gmo'); unlockCard('crispr');
+  const row=(ic,t,x,ex)=>`<div class="it" style="align-items:flex-start;text-align:left"><span class="ic">${ic}</span><div class="tx"><div class="nm">${t}</div><div class="ds" style="font-size:13.5px">${x}</div><div class="ds" style="color:#2f7a40">${ex}</div></div></div>`;
+  showModal(`<h2>🧬 씨앗의 유전자를 바꾸는 네 가지 방법</h2><div class="list" style="max-height:58vh;overflow:auto">
+    ${row('🏅','선발','어려운 환경에서 살아남은 식물의 씨앗만 골라 다시 심어요. 유전자를 직접 건드리지 않고, 자연이 고른 것을 사람이 이어 가요.','이 게임: 위기를 견딘 작물에서 나오는 적응 씨앗')}
+    ${row('🌸','교배','같은 종의 두 품종을 꽃가루로 맺어 주면, 자식이 부모의 유전자를 반씩 섞어 받아요. 원하는 성질이 나올 때까지 여러 해 걸려요.','이 게임: 교배 실험실 · 예: 통일벼')}
+    ${row('🧪','유전자 변형(GMO)','다른 생물의 유전자를 실험실에서 옮겨 넣어요. 교배로는 절대 섞일 수 없는 성질도 넣을 수 있어요.','예: 세균 유전자를 넣어 벌레가 못 먹는 Bt 옥수수, 비타민 A를 만드는 황금쌀')}
+    ${row('✂️','유전자 편집','유전자 가위(크리스퍼)로 식물 자신의 유전자 한 곳을 정확히 고치거나 꺼요. 다른 생물 유전자를 넣지 않아도 돼요.','예: 쉽게 갈변하지 않는 버섯, 병에 강한 벼 연구')}
+    </div><p class="note" style="margin:0">유전자를 바꾸면 더 빨리 병과 가뭄에 강한 작물을 만들 수 있어요. 하지만 생태계에 퍼질 위험, 씨앗 특허를 가진 몇몇 회사에 농부가 기대게 되는 문제도 있어 나라마다 규칙이 달라요. 어떤 방법이든 재료가 되는 다양한 씨앗이 남아 있어야 해요. 그래서 저장고가 중요해요.</p>
+    <div class="btns"><button class="sbtn pri" id="mOk">알겠어요</button></div>`,m=>m.querySelector('#mOk').onclick=closeModal); }
+Object.assign(CARDS,{
+  gmo:{t:'유전자 변형 작물(GMO)',ic:'🧪',x:'다른 생물의 유전자를 넣어 만든 작물이에요. 1996년부터 미국 등에서 콩과 옥수수로 널리 재배됐어요. 우리나라는 GMO 작물을 들판에서 기르지 않지만, 사료와 기름을 만들 콩·옥수수를 많이 수입해요.'},
+  crispr:{t:'유전자 가위 크리스퍼',ic:'✂️',x:'세균이 바이러스를 막는 방법에서 찾아낸 도구로, 유전자의 원하는 곳을 정확히 잘라 고쳐요. 이를 개발한 두 과학자는 2020년 노벨 화학상을 받았어요.'}
+});
+</script>
+
+<script>
+// ================= character portraits (story dialogue) =================
+let CHL=0;
+function chStart(){ if(!CHL){ CHL=1; requestAnimationFrame(chLoop); } }
+function chLoop(){ const cv=document.getElementById('chCv'); if(!cv||$('#modal').hidden){ CHL=0; return; }
+  const r=cv.getBoundingClientRect(); if(cv.width!==(r.width*DPR|0)||cv.height!==(r.height*DPR|0)){ cv.width=r.width*DPR|0; cv.height=r.height*DPR|0; }
+  const c=cv.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0); c.clearRect(0,0,r.width,r.height);
+  const bg=c.createRadialGradient(r.width/2,r.height*.55,10,r.width/2,r.height*.55,r.width*.55); bg.addColorStop(0,'#eef6ff'); bg.addColorStop(1,'rgba(238,246,255,0)'); c.fillStyle=bg; c.fillRect(0,0,r.width,r.height);
+  c.fillStyle='rgba(120,130,170,.15)'; c.beginPath(); c.ellipse(r.width/2,r.height-10,38,6,0,0,7); c.fill();
+  c.save(); c.translate(r.width/2,r.height-12); c.scale(1.75,1.75); drawChar(c,cv.dataset.ch,performance.now()/1000); c.restore();
+  requestAnimationFrame(chLoop); }
+function drawChar(c,id,t){
+  const R=(x,y,w,h,r,f)=>{ c.beginPath(); c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h); c.fillStyle=f; c.fill(); };
+  const C=(x,y,r,f)=>{ c.beginPath(); c.arc(x,y,r,0,7); c.fillStyle=f; c.fill(); };
+  const bob=Math.sin(t*2.2)*.8, blink=(t%3.6)<.12;
+  if(id==='memo'){ c.save(); c.translate(0,bob); c.rotate(-.06); R(-26,-70,52,64,4,'#fff8e6'); c.strokeStyle='#e8d7ad'; c.lineWidth=1.2; c.strokeRect(-26,-70,52,64);
+    c.strokeStyle='#8a7a6a'; c.lineWidth=1.4; for(let k=0;k<6;k++){ c.beginPath(); c.moveTo(-19,-58+k*8); c.lineTo(k===5?2:19,-58+k*8); c.stroke(); } C(0,-70,3.5,'#ff8a7a'); c.restore(); return; }
+  if(id==='radio'){ c.save(); c.translate(0,bob); R(-22,-34,44,32,8,'#ffd36b'); R(-18,-30,20,24,5,'#fff3c8'); c.fillStyle='#d9a63a'; for(let k=0;k<4;k++) for(let q=0;q<3;q++){ c.beginPath(); c.arc(-14+q*6,-25+k*6,1.5,0,7); c.fill(); }
+    C(12,-22,6,'#5b6a92'); C(12,-22,2.5,'#cfd6ee'); R(5,-12,14,4,2,'#5b6a92'); c.strokeStyle='#5b6a92'; c.lineWidth=2; c.beginPath(); c.moveTo(14,-34); c.lineTo(22,-56); c.stroke(); C(22,-57,2.5,'#ff8a7a');
+    R(-20,-3,8,4,2,'#9aa3bf'); R(12,-3,8,4,2,'#9aa3bf');
+    for(let k=0;k<3;k++){ const ph=(t*.9+k/3)%1; c.strokeStyle=`rgba(255,140,120,${1-ph})`; c.lineWidth=2; c.beginPath(); c.arc(22,-57,6+ph*16,-1.1,-.2); c.stroke(); c.beginPath(); c.arc(22,-57,6+ph*16,Math.PI+.2,Math.PI+1.1); c.stroke(); }
+    c.restore(); return; }
+  const P={me:{skin:'#ffe1cc',top:'#8edcc0',pants:'#4b5578',shoe:'#8a5a44'},chief:{skin:'#ffe4d2',top:'#f7f8fc',pants:'#8a86b8',shoe:'#6b5a7a'},
+    amina:{skin:'#8d5b3e',top:'#5fbf86',pants:'#5fbf86',shoe:'#c98a4a',dress:1},linh:{skin:'#f2c9a2',top:'#7fb6ef',pants:'#4b5578',shoe:'#8a5a44'},
+    capt:{skin:'#f5d0b5',top:'#3f4f86',pants:'#2f3a66',shoe:'#3a2f2f'}}[id]||{skin:'#ffe1cc',top:'#ccc',pants:'#666',shoe:'#444'};
+  c.save(); c.translate(0,bob*.5);
+  // legs + shoes
+  if(P.dress){ c.beginPath(); c.moveTo(-11,-24); c.lineTo(11,-24); c.lineTo(15,12); c.lineTo(-15,12); c.closePath(); c.fillStyle=P.top; c.fill(); c.fillStyle='rgba(255,255,255,.35)'; for(let k=0;k<3;k++){ c.fillRect(-14+k*0,2-k*8,28,2); }
+    R(-9,11,8,4,2,P.shoe); R(1,11,8,4,2,P.shoe); }
+  else { R(-7,-2,6,14,3,P.pants); R(1,-2,6,14,3,P.pants); R(-9,10,9,5,2.5,P.shoe); R(0,10,9,5,2.5,P.shoe); R(-12,-26,24,26,10,P.top); }
+  // arms
+  const sw=Math.sin(t*2.2)*.15;
+  c.save(); c.translate(-11,-22); c.rotate(.25+sw); R(-3,0,6,15,3,P.top); C(0,16,3,P.skin); c.restore();
+  c.save(); c.translate(11,-22); c.rotate(-.35); R(-3,0,6,15,3,P.top); C(0,16,3,P.skin); c.restore();
+  // outfit details
+  if(id==='me'){ c.fillStyle='#fff'; c.fillRect(-12,-6,24,3); R(12,-14,8,10,3,'#5b6a92'); R(13,-13,6,7,2,'#bfefff'); }
+  if(id==='chief'){ c.fillStyle='#b9b2e8'; c.beginPath(); c.moveTo(-5,-26); c.lineTo(0,-12); c.lineTo(5,-26); c.fill(); c.strokeStyle='#dfe2ee'; c.lineWidth=1; c.beginPath(); c.moveTo(0,-12); c.lineTo(0,0); c.stroke(); R(4,-14,5,6,1.5,'#cfd6ee'); c.fillStyle='#8a86b8'; c.fillRect(5.5,-15,1.2,4); }
+  if(id==='capt'){ C(-3,-18,1.3,'#ffd36b'); C(-3,-12,1.3,'#ffd36b'); C(-3,-6,1.3,'#ffd36b'); C(3,-18,1.3,'#ffd36b'); C(3,-12,1.3,'#ffd36b'); C(3,-6,1.3,'#ffd36b'); }
+  if(id==='amina'){ c.strokeStyle='#9a7a3a'; c.lineWidth=1.6; c.beginPath(); c.moveTo(16,-4); c.lineTo(20,-40); c.stroke(); for(let k=0;k<6;k++) C(20+Math.sin(k)*2.5,-41-k*2.3,2.2,'#c0503a'); c.fillStyle='#ffd36b'; c.fillRect(-11,-24,22,3); }
+  if(id==='linh'){ c.strokeStyle='#d9b24a'; c.lineWidth=1.3; for(let k=-2;k<=2;k++){ c.beginPath(); c.moveTo(-17,-6); c.lineTo(-19+k*2.5,-22); c.stroke(); } R(-19,-9,6,3,1.5,'#9a7a3a'); }
+  // head
+  C(0,-38,13,P.skin);
+  if(id==='me'){ C(0,-38,15,'rgba(255,255,255,.0)'); }
+  // hair / hats (back)
+  if(id==='chief'){ C(0,-44,13,'#d0d3de'); C(0,-56,6,'#d0d3de'); C(0,-38,11.5,P.skin); c.fillStyle='#d0d3de'; c.beginPath(); c.arc(0,-40,13,Math.PI*1.05,Math.PI*1.95); c.fill(); }
+  if(id==='linh'){ c.fillStyle='#2f2a3a'; c.beginPath(); c.arc(0,-40,13.5,Math.PI,0); c.fill(); C(0,-37,11.5,P.skin); }
+  if(id==='amina'){ c.fillStyle='#ff9f3a'; c.beginPath(); c.arc(0,-42,15,Math.PI*.95,Math.PI*2.05); c.fill(); C(0,-56,8,'#ff9f3a'); C(6,-55,6,'#ffb85a'); c.fillStyle='#fff3c8'; for(let k=0;k<5;k++) C(-10+k*5,-47+Math.abs(k-2)*1.2,1.2,'#fff3c8'); C(0,-37,11.5,P.skin); }
+  if(id==='capt'){ C(0,-37,11.5,P.skin); c.fillStyle='#eeeef4'; c.beginPath(); c.arc(0,-35,12.5,.1,Math.PI-.1); c.fill(); C(0,-38,9,P.skin); }
+  // face
+  const ey=-38; if(blink){ c.strokeStyle='#3f4660'; c.lineWidth=1.3; c.beginPath(); c.moveTo(-6.5,ey); c.lineTo(-2.5,ey); c.moveTo(3,ey); c.lineTo(7,ey); c.stroke(); } else { C(-4.5,ey,1.9,'#3f4660'); C(5,ey,1.9,'#3f4660'); C(-4,ey-.7,.6,'#fff'); C(5.5,ey-.7,.6,'#fff'); }
+  C(-8,-33.5,2.5,'rgba(255,140,150,.45)'); C(8.5,-33.5,2.5,'rgba(255,140,150,.45)');
+  c.strokeStyle='#3f4660'; c.lineWidth=1.2; c.beginPath(); c.arc(0,-34.5,2.2,.2,Math.PI-.2); c.stroke();
+  if(id==='chief'){ c.strokeStyle='#6b6f8a'; c.lineWidth=1; c.beginPath(); c.arc(-4.5,ey,3.6,0,7); c.moveTo(8.6,ey); c.arc(5,ey,3.6,0,7); c.moveTo(-1,ey); c.lineTo(1.4,ey); c.stroke(); }
+  // hats (front)
+  if(id==='me'){ c.beginPath(); c.arc(0,-40,16,Math.PI*1.05,Math.PI*1.95); c.strokeStyle='#8edcc0'; c.lineWidth=5; c.stroke(); }
+  if(id==='linh'){ c.beginPath(); c.moveTo(-24,-46); c.lineTo(0,-66); c.lineTo(24,-46); c.quadraticCurveTo(0,-42,-24,-46); c.fillStyle='#f3dca0'; c.fill(); c.strokeStyle='#d9b26a'; c.lineWidth=1; c.stroke(); c.beginPath(); c.moveTo(-12,-56); c.quadraticCurveTo(0,-53,12,-56); c.stroke(); }
+  if(id==='capt'){ R(-14,-58,28,9,4,'#fff'); R(-15,-51,30,6,3,'#2f3a66'); R(-16,-47,22,3,1.5,'#1f2850'); C(0,-54,2.6,'#ffd36b'); }
+  c.restore();
+}
+</script>
+<script>
+// ================= main loop =================
+let last=performance.now(), hudT=0, saveT=0, wasNight=null;
+function running(){ return S&&!UI.title&&!S.end&&$('#modal').hidden&&S.speed>0&&UI.sheet!=='archive'&&!(TUT&&TUT.block); }
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; TT+=dt;
+  if(running()){ let dd=dt*S.speed/DAY; while(dd>0){ const st=Math.min(dd,.02); sim(st); dd-=st; } }
+  if(S&&!UI.title){ const n=polarNight(); if(wasNight===false&&n){ sayHint('polar','해가 사라졌어요. 극야가 시작됐어요! 태양광이 멈춰요.','polar'); } wasNight=n; }
+  draw(dt); tutPlace();
+  hudT+=dt; if(hudT>.25){ hudT=0; hud(); if(UI.sheet==='zone'){ if(UI.plot>=0) refreshPinfo(); markRows(); } }
+  saveT+=dt; if(saveT>3&&!UI.title){ saveT=0; save(); }
+  requestAnimationFrame(frame);
+}
+function draw(dt){
+  g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); HIT.plots=[]; HIT.panels=[];
+  if(!S) return;
+  computeEnergy();
+  if(UI.sheet==='zone'&&UI.zone>=0){
+    const vh=Math.max(140,H-$('#sheet').offsetHeight); drawFloor(UI.zone,0,0,W,vh,true); HIT.view=vh;
+  } else {
+    const oh=clamp(H*.26,120,200), fh=(H-oh)/3; HIT.view=H;
+    drawOutside(0,0,W,oh); HIT.locked=[]; for(let f=0;f<3;f++) floorOpen(f)?drawFloor(f,0,oh+f*fh,W,fh,false):drawLockedFloor(f,0,oh+f*fh,W,fh);
+    g.fillStyle='rgba(150,160,185,.5)'; g.fillRect(0,oh-2,W,3);
+  }
+  drawBots(); drawFX(dt); drawVaultMini(); drawLabMini(); drawFacMini();
+}
+function refreshPinfo(){ const p=S.plots[UI.plot], el=$('#shB .pinfo .meta'); if(!p||!el) return; if(!p.dead) el.innerHTML=`❤️ 건강 ${p.hp|0} · 🌱 자람 ${p.g|0}% · 속도 ${Math.round(p.rate*100)}% · ${traitsHTML(V(p.v))}`; else if(!el.dataset.d){ el.dataset.d=1; renderZone(); } }
+// ================= HUD =================
+function hud(){
+  if(!S||UI.title) return;
+  const sc=S.mode==='scn'?SCN[S.si]:null, d=Math.floor(S.day)+1;
+  $('#pDay').textContent=`${polarNight()?'🌌':'☀️'} ${sc&&sc.limit?`${Math.min(d,sc.limit)}/${sc.limit}일`:`${d}일`}`;
+  $('#pFund').textContent=`🪙 ${S.fund|0}`;
+  const sp=SUP?SUP.total:0; $('#pPow').textContent=`⚡ ${DEM.toFixed(0)}/${sp.toFixed(0)}`; $('#pPow').classList.toggle('warn',DEM>sp+.05);
+  $('#pDiv').textContent=`🧬 ${diversity()}`; $('#pPow').hidden=!FEAT('pow'); $('#pDiv').hidden=!FEAT('div'); const ac=$('#arc'); ac.hidden=!FEAT('archive'); ac.classList.toggle('new',Object.keys(META.newc).length>0);
+  document.querySelectorAll('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed));
+  const td=$('#todo'), nd=!UI.sheet&&needDrone(), tp=UI.sheet||nd?null:topProblem(); td.hidden=!tp&&!nd;
+  if(nd){ td.textContent=S.fund>=ROBOT.drone.cost?'⚠️ 🐛 벌레가 몰려와요 → 🤖 로봇 차고에서 🛸 방제 드론 들이기':`⚠️ 🐛 벌레가 몰려와요 → 벌레를 눌러 잡고, 🪙${ROBOT.drone.cost}이 모이면 🛸 방제 드론 들이기`; td.onclick=()=>openRobots(); }
+  if(tp){ td.textContent=todoText(tp); td.onclick=()=>{ const q=S.plots[tp.i]; if(tp.d.k==='power'&&FEAT('energy')){ openFac(pickFac()); } else if(q&&!tp.d.k){ plotTap(tp.i); } else openZone(tp.i/4|0,tp.i); }; }
+  const gl=$('#goal'), gsx=goalState(); if(gsx){ gl.hidden=false; gl.textContent=(S.mode==='sand'?'🏅 도전 ':S.mode==='story'?`📖${S.ch+1}장${STORY[S.ch].limit?` ⏳${storyLeft()}일`:''} `:'🎯 ')+gsx.map(x=>`${x.ic}${Math.min(x.v,x.n)|0}/${x.n}`).join(' · '); } else gl.hidden=true;
+  const ev=$('#ev'), parts=[]; let now=false;
+  S.act.forEach(e=>{ now=true; parts.push(`${EVT[e.t].ic} ${EVT[e.t].n} ${Math.max(1,Math.ceil(e.end-S.day))}일 남음`); });
+  S.evq.forEach(e=>{ const left=e.at-S.day; if(left<=2.2) parts.push(`⚠️ ${Math.max(1,Math.ceil(left))}일 뒤 ${EVT[e.t].ic} ${EVT[e.t].n}`); });
+  ev.hidden=!parts.length; ev.textContent=parts.join(' · '); ev.classList.toggle('now',now);
+}
+document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{ if(!S) return; S.speed=+b.dataset.s; sfx.tap(); hud(); });
+$('#arc').onclick=()=>{ if(S) openArchive(); };
+$('#goal').onclick=()=>{ if(!S) return; if(S.mode==='scn') scnIntro(S.si,true); else if(S.mode==='story'&&S.ch>=0) storyIntro(S.ch,true); else if(S.mode==='sand') toast('🏅 도전을 이루면 🪙 보상을 받아요. 다음 도전이 이어져요.'); };
+$('#bHome').onclick=()=>{ sfx.tap(); save(); showTitle(); };
+// ================= taps =================
+// a tap that opens a sheet must not also 'click' the button that appears under the finger
+document.addEventListener('click',e=>{ if(e.target!==cv&&performance.now()-(UI.cvDown||0)<500){ e.stopPropagation(); e.preventDefault(); } },true);
+cv.addEventListener('pointerdown',e=>{
+  UI.cvDown=performance.now();
+  if(!S||UI.title) return; const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  if(y>HIT.view) return;
+  const inR=o=>o&&x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h;
+  // bugs first (small targets)
+  for(let i=0;i<12;i++){ const p=S.plots[i]; if(!p||p.dead||!p.bug||!HIT.plots[i]||!p._bug) continue;
+    for(let k=0;k<p.bug;k++){ const b=p._bug[k]; if(b&&Math.hypot(b[0]-x,b[1]-y)<(HIT.plots[i].big?26:18)){ p.bug--; sfx.pop(); FX.push({x:b[0],y:b[1],t:'✨',life:.8}); return; } } }
+  if(UI.sheet!=='zone'){
+    for(const o of HIT.objs) if(inR(o)){ if(o.locked) lockedToast(o.k); else objTap(o.k); return; }
+    for(let f=1;f<3;f++) if(HIT.locked&&inR(HIT.locked[f])){ toast(`🏗️ ${f+1}층은 ${UNLOCK[f===1?'floor2':'floor3']+1}단계에서 지어져요`); return; }
+    for(let f=0;f<3;f++) if(inR(HIT.panels[f])){ openZone(f); return; }
+  }
+  for(let i=0;i<12;i++) if(inR(HIT.plots[i])){ plotTap(i); return; }
+});
+function objTap(k){
+  const P=bot.person; P.tx={vault:.1,crate:CRD?CRD.lx:P.tx,lab:.215,robot:.92,sky:P.tx}[k]??P.tx;
+  if(k.startsWith('fac_')){ openFac(k.slice(4)); return; }
+  if(k==='crate') openCrate(); else if(k==='vault') openVault(0); else if(k==='lab') openLab(); else if(k==='robot') openRobots(); else if(k==='archive') openArchive(); else if(k==='sky') openEvents();
+}
+function plotTap(i){
+  const p=S.plots[i], zoom=UI.sheet==='zone';
+  if(p&&p.dead){ if(zoom&&UI.plot!==i){ UI.plot=i; renderZone(); return; } S.plots[i]=null; sfx.tap(); if(zoom){ UI.plot=i; renderZone(); } return; }
+  if(p&&p.g>=100){ harvest(i); if(zoom){ UI.plot=i; renderZone(); } else if(S.mode==='scn'&&S.si===0&&S.harvests===1) sayHint('h1','첫 수확! 씨앗도 두 개 생겼어요.'); return; }
+  if(p&&p.inf){ if(S.fund>=3){ S.fund-=3; p.inf=0; sfx.pop(); floatTxt(i,'🧴 치료'); } else toast('🪙 기금이 모자라요'); return; }
+  if(zoom&&UI.zone===(i/4|0)){ UI.plot=i; UI.confirm=0; renderZone(); sfx.tap(); return; }
+  openZone(i/4|0,i);
+}
+// ================= title & modes =================
+function makeDemo(){ const d=newRun('sand'); d.season=14; d.en={solar:1,wind:2,geo:1}; d.rob.drone=1;
+  [['rice_hy',80],['rice_pk',100],['corn_hy',60],['bean_wd',90],['wheat_gr',70],['pot_an',100],['wheat_em',55],['pot_hy',85],['sor_af',100],['corn_te',70],['bean_hy',40],['wheat_kr',95]].forEach(([v,gg],i)=>{ d.plots[i]=newPlant(v,gg); });
+  d.zones[0]={...newZone(),T:27,W:80,H:70,L:75,R:60}; d.zones[1]={...newZone(),T:18,W:60,H:55,L:70,R:50}; d.zones[2]={...newZone(),T:28,W:45,H:45,L:80,R:70}; return d; }
+function showTitle(){
+  endTutQuiet(); closeSheet(); closeModal(); UI.title=true; if(S&&!S.end&&S!==DEMO) save();
+  const saved=load(); DEMO=makeDemo(); S=DEMO;
+  $('#bar').style.visibility='hidden'; $('#hud').style.visibility='hidden'; $('#title').hidden=false;
+  const cont=saved?`<button class="pri" id="tCont">이어하기 · ${saved.mode==='scn'?'튜토리얼 '+(saved.si+1)+'. '+SCN[saved.si].n:saved.mode==='story'?'스토리 '+(Math.max(0,saved.ch)+1)+'장':'자유 모드'}</button>`:'';
+  $('#tBtns').innerHTML=`${cont}<button class="${saved||!storyOpen()?'':'pri'}" id="tStory" ${storyOpen()?'':'style="opacity:.6"'}>${storyOpen()?'📖 스토리':'🔒 스토리 · 튜토리얼을 마치면 열려요'}</button><button class="${saved||storyOpen()?'':'pri'}" id="tScn">🎓 튜토리얼</button><button id="tSand">🧪 자유 모드</button>${META.ends&&Object.keys(META.ends).length?'<button id="tGal" style="font-size:14px;padding:7px">🏁 엔딩 도감</button>':''}<button id="tSnd" style="font-size:14px;padding:7px">${SND?'🔊 소리 켜짐':'🔈 소리 꺼짐'}</button>`;
+  if(saved) $('#tCont').onclick=()=>{ sfx.tap(); startRun(saved); };
+  $('#tScn').onclick=()=>{ sfx.tap(); scnList(); };
+  const tg=$('#tGal'); if(tg) tg.onclick=()=>{ sfx.tap(); endingGallery(); };
+  $('#tStory').onclick=()=>{ sfx.tap(); if(storyOpen()) startStory(); else toast(`🔒 튜토리얼 ${SCN.length}단계를 마치면 스토리가 열려요`); };
+  $('#tSand').onclick=()=>{ sfx.tap(); startRun(newRun('sand')); say('자유 모드예요! 재난이 저절로 찾아와요. 하늘을 누르면 재난을 조절할 수 있어요.'); };
+  $('#tSnd').onclick=()=>{ SND=!SND; try{localStorage.setItem(KEY+'.snd',SND?'1':'0');}catch(e){} showTitle(); };
+}
+function scnList(){
+  const h=`<h2>🎓 튜토리얼</h2><p class="note" style="margin:0">단계마다 새 기능을 하나씩 배워요.</p><div class="list">${SCN.map((s,i)=>{ const st=META.done[i]||0, open=i===0||META.done[i-1]; return `<button class="scn" data-i="${i}" ${open?'':'disabled'}><span class="no">${open?i+1:'🔒'}</span><span style="flex:1;min-width:0"><span style="font-family:var(--fd);font-size:15.5px;display:block">${s.n}</span><span style="font-size:12.5px;color:var(--ink2)">${s.d}</span></span><span class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`; }).join('')}</div><div class="btns"><button class="sbtn" id="mX">닫기</button></div>`;
+  showModal(h,m=>{ m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ sfx.tap(); scnIntro(+b.dataset.i,false); }); m.querySelector('#mX').onclick=closeModal; });
+}
+function goalText(gl){ const r=[]; if(gl.harvest) r.push(`🌾 ${gl.harvest}번 수확하기`); if(gl.mix) r.push(`🌱 개량 밀이 아닌 다른 품종 ${gl.mix}번 수확하기`); if(gl.food) r.push(`🌾 식량 ${gl.food} 모으기`); if(gl.backup) r.push(`❄️ 씨앗 ${gl.backup}종 봉인하기 (힘 50% 이상)`); if(gl.cross) r.push(`🌸 교배로 새 씨앗 ${gl.cross}종 만들기`); if(gl.div) r.push(`🧬 서로 다른 품종 ${gl.div}가지 함께 키우기`); return r; }
+function scnIntro(i,inGame){
+  const s=SCN[i], evs=s.ev.map(e=>`${EVT[e.t].ic} ${EVT[e.t].n}`).join(' · ');
+  showModal(`<div class="big">${['🌱','🍄','🏜️','🔥','🏔️'][i]}</div><h2>${i+1}. ${s.n}</h2><p>${s.d}</p>
+    <div class="it" style="flex-direction:column;align-items:flex-start;text-align:left;gap:2px"><b style="font-family:var(--fd);font-weight:400">🎯 ${s.limit?s.limit+'일 안에':`목표 (${Math.round(s.par*.7)}일 안에 끝내면 ★★★)`}</b>${goalText(s.goal).map(t=>`<span style="font-size:14px">${t}</span>`).join('')}</div>
+    ${evs?`<p class="note" style="margin:0">다가오는 위기: ${evs}</p>`:''}${(()=>{ const tr=[...new Set(s.ev.map(e=>EVTR[e.t]).filter(Boolean))]; if(!tr.length) return ''; const ids=[...Object.keys(s.seeds),...s.crates.map(c=>c.v)].filter((v,k,a)=>a.indexOf(v)===k).filter(id=>tr.some(t=>VMAP[id][t]>=2)); return ids.length?`<div style="font-family:var(--fd);font-size:14px">💪 이번 위기에 강한 씨앗</div><div class="news">${ids.map(id=>`<span style="background:#eafaf0;border-color:#9fdcb0">${VMAP[id].n}${s.seeds[id]?'':' 📦'}</span>`).join('')}</div>`:''; })()}
+    <div style="font-family:var(--fd);font-size:14px">${i?'⬆️ 새로 열려요':'🔓 처음 열리는 것'}</div><div class="news">${NEWS[i].map(t=>`<span>${t}</span>`).join('')}</div>${giftChips(i)}
+    <div class="btns">${inGame?`<button class="sbtn" id="mTut">안내 다시 보기</button><button class="sbtn" id="mRe">처음부터</button><button class="sbtn pri" id="mGo">계속하기</button>`:`<button class="sbtn" id="mX">뒤로</button><button class="sbtn pri" id="mGo">시작</button>`}</div>`,m=>{
+    m.querySelector('#mGo').onclick=()=>{ sfx.tap(); closeModal(); if(!inGame){ startRun(newRun('scn',i)); showGift(i,()=>{ if(!(META.tut||{})[i]) setTimeout(()=>startTut(i),300); }); } };
+    const mt=m.querySelector('#mTut'); if(mt) mt.onclick=()=>{ closeModal(); startTut(i); };
+    const x=m.querySelector('#mX'); if(x) x.onclick=scnList;
+    const re=m.querySelector('#mRe'); if(re) re.onclick=()=>{ closeModal(); startRun(newRun('scn',i)); };
+  });
+}
+function startRun(run){ endTutQuiet(); S=run; UI.title=false; closeSheet(); closeModal(); wasNight=null; $('#title').hidden=true; $('#bar').style.visibility=''; $('#hud').style.visibility=''; bot.rover={sx:0,sy:0,to:-1}; bot.drone={sx:0,sy:0,to:-1}; hud(); save(); }
+function finish(win){
+  S.end=1; const sc=SCN[S.si]; let stars=0;
+  if(win){ const L=sc.limit||sc.par; stars=S.day<=L*.7?3:S.day<=L*.9?2:1; META.done[S.si]=Math.max(META.done[S.si]||0,stars); unlockCard('korea'); if(S.si===SCN.length-1) unlockCard('cbd'); sfx.good(); } else sfx.bad();
+  save();
+  const next=win&&S.si<SCN.length-1;
+  showModal(`<div class="big">${win?'🏆':'🥀'}</div><h2>${win?'저장고를 지켜 냈어요!':'다시 도전해요'}</h2>${win?`<div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`:''}
+    <p>${win?sc.win:sc.lose}</p>${next?`<div style="font-family:var(--fd);font-size:14px">⬆️ 다음 단계에서 열려요</div><div class="news">${NEWS[S.si+1].map(t=>`<span>${t}</span>`).join('')}</div>${giftChips(S.si+1)}`:''}<p class="note" style="margin:0">식량 ${S.food} · 수확 ${S.harvests}번 · 봉인 ${backups()}종 · 시든 작물 ${S.deaths}</p>
+    <div class="btns"><button class="sbtn" id="mHome">처음 화면</button><button class="sbtn" id="mRe">다시 하기</button>${next?`<button class="sbtn pri" id="mNext">다음 단계</button>`:win?`<button class="sbtn pri" id="mStory">📖 스토리 시작</button>`:''}</div>`,m=>{
+    m.querySelector('#mHome').onclick=()=>{ closeModal(); showTitle(); };
+    m.querySelector('#mRe').onclick=()=>{ closeModal(); startRun(newRun('scn',S.si)); };
+    const n=m.querySelector('#mNext'); if(n) n.onclick=()=>{ const i=S.si+1; showTitle(); scnIntro(i,false); };
+    const st=m.querySelector('#mStory'); if(st) st.onclick=()=>{ closeModal(); startStory(); };
+  });
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!UI.title) save(); });
+// ================= boot =================
+resize(); showTitle(); requestAnimationFrame(frame);
+window._dbg={get S(){return S;},set S(v){S=v;},sim,startRun,newRun,UI,openZone,openVault,openFac,openLab,openRobots,openArchive,openEvents,openCrate,harvest,startStory,endingGallery,showChoice,beginChapter,storyNext,plant,finish,startEvent,META,showTitle,scnIntro,startTut,get TUT(){return TUT;},nextTut};
+function endTutQuiet(){ TUT=null; $('#tut').hidden=true; }
+</script>
+
+</body></html>

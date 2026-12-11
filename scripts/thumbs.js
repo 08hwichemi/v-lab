@@ -48,6 +48,11 @@ const PREP = {
       S.m3 = Object.assign(_dbg.m3Fresh ? _dbg.m3Fresh() : {}, { type: 'ov', use: 70 }); });
     await p.waitForTimeout(400); await p.evaluate(() => _dbg.go(_dbg.MapScene())); await p.waitForTimeout(1200);
   },
+  'environment/last-vault': async p => {   // 제목 화면의 시연 농장(작물이 자란 3층 온실)을 게임 화면으로 열어 둔 모습. 잘라 낼 크기(944×522)에 게임판을 맞춤
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => { const a = document.getElementById('app'); a.style.maxWidth = '944px'; a.style.margin = '0'; a.style.height = '522px'; });
+    await p.waitForTimeout(400); await p.evaluate(() => { const d = makeDemo(); d.fund = 120; d.day = 12; _dbg.startRun(d); _dbg.S.speed = 0; }); await p.waitForTimeout(1500);
+  },
   'chemistry/chemical-cell': async p => { await p.click('[data-pickmode="daniel"]'); await p.click('[data-study="free"]'); await p.click('#startBtn'); },
   'physics/mechanics-energy': async p => {   // 실험 동작 한 번 실행하고 시뮬레이션 화면이 맨 위에 오도록 스크롤
     await p.evaluate(() => { const set = (id, v) => { const n = document.querySelector('.lab:not([hidden]) ' + id); if (n) { n.value = v; n.dispatchEvent(new Event('change')); } }; set('#s-v-n', '7.7'); set('#p-v-n', '30'); set('#p-a-n', '60'); });

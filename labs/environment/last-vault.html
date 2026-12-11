@@ -43,7 +43,7 @@ button.pill:active{transform:scale(.95)}
 #sheet.tall{max-height:88%}
 .shh{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
 .shh b{font-family:var(--fd);font-weight:400;font-size:18px;flex:1;min-width:0}
-.shh .x{border:0;background:#eef3f8;border-radius:50%;width:32px;height:32px;font-size:16px;flex:0 0 auto}
+.shh .x{border:0;background:#eef3f8;border-radius:50%;width:40px;height:40px;font-size:16px;flex:0 0 auto}
 #shB{overflow-y:auto;padding:0 12px 12px;min-height:0;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .tabs{display:flex;gap:6px;margin-bottom:8px}
 .tab{flex:1;font-family:var(--fd);border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 4px;font-size:14px}
@@ -51,7 +51,7 @@ button.pill:active{transform:scale(.95)}
 /* sliders */
 .ctl{display:flex;flex-direction:column;gap:3px}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;flex:0 0 auto}
-.seg button{border:0;background:none;padding:3px 8px;font-size:14px;line-height:1.3}
+.seg button{border:0;background:none;padding:7px 9px;font-size:14px;line-height:1.3;min-height:34px}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button.on{background:#d6e4ff}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;margin:0 2px 4px}
@@ -77,21 +77,21 @@ button.pill:active{transform:scale(.95)}
 .trk input::-webkit-slider-runnable-track{height:28px;background:transparent}
 .trk input::-moz-range-track{background:transparent}
 .row.cap .val{color:#d0603f}
-.sbtn{font-family:var(--fd);border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font-size:13.5px;white-space:nowrap}
+.sbtn{font-family:var(--fd);border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:13.5px;white-space:nowrap}
 .sbtn.pri{background:#5b6a92;color:#fff;border-color:#5b6a92}
 .sbtn:disabled{opacity:.45;cursor:default}
 .sbtn:not(:disabled):active{transform:scale(.96)}
 .pinfo{display:flex;align-items:center;gap:8px;background:#f2f7fb;border-radius:14px;padding:7px 9px;margin-bottom:6px}
 .pinfo .nm{font-family:var(--fd);font-size:15px}
 .pinfo .meta{font-size:12.5px;color:var(--ink2)}
-.tg{display:inline-block;font-family:var(--fd);font-size:11.5px;border-radius:8px;padding:0 6px;margin-left:3px;vertical-align:1px}
+.tg{display:inline-block;font-family:var(--fd);font-size:12.5px;border-radius:8px;padding:0 6px;margin-left:3px;vertical-align:1px}
 .tg.개량{background:#ffe2c9;color:#a05a20}.tg.토종{background:#d9f2dc;color:#2f7a40}.tg.야생{background:#e3dcfa;color:#5b48a8}.tg.교배{background:#d6ecfb;color:#2e6c9e}.tg.적응{background:#fde3ee;color:#a23c6a}
-.trs{display:inline-flex;gap:5px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trs{display:inline-flex;gap:5px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .trs i{font-style:normal;opacity:.35}.trs i.on{opacity:1}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
 .sd{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:6px 8px;min-width:0}
 .sd .nm{font-family:var(--fd);font-size:14px;line-height:1.25}
-.sd .ct{font-size:12px;color:var(--ink2)}
+.sd .ct{font-size:13px;color:var(--ink2)}
 .sd:disabled{opacity:.4}
 .sd:not(:disabled):active{transform:scale(.97)}
 .list{display:flex;flex-direction:column;gap:6px}
@@ -135,10 +135,11 @@ canvas.mini{display:block;width:100%;border-radius:14px;background:#eef4f9;touch
 #tut:not(.block) #tutHole{box-shadow:0 0 0 9999px rgba(30,36,70,.28)}
 #tutCard{position:absolute;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));background:#fff;border-radius:18px;padding:12px 14px 10px;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:auto;font-size:15px;line-height:1.5;display:flex;flex-direction:column;gap:8px}
 #tutCard .tr{display:flex;align-items:center;gap:6px}
-#tutStep{flex:1;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+#tutStep{flex:1;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .news{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .news span{font-family:var(--fd);font-size:13px;background:#fff6d8;border:1.5px solid #ffe29a;border-radius:10px;padding:2px 8px}
-@media (max-width:430px){#bar{gap:3px;padding-left:max(5px,env(safe-area-inset-left,0px));padding-right:max(5px,env(safe-area-inset-right,0px))}.pill{font-size:12.5px;padding:3px 6px;gap:2px}.seg button{padding:3px 6px;font-size:13px}}
+@media (max-width:430px){#bar{gap:3px;padding-left:max(5px,env(safe-area-inset-left,0px));padding-right:max(5px,env(safe-area-inset-right,0px))}.pill{font-size:12.5px;padding:3px 6px;gap:2px}.seg button{padding:7px 7px;font-size:13px}#bHome{min-height:34px}}
+@media (max-width:380px){#bar{gap:2px}.pill{padding:3px 4px;font-size:12px}.seg button{padding:7px 5px}}
 @media (prefers-reduced-motion:reduce){.chip.ev.now{animation:none}}
 </style>
 </head>
@@ -169,6 +170,8 @@ canvas.mini{display:block;width:100%;border-radius:14px;background:#eef4f9;touch
 <script>
 // ================= util =================
 const $=s=>document.querySelector(s);
+/* 받침에 따라 조사 고르기: jo('가뭄','이','가') → '가뭄이' */
+const jo=(w,a,b)=>{ const c=w.charCodeAt(w.length-1); return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b); };
 const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, pick=a=>a[Math.random()*a.length|0];
 const mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const rgb=(c,a=1)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
@@ -232,7 +235,7 @@ const SCN=[
   {n:'첫 싹 틔우기',d:'씨앗을 심고 환경을 맞춰 세 번 수확해요.',fund:30,season:0,seeds:{rice_hy:3,wheat_gr:3,pot_hy:3},ev:[],crates:[],goal:{harvest:3},limit:0,par:14,
    win:'작물마다 좋아하는 온도와 물이 달라요. 층을 나누면 모두 잘 자라요.',lose:'잎과 뿌리의 색을 살펴보고, 층마다 작물에 맞게 온도와 물을 바꿔 보세요.'},
   {n:'단일 재배의 함정',d:'온실에 같은 밀만 가득해요. 곰팡이병이 두 번 찾아와요. 다른 품종을 섞어 길러야 버틸 수 있어요.',fund:40,season:0,seeds:{wheat_gr:3,wheat_em:4,wheat_kr:4,pot_hy:4,pot_an:3},pre:{wheat_gr:[0,1,2,3,4,5,6,7]},ev:[{t:'fungus',at:4},{t:'fungus',at:10}],crates:[],goal:{food:70,mix:3},limit:0,par:18,fdmg:28,
-   win:'다른 품종이 섞여 있으면 병이 이웃으로 건너가지 못해요.',lose:'같은 품종이 붙어 있으면 병이 줄줄이 옮아요. 밀을 몇 개 뽑고 에머밀·앉은뱅이밀·감자를 사이사이 심어 수확해 보세요.'},
+   win:'병에 강한 품종과 다른 작물이 섞여 있으면 병이 이웃으로 잘 건너가지 못해요.',lose:'병에 약한 같은 작물이 붙어 있으면 병이 줄줄이 옮아요. 밀을 몇 개 뽑고 에머밀·앉은뱅이밀·감자를 사이사이 심어 수확해 보세요.'},
   {n:'가뭄과 바닷물',d:'긴 가뭄이 오고, 뒤이어 바닷물이 흙에 스며들어요. 저장고와 3층 재배실이 열려요.',fund:40,season:0,seeds:{corn_hy:4,wheat_gr:3,rice_hy:3},ev:[{t:'drought',at:3,dur:8},{t:'salt',at:12,dur:5}],crates:[{at:.05,v:'sor_af'},{at:.3,v:'corn_te'},{at:9,v:'rice_pk'},{at:10,v:'bean_wd'}],goal:{food:110},limit:0,par:26,
    win:'수수와 포칼리 벼처럼 오래된 씨앗이 가뭄과 짠 흙을 견디는 힘을 지녔어요.',lose:'가뭄엔 물이 모자라고, 짠 흙에선 물을 줘도 식물이 목말라요. 상자로 온 토종 씨앗을 심고, 저장탱크와 담수 세척을 써 보세요.'},
   {n:'폭염과 극야',d:'폭염과 해충이 지나가면 해가 뜨지 않는 극야와 눈폭풍이 와요. 로봇과 발전소가 열려요.',fund:70,season:9,seeds:{rice_hy:3,corn_hy:3,bean_hy:3,wheat_kr:2,rice_wd:3,pot_hy:3},ev:[{t:'heat',at:1,dur:4},{t:'pests',at:5},{t:'storm',at:9,dur:3}],crates:[{at:.05,v:'sor_af'}],goal:{food:110,div:4},limit:0,par:24,
@@ -248,7 +251,7 @@ const CARDS={
   irish:{t:'아일랜드 감자 대기근',ic:'🥔',x:'1840년대 아일랜드에서는 럼퍼라는 한 품종의 감자를 주로 심었어요. 감자 역병이 퍼지자 유전자가 같은 감자들이 한꺼번에 무너졌고, 약 100만 명이 굶주림과 질병으로 목숨을 잃었어요.'},
   div:{t:'다양성은 농장의 보험',ic:'🧬',x:'같은 품종만 심으면 병 하나가 모든 작물을 쓰러뜨릴 수 있어요. 여러 품종이 섞여 있으면 어떤 것은 꼭 살아남아요. 유전자가 다양할수록 위기를 이겨 낼 길도 많아져요.'},
   wheat_kr:{t:'앉은뱅이밀',ic:'🌾',x:'키가 작아 앉은뱅이라 불린 우리 토종 밀이에요. 키 작은 밀은 이삭이 무거워도 잘 쓰러지지 않아요. 이 키 작은 성질이 일본의 농림 10호를 거쳐 녹색혁명 밀로 이어졌다는 이야기가 전해져요.'},
-  rice_pk:{t:'포칼리, 짠물에서 자라는 벼',ic:'🌾',x:'인도 케랄라의 바닷가 논에서 오래 길러 온 토종 벼예요. 짠물을 견디는 유전자(Saltol)가 있어, 과학자들은 이를 다른 벼에 옮겨 소금에 강한 벼를 만들었어요.'},
+  rice_pk:{t:'포칼리, 짠물에서 자라는 벼',ic:'🌾',x:'인도 케랄라의 바닷가 논에서 오래 길러 온 토종 벼예요. 짠물을 견디는 유전자 구간(Saltol)가 있어, 과학자들은 이를 다른 벼에 옮겨 소금에 강한 벼를 만들었어요.'},
   wheat_em:{t:'야생 에머밀',ic:'🌾',x:'서아시아 비옥한 초승달 지역에서 자라는 밀의 야생 조상이에요. 이삭은 작지만 가뭄에 강하고, 밀을 쓰러뜨리는 줄녹병을 막는 유전자(Yr15)를 지니고 있어요.'},
   corn_te:{t:'테오신트, 옥수수의 조상',ic:'🌽',x:'멕시코의 야생 풀이에요. 약 9000년 전부터 사람들이 알이 큰 것을 골라 심으며 지금의 옥수수가 되었어요. 낟알은 몇 개뿐이지만 거친 환경을 견디는 유전자가 숨어 있어요.'},
   pot_an:{t:'안데스의 야생 감자',ic:'🥔',x:'감자의 고향 남미 안데스에는 야생 감자가 100종 넘게 자라요. 어떤 야생 감자는 감자 역병을 막는 유전자를 지녀, 역병에 강한 감자를 만드는 데 쓰여요.'},
@@ -301,7 +304,10 @@ function newRun(mode,si){
 }
 function newPlant(v,g=0){return {v,g,hp:100,inf:0,bug:0,dead:0,yq:1,ex:{heat:0,dry:0,salt:0,dis:0},vs:{wilt:0,rot:0,scorch:0,cold:0,pale:0},rate:0};}
 function V(id){return VMAP[id]||(S&&S.cv[id]);}
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify({meta:META,run:S&&!S.end?S:null})); }catch(e){} }
+function save(){ try{ let run=S&&!S.end?S:null;
+  /* 스토리 장 완료·실패 창이 떠 있는 동안(chDone)에는 직전 저장을 지킨다: 그 순간 저장되면 이어하기 뒤 목표 판정이 멈췄다 */
+  if(run&&run.mode==='story'&&run.chDone){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d&&d.run&&d.run.mode==='story'&&!d.run.chDone) run=d.run; }catch(e){} }
+  localStorage.setItem(KEY,JSON.stringify({meta:META,run})); }catch(e){} }
 function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d){ const mv=d.meta?(d.meta.ver||1):3; if(d.meta) META=Object.assign(META,d.meta); META.ver=mv;
     if(META.ver<2){ META.ver=2; const sh=o=>{ if(!o) return o; const n={}; for(const k in o){ const i=+k; n[i>=5?i+1:i]=o[k]; } if(o[4]&&o===META.done) n[5]=o[4]; return n; }; META.done=sh(META.done); if(META.tut){ const t=sh(META.tut); delete t[5]; META.tut=t; } if(d.run&&d.run.mode==='scn'&&d.run.si>=5) d.run.si++; }
     if(META.ver===2){ META.ver=3; const M=[0,1,2,2,3,3,4,4], mp=o=>{ if(!o) return o; const n={}; for(const k in o){ const j=M[+k]; if(j!=null) n[j]=Math.max(n[j]||0,+o[k]||0); } return n; }; META.done=mp(META.done); if(META.tut) META.tut=mp(META.tut); if(d.run&&d.run.mode==='scn') d.run.si=M[d.run.si]??0; }
@@ -354,12 +360,12 @@ function sim(dd){
   // events
   if(S.evq.some(e=>e.t==='fungus'&&e.at-S.day<2.2)){ const c={}; let mx=0; S.plots.forEach(p=>{ if(p&&!p.dead){ c[p.v]=(c[p.v]||0)+1; mx=Math.max(mx,c[p.v]); } }); if(mx>=5) sayHint('mono'+Math.round(S.evq.find(e=>e.t==='fungus').at),'같은 품종이 너무 많아요! 곰팡이병이 오기 전에 몇 개를 뽑고 다른 품종을 섞어 심어요.'); }
   for(const e of S.evq.slice()) if(S.day>=e.at){ S.evq.splice(S.evq.indexOf(e),1); startEvent(e); }
-  for(const e of S.act.slice()) if(S.day>=e.end){ S.act.splice(S.act.indexOf(e),1); toast(`${EVT[e.t].ic} ${EVT[e.t].n}이 지나갔어요`); }
+  for(const e of S.act.slice()) if(S.day>=e.end){ S.act.splice(S.act.indexOf(e),1); toast(`${EVT[e.t].ic} ${jo(EVT[e.t].n,'이','가')} 지나갔어요`); }
   if(S.mode==='sand'&&evfLevel()&&S.day>=S.nextAuto){ const ks=Object.keys(EVT).filter(k=>!evOn(k)&&!S.evq.some(q=>q.t===k)); if(ks.length){ const t=pick(ks); S.evq.push({t,at:S.day+2,dur:EVT[t].dur}); } const [a,b]=EVF[evfLevel()][1]; S.nextAuto=S.day+rand(a,b); }
   // crates
   if(S.crq) for(const c of S.crq.slice()) if(S.day>=c.at){ S.crq.splice(S.crq.indexOf(c),1); if(!S.unl.includes(c.v)&&!S.crates.includes(c.v)) S.crates.push(c.v); }
   if(S.mode==='sand'&&S.day>=S.nextCrate){ const lock=BASEV.filter(v=>!S.unl.includes(v.id)&&!S.crates.includes(v.id)); if(lock.length) S.crates.push(pick(lock).id); S.nextCrate=S.day+3.5; }
-  if((S.mode==='scn'||S.mode==='story')&&!S.crates.length&&!S.plots.some(p=>p&&!p.dead)&&!Object.values(S.seeds).some(n=>n>0)){ const sc=S.mode==='story'?STORY[Math.max(0,S.ch)]:SCN[S.si], ids=[...Object.keys(sc.seeds),...sc.crates.map(c=>c.v)]; S.crates.push(pick(ids)); sayHint('rescue'+Math.floor(S.day),'씨앗이 다 떨어졌어요. 저장고 앞에 도움 상자가 왔어요!'); }
+  if(!S.crates.length&&!S.plots.some(p=>p&&!p.dead)&&!Object.values(S.seeds).some(n=>n>0)){ const sc=S.mode==='story'?STORY[Math.max(0,S.ch)]:S.mode==='scn'?SCN[S.si]:{seeds:{},crates:[]}; let ids=[...Object.keys(sc.seeds),...sc.crates.map(c=>c.v)]; if(!ids.length) ids=S.unl.filter(k=>VMAP[k]); if(!ids.length) ids=['rice_hy','wheat_gr','pot_hy']; S.crates.push(pick(ids)); sayHint('rescue'+Math.floor(S.day),'씨앗이 다 떨어졌어요. 저장고 앞에 도움 상자가 왔어요!'); }
   computeEnergy();
   // vault
   const VA=S.vault, tgt=lerp(-4,-18,VP)-(S.mode==='story'&&S.flags&&S.flags.epol==='vault'?2:0);
@@ -410,7 +416,7 @@ function startEvent(e){
   if(e.t==='pests') unlockCard('pest');
   if(e.t==='salt') unlockCard('salt');
   S.act.push(ev); sfx.alarm();
-  toast(`${EVT[e.t].ic} ${EVT[e.t].n}! ${ev.sp?SP[ev.sp].n+'에 ':''}${EVT[e.t].tip}`,2600);
+  toast(`${EVT[e.t].ic} ${EVT[e.t].n}! ${ev.sp?SP[ev.sp].n+'끼리 옮아요':EVT[e.t].tip}`,2600);
 }
 function harvest(i){
   const p=S.plots[i]; if(!p||p.dead||p.g<100) return;
@@ -428,9 +434,9 @@ function adapt(v,tr){
   const root=v.root||v.id, id=root+'+'+tr+(v[tr]+1);
   const fresh=!V(id); if(fresh){ const nv={...v,id,root,k:'적응',n:(v.base||v.n)+'·'+lab+'적응',base:v.base||v.n,from:'우리 농장에서 선발'}; nv[tr]=v[tr]+1; S.cv[id]=nv; }
   S.seeds[id]=(S.seeds[id]||0)+1; if(!S.unl.includes(id)) S.unl.push(id);
-  unlockCard('select'); if(fresh) setTimeout(()=>adaptModal(v,V(id),tr),700); else setTimeout(()=>toast(`🏅 ${V(id).n} 씨앗을 1개 더 얻었어요`,2200),700);
+  unlockCard('select'); if(fresh) setTimeout(()=>adaptModal(v,V(id),tr),700); else setTimeout(()=>{ if(V(id)) toast(`🏅 ${V(id).n} 씨앗을 1개 더 얻었어요`,2200); },700);
 }
-function plant(i,vid){ if(!S.seeds[vid]) return; S.seeds[vid]--; S.plots[i]=newPlant(vid); sfx.plant();
+function plant(i,vid){ if(!S.seeds[vid]) return; S.seeds[vid]--; S.plots[i]=newPlant(vid); { const pv=V(vid), ck=pv&&(pv.root||pv.id); if(ck&&CARDS[ck]) unlockCard(ck); } sfx.plant();
   const v=V(vid); if(v.sp==='bean') unlockCard('nodule'); if(diversity()>=5) unlockCard('div'); }
 function robots(dd){
   const R=S.rob; S._rt=S._rt||{rover:0,drone:0,fixer:0};
@@ -869,7 +875,7 @@ function openVault(){ const tab=0; UI.tab=0; unlockCard('cold'); sfx.tap();
   openSheet('vault','최후의 저장고',h,true);
   const B=$('#shB'); VC=B.querySelector('#vcv');
   B.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{ const id=b.dataset.in; S.seeds[id]-=2; S.vault.bk[id]=100; sfx.good(); toast(`❄️ ${V(id).n} 씨앗을 봉인했어요`); openVault(0); });
-  B.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{ const id=b.dataset.out, via=S.vault.bk[id]; const n=Math.max(0,Math.round(3*via/100)); delete S.vault.bk[id]; S.seeds[id]=(S.seeds[id]||0)+n; unlockCard('syria'); sfx.tap(); toast(n?`📦 씨앗 ${n}개를 꺼냈어요`:'씨앗이 힘을 잃어 싹이 트지 않아요'); openVault(0); });
+  B.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{ const id=b.dataset.out, via=S.vault.bk[id]; if(via<50&&!b.dataset.arm){ b.dataset.arm=1; b.textContent='힘이 약해요 · 한 번 더'; return; } const n=Math.max(0,Math.round(3*via/100)); delete S.vault.bk[id]; S.seeds[id]=(S.seeds[id]||0)+n; unlockCard('syria'); sfx.tap(); toast(n?`📦 씨앗 ${n}개를 꺼냈어요`:'씨앗이 힘을 잃어 싹이 트지 않아요'); openVault(0); });
   VC.onpointerdown=e=>{ const r=VC.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; const k=S.vault.leaks.findIndex(l=>Math.hypot((l.x-x)*r.width,(l.y-y)*r.height)<22); if(k>=0){ S.vault.leaks.splice(k,1); sfx.pop(); } };
 }
 function drawVaultMini(){
@@ -910,9 +916,9 @@ function openLab(){ sfx.tap(); const L=UI.lab;
   B.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ L.a=b.dataset.a; openLab(); });
   B.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ L.b=b.dataset.b; openLab(); });
   if(LC){ const pos=e=>{ const r=LC.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top,r.width,r.height]; };
-    LC.onpointerdown=e=>{ const [x,y,w,h]=pos(e); if(Math.hypot(x-w*.22,y-h*.38)<34){ LAB.drag=[x,y]; LC.setPointerCapture(e.pointerId); sfx.tap(); } };
+    LC.onpointerdown=e=>{ const [x,y,w,h]=pos(e); if(!LAB.done&&Math.hypot(x-w*.22,y-h*.38)<34){ LAB.drag=[x,y]; LC.setPointerCapture(e.pointerId); sfx.tap(); } };
     LC.onpointermove=e=>{ if(LAB.drag){ const [x,y]=pos(e); LAB.drag=[x,y]; } };
-    LC.onpointerup=e=>{ if(!LAB.drag) return; const [x,y,w,h]=pos(e); LAB.drag=null; if(Math.hypot(x-w*.78,y-h*.38)<38&&L.a&&L.b){ LAB.done=1; setTimeout(()=>crossResult(cross(L.a,L.b)),500); } };
+    LC.onpointerup=e=>{ if(!LAB.drag) return; const [x,y,w,h]=pos(e); LAB.drag=null; if(Math.hypot(x-w*.78,y-h*.38)<38&&L.a&&L.b){ LAB.done=1; setTimeout(()=>{ if(UI.title||UI.sheet!=='lab'||!$('#modal').hidden||!(S.seeds[L.a]>0&&S.seeds[L.b]>0)){ LAB.done=0; return; } crossResult(cross(L.a,L.b)); },500); } };
   }
 }
 function flower(c,x,y,s,col,center){ for(let k=0;k<6;k++){ const a=k*1.047+TT*.2; c.beginPath(); c.ellipse(x+Math.cos(a)*s*.55,y+Math.sin(a)*s*.55,s*.42,s*.26,a,0,7); c.fillStyle=col; c.fill(); } c.beginPath(); c.arc(x,y,s*.3,0,7); c.fillStyle=center; c.fill(); }
@@ -963,7 +969,7 @@ function openEvents(){ sfx.tap(); const lv=evfLevel();
   $('#shB').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ S.evf=+b.dataset.f; S.autoEv=S.evf>0; if(S.evf){ const [a]=EVF[S.evf][1]; S.nextAuto=Math.min(S.nextAuto||1e9,S.day+a); } openEvents(); });
 }
 // ---- crates ----
-function openCrate(){ const id=S.crates.shift(); if(!id) return; const v=V(id); S.unl.push(id); S.seeds[id]=(S.seeds[id]||0)+4; sfx.good(); unlockCard(id);
+function openCrate(){ const id=S.crates.shift(); if(!id) return; const v=V(id); if(!S.unl.includes(id)) S.unl.push(id); S.seeds[id]=(S.seeds[id]||0)+4; sfx.good(); unlockCard(id);
   showModal(`<div class="big">📦</div><h2>${v.n}${tag(v)}</h2><p class="note" style="margin:0">${v.from}에서 온 씨앗 4개</p><p>${traitsHTML(v)}</p><p style="font-size:13.5px;color:var(--ink2)">${v.k==='개량'?'수확량이 많지만 환경 변화에 약해요.':'수확량은 적지만 거친 환경을 잘 견뎌요.'}</p><div class="btns"><button class="sbtn pri" id="mOk">받기</button></div>`,m=>m.querySelector('#mOk').onclick=closeModal); }
 </script>
 <script>
@@ -999,9 +1005,9 @@ function lockOverlays(){
     rr(o.x+2,o.y+4,o.w-4,o.h-6,10); g.fillStyle='rgba(240,244,252,.72)'; g.fill(); emo('🔒',o.x+o.w/2,o.y+o.h*.55,Math.min(20,o.h*.4)); }
 }
 // ================= level-up gifts =================
-function adaptModal(v,nv,tr){ const T=TRAITS.find(t=>t[0]===tr), why={heat:'더위',dry:'가뭄',salt:'짠 흙',dis:'병'}[tr];
+function adaptModal(v,nv,tr){ if(UI.title||!nv) return; const T=TRAITS.find(t=>t[0]===tr), why={heat:'더위를',dry:'가뭄을',salt:'짠 흙을',dis:'병을'}[tr];
   if(!$('#modal').hidden){ toast(`🏅 새 적응 씨앗: ${nv.n}`,2600); return; } sfx.good();
-  showModal(`<div class="big">🏅</div><h2>새 적응 씨앗이 생겼어요!</h2><p>${why}을 견디고 살아남은 <b>${v.n}</b>에서 더 강한 씨앗이 나왔어요.</p>
+  showModal(`<div class="big">🏅</div><h2>새 적응 씨앗이 생겼어요!</h2><p>${why} 견디고 살아남은 <b>${v.n}</b> 가운데 유난히 잘 버틴 포기의 씨앗을 골랐어요(선발).</p>
     <div class="it" style="flex-direction:column;gap:4px"><div class="nm">${icoSp[nv.sp]} ${nv.n}${tag(nv)}</div><div style="font-family:var(--fd);font-size:16px">${T[1]} ${T[2]} 견디는 힘 ${v[tr]} → <b style="color:#2f7a40">${nv[tr]}</b></div>${traitsHTML(nv)}</div>
     <p class="note" style="margin:0">씨앗 1개를 얻었어요. 씨앗 고르기 화면에서 '적응' 표시로 찾을 수 있어요.</p><div class="btns"><button class="sbtn pri" id="mOk">좋아요</button></div>`,m=>m.querySelector('#mOk').onclick=closeModal); }
 const GIFTS={2:[['up','tank','가뭄에도 물을 조금 더 줄 수 있어요']],
@@ -1049,7 +1055,7 @@ function rangeHTML(v){ const t=tol(v); return `<span style="font-size:12px;color
 function compatHTML(v,f,i){ const r=floorFit(v,f,i);
   if(!r.n) return `<span style="font-size:12px;color:#3f6fb0">🆕 빈 층이라 이 씨앗에 맞추면 돼요</span>`;
   if(!r.bad.length) return `<span style="font-family:var(--fd);font-size:12px;color:#2f7a40">✅ 이 층 작물과 잘 맞아요</span>`;
-  const b=bestFloor(v,f); return `<span style="font-family:var(--fd);font-size:12px;color:#c0442a">❌ ${r.bad.join('·')}가 안 맞아요${b>=0?` · 👉 ${b+1}층 추천`:''}</span>`; }
+  const b=bestFloor(v,f); return `<span style="font-family:var(--fd);font-size:12px;color:#c0442a">❌ ${jo(r.bad.join('·'),'이','가')} 안 맞아요${b>=0?` · 👉 ${b+1}층 추천`:''}</span>`; }
 // ================= plant diagnosis =================
 const PAL=['#4f8dff','#ff8a3d','#a35cff','#1fb87a'];
 const FIXLB={T:'🌡️ 온도',W:'💧 물',H:'💨 습도',L:'💡 빛',flush:'🧂 담수 세척 누르기'};
@@ -1117,7 +1123,7 @@ const TUTS=[
    {at:()=>atEl('#pDay'),t:'📅 날짜예요. 날짜 제한은 없으니 천천히 해 보세요. 빨리 끝낼수록 ⭐을 더 받아요. ☀️는 해가 지지 않는 백야라는 뜻이에요.'},
    {at:()=>atEl('#pFund'),t:'🪙 기금이에요. 수확하면 늘어나고, 설비를 짓거나 약을 뿌릴 때 써요.'},
    {at:()=>atEl('#spd'),t:'시간 버튼이에요. ⏸ 멈춤, ▶ 보통, ⏩ 빠르게예요.'},
-   {at:()=>atFloor(0),t:'🏗️ 여기가 1층 재배실이에요. 위층은 단계를 깨면 하나씩 지어져요.'},
+   {at:()=>atFloor(0),t:'🏗️ 여기가 1층 재배실이에요. 아래 2층·3층은 단계를 깨면 하나씩 지어져요.'},
    {at:()=>atPlot(1),t:'빈 화분을 눌러 보세요.',until:()=>zoneOpen()||S.plots.some(p=>p)},
    {at:()=>atEl('#shB .grid'),t:'씨앗 카드예요. 🌾는 수확량, 🔥🏜️🧂🛡️는 더위·가뭄·소금·병을 견디는 힘이에요. 숫자가 클수록 세요.',skip:()=>!zoneOpen()||S.plots.some(p=>p)},
    {at:()=>atEl('#shB .grid'),t:'심을 씨앗을 하나 골라요.',until:()=>S.plots.some(p=>p)},
@@ -1331,7 +1337,7 @@ const STORY=[
     [CHIEF,'1840년대 아일랜드는 몇 안 되는 감자 품종에 기대다가 감자역병으로 큰 기근을 겪었습니다.'],
     [ME,'그럼 저장고에는 가장 좋은 씨앗만 남기면 안 되는 건가요?'],
     [CHIEF,'좋은 씨앗 하나가 모든 미래에 좋은 씨앗일 수는 없습니다.'],
-    [CHIEF,'에머밀, 앉은뱅이밀, 감자… 서로 다른 품종 다섯 가지를 섞어 기르세요. 병은 같은 품종을 따라 번집니다.']],
+    [CHIEF,'에머밀, 안데스 야생감자, 벼, 콩… 서로 다른 품종 다섯 가지를 섞어 기르세요. 병은 같은 품종을 따라 번집니다.']],
   beats:[{when:()=>evOn('fungus'),lines:[[ME,'하얀 곰팡이가 번진다. 같은 품종이 나란히 붙어 있는 곳부터다.']]},
     {when:()=>diversity()>=5,lines:[[CHIEF,'섞어 심으니 병이 건너가지 못하는군요. …그때 이걸 알았더라면.'],[ME,'그때요?'],[CHIEF,'나중에 이야기합시다. 지금은 밭이 먼저입니다.']]}],
   outro:[[CHIEF,'오래된 에머밀이 큰 힘이 됐습니다. 오래됐다고 낡은 건 아니었군요.'],
@@ -1403,7 +1409,7 @@ const CHOICES={
        after:[[LINH,'마을마다 씨앗 나눔 날을 만들게요. 할아버지 이야기도 함께 적어 둘 거예요.'],[CHIEF,'극야를 버틸 전기는 우리 힘으로 마련해야겠군요.']]},
       {l:'🪙 회사에 맡길게요',d:'🪙80을 받아 시설을 갖추고, 다음 장에 지열 발전기도 들여요. 대신 포칼리 벼를 심으려면 회사에 씨앗값을 내야 해요.',fx:()=>{ S.flags.sold=1; S.fund+=80; },
        after:[[LINH,'…저장고도 지켜야 하니까요. 씨앗값을 모아 볼게요.'],[CHIEF,'이제 시설 걱정은 덜었습니다. 그런데 왜 마음이 무거운지.']]}],
-   hook:[[LINH,'이 씨앗은 오래된 씨앗이지만, 우리에게는 새로운 내일이에요.'],[CHIEF,'이제 북극의 긴 밤이 옵니다. 몇 주 동안 해가 뜨지 않을 겁니다.']]},
+   hook:[[LINH,'이 씨앗은 오래된 씨앗이지만, 우리에게는 새로운 내일이에요.'],[CHIEF,'이제 북극의 긴 밤이 옵니다. 몇 달 동안 해가 뜨지 않을 겁니다.']]},
  5:{who:RADIO,pre:[[AMINA,'비가 또 멈췄어요. 수수 싹이 말라 가요.'],[LINH,'해일이 오면 논이 다 잠겨요. 포칼리 벼를 더 심어야 해요.'],[CAPT,'폭풍 사이로 갈 수 있는 배는 한 척뿐이오. 한 번에 한 곳.']],
    q:'배는 한 척뿐이에요. 누구를 먼저 도울까요?',
    o:[{l:'🏜️ 아미나 먼저',d:'사헬에 가뭄에 강한 씨앗을 보내요. 린은 남은 볍씨로 버티며 기다려요.',fx:()=>{ S.flags.help='amina'; },
@@ -1524,7 +1530,7 @@ function F_licText(){ return '자금을 받아요. 이미 회사와 계약했다
 function showChoice(ch,then){ S.flags=S.flags||{}; const sp=S.speed; S.speed=0;
   const opts=ch.o.map((o,k)=>{ const why=o.dis?o.dis():''; return `<button class="sd" data-o="${k}" ${why?'disabled':''} style="text-align:left;align-items:flex-start"><span class="nm" style="font-size:16px">${o.l}</span><span style="font-size:13px;color:var(--ink2)">${o.d}</span>${why?`<span style="font-size:12.5px;color:#c0603f">🔒 ${why}</span>`:''}</button>`; }).join('');
   showModal(`<canvas id="chCv" data-ch="${ch.who[0]}" style="width:130px;height:130px;display:block;margin:0 auto"></canvas><div style="font-family:var(--fd);font-size:15px;color:var(--ink2)">${ch.who[1]}</div><p style="font-size:16.5px;line-height:1.55;margin:4px 0 2px">${ch.q}</p>
-    <div class="list">${opts}</div><p class="note" style="margin:0">정답은 없어요. 고른 길에 따라 자원, 이웃, 엔딩이 달라져요.</p>`,m=>{ chStart(); m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true); sfx.good(); const o=ch.o[+b.dataset.o]; o.fx(); closeModal(); S.speed=sp||1; save(); playLines((typeof o.after==='function'?o.after():o.after).concat(ch.hook||[]),then); }); }); }
+    <div class="list">${opts}</div><p class="note" style="margin:0">정답은 없어요. 고른 길에 따라 자원, 이웃, 엔딩이 달라져요.</p>`,m=>{ chStart(); m.style.pointerEvents='none'; setTimeout(()=>m.style.pointerEvents='',700); m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; m.querySelectorAll('[data-o]').forEach(x=>x.disabled=true); sfx.good(); const o=ch.o[+b.dataset.o]; o.fx(); closeModal(); S.speed=sp||1; save(); playLines((typeof o.after==='function'?o.after():o.after).concat(ch.hook||[]),then); }); }); }
 function runChoice(ch,then){ playLines(typeof ch.pre==='function'?ch.pre():ch.pre,()=>showChoice(ch,then)); }
 // choice at the start of a chapter (after its intro); the chapter snapshot is retaken so a retry keeps it
 function chapterChoice(i,then){ const f=F(); let ch=null;
@@ -1546,7 +1552,7 @@ function finaleExtra(){ const f=F(), L=[]; const add=(ks,n=3)=>ks.forEach(k=>{ S
   if(f.dist==='open'){ add(['wheat_em','pot_an'],1); L.push([RADIO,'공개된 새 품종으로 시험 재배를 한 연구소들이 결과와 씨앗을 보내왔습니다.']); }
   if(f.dist==='local'){ add(['bean_wd','corn_te'],1); L.push([AMINA,'지역 씨앗 모임끼리 새 품종을 바꿔 길렀어요. 늘어난 씨앗을 보내요.']); }
   return L; }
-function storyNext(){ const i=S.ch; S.chDone=1; sfx.good(); unlockCard(['vault','sorghum','monoculture','pokkali','energy','thaw','cbd'][i]||'vault');
+function storyNext(){ const i=S.ch; S.chDone=1; sfx.good(); unlockCard(['vault','sor_af','div','rice_pk','energy','thaw','cbd'][i]||'vault');
   if(i===4&&F().epol==='dist') S.flags.distOK=['solar','wind','geo'].every(k=>S.en[k]>0)?1:0;
   const done=()=>{ if(i+1<STORY.length){ beginChapter(i+1); playLines(STORY[i+1].intro,()=>chapterChoice(i+1,()=>storyIntro(i+1,false)),`i${i+1}`); } else storyEnding(); };
   const after=()=>{ if(i===5) runChoice(XCH.variety,()=>runChoice(CHOICES[5],done)); else if(CHOICES[i]) runChoice(CHOICES[i],done); else done(); };
@@ -1764,7 +1770,7 @@ function geneInfo(){ unlockCard('gmo'); unlockCard('crispr');
   showModal(`<h2>🧬 씨앗의 유전자를 바꾸는 네 가지 방법</h2><div class="list" style="max-height:58vh;overflow:auto">
     ${row('🏅','선발','어려운 환경에서 살아남은 식물의 씨앗만 골라 다시 심어요. 유전자를 직접 건드리지 않고, 자연이 고른 것을 사람이 이어 가요.','이 게임: 위기를 견딘 작물에서 나오는 적응 씨앗')}
     ${row('🌸','교배','같은 종의 두 품종을 꽃가루로 맺어 주면, 자식이 부모의 유전자를 반씩 섞어 받아요. 원하는 성질이 나올 때까지 여러 해 걸려요.','이 게임: 교배 실험실 · 예: 통일벼')}
-    ${row('🧪','유전자 변형(GMO)','다른 생물의 유전자를 실험실에서 옮겨 넣어요. 교배로는 절대 섞일 수 없는 성질도 넣을 수 있어요.','예: 세균 유전자를 넣어 벌레가 못 먹는 Bt 옥수수, 비타민 A를 만드는 황금쌀')}
+    ${row('🧪','유전자 변형(GMO)','다른 생물의 유전자를 실험실에서 옮겨 넣어요. 교배로는 절대 섞일 수 없는 성질도 넣을 수 있어요.','예: 세균 유전자를 넣어 벌레가 못 먹는 Bt 옥수수, 비타민 A의 재료(베타카로틴)를 만드는 황금쌀')}
     ${row('✂️','유전자 편집','유전자 가위(크리스퍼)로 식물 자신의 유전자 한 곳을 정확히 고치거나 꺼요. 다른 생물 유전자를 넣지 않아도 돼요.','예: 쉽게 갈변하지 않는 버섯, 병에 강한 벼 연구')}
     </div><p class="note" style="margin:0">유전자를 바꾸면 더 빨리 병과 가뭄에 강한 작물을 만들 수 있어요. 하지만 생태계에 퍼질 위험, 씨앗 특허를 가진 몇몇 회사에 농부가 기대게 되는 문제도 있어 나라마다 규칙이 달라요. 어떤 방법이든 재료가 되는 다양한 씨앗이 남아 있어야 해요. 그래서 저장고가 중요해요.</p>
     <div class="btns"><button class="sbtn pri" id="mOk">알겠어요</button></div>`,m=>m.querySelector('#mOk').onclick=closeModal); }
@@ -1772,6 +1778,7 @@ Object.assign(CARDS,{
   gmo:{t:'유전자 변형 작물(GMO)',ic:'🧪',x:'다른 생물의 유전자를 넣어 만든 작물이에요. 1996년부터 미국 등에서 콩과 옥수수로 널리 재배됐어요. 우리나라는 GMO 작물을 들판에서 기르지 않지만, 사료와 기름을 만들 콩·옥수수를 많이 수입해요.'},
   crispr:{t:'유전자 가위 크리스퍼',ic:'✂️',x:'세균이 바이러스를 막는 방법에서 찾아낸 도구로, 유전자의 원하는 곳을 정확히 잘라 고쳐요. 이를 개발한 두 과학자는 2020년 노벨 화학상을 받았어요.'}
 });
+CARD_ORDER.push('gmo','crispr');
 </script>
 
 <script>
@@ -1877,7 +1884,7 @@ function hud(){
   const ev=$('#ev'), parts=[]; let now=false;
   S.act.forEach(e=>{ now=true; parts.push(`${EVT[e.t].ic} ${EVT[e.t].n} ${Math.max(1,Math.ceil(e.end-S.day))}일 남음`); });
   S.evq.forEach(e=>{ const left=e.at-S.day; if(left<=2.2) parts.push(`⚠️ ${Math.max(1,Math.ceil(left))}일 뒤 ${EVT[e.t].ic} ${EVT[e.t].n}`); });
-  ev.hidden=!parts.length; ev.textContent=parts.join(' · '); ev.classList.toggle('now',now);
+  ev.hidden=!parts.length||UI.sheet==='zone'; ev.textContent=parts.join(' · '); ev.classList.toggle('now',now);
 }
 document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{ if(!S) return; S.speed=+b.dataset.s; sfx.tap(); hud(); });
 $('#arc').onclick=()=>{ if(S) openArchive(); };
@@ -1927,10 +1934,12 @@ function showTitle(){
   if(saved) $('#tCont').onclick=()=>{ sfx.tap(); startRun(saved); };
   $('#tScn').onclick=()=>{ sfx.tap(); scnList(); };
   const tg=$('#tGal'); if(tg) tg.onclick=()=>{ sfx.tap(); endingGallery(); };
-  $('#tStory').onclick=()=>{ sfx.tap(); if(storyOpen()) startStory(); else toast(`🔒 튜토리얼 ${SCN.length}단계를 마치면 스토리가 열려요`); };
-  $('#tSand').onclick=()=>{ sfx.tap(); startRun(newRun('sand')); say('자유 모드예요! 재난이 저절로 찾아와요. 하늘을 누르면 재난을 조절할 수 있어요.'); };
+  $('#tStory').onclick=()=>{ sfx.tap(); if(storyOpen()) askNew(()=>startStory()); else toast(`🔒 튜토리얼 ${SCN.length}단계를 마치면 스토리가 열려요`); };
+  $('#tSand').onclick=()=>{ sfx.tap(); askNew(()=>{ startRun(newRun('sand')); say('자유 모드예요! 재난이 저절로 찾아와요. 하늘을 누르면 재난을 조절할 수 있어요.'); }); };
   $('#tSnd').onclick=()=>{ SND=!SND; try{localStorage.setItem(KEY+'.snd',SND?'1':'0');}catch(e){} showTitle(); };
 }
+function askNew(go){ const sv=load(); if(!sv){ go(); return; }
+  showModal(`<div class="big">💾</div><h2>하던 게임이 지워져요</h2><p>저장 칸이 하나라, 새로 시작하면 하던 게임(이어하기)이 사라져요. 새로 시작할까요?</p><div class="btns"><button class="sbtn" id="mNo">취소</button><button class="sbtn pri" id="mYes">새로 시작</button></div>`,m=>{ m.querySelector('#mNo').onclick=()=>{ sfx.tap(); closeModal(); }; m.querySelector('#mYes').onclick=()=>{ sfx.tap(); closeModal(); go(); }; }); }
 function scnList(){
   const h=`<h2>🎓 튜토리얼</h2><p class="note" style="margin:0">단계마다 새 기능을 하나씩 배워요.</p><div class="list">${SCN.map((s,i)=>{ const st=META.done[i]||0, open=i===0||META.done[i-1]; return `<button class="scn" data-i="${i}" ${open?'':'disabled'}><span class="no">${open?i+1:'🔒'}</span><span style="flex:1;min-width:0"><span style="font-family:var(--fd);font-size:15.5px;display:block">${s.n}</span><span style="font-size:12.5px;color:var(--ink2)">${s.d}</span></span><span class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`; }).join('')}</div><div class="btns"><button class="sbtn" id="mX">닫기</button></div>`;
   showModal(h,m=>{ m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ sfx.tap(); scnIntro(+b.dataset.i,false); }); m.querySelector('#mX').onclick=closeModal; });
@@ -1943,13 +1952,13 @@ function scnIntro(i,inGame){
     ${evs?`<p class="note" style="margin:0">다가오는 위기: ${evs}</p>`:''}${(()=>{ const tr=[...new Set(s.ev.map(e=>EVTR[e.t]).filter(Boolean))]; if(!tr.length) return ''; const ids=[...Object.keys(s.seeds),...s.crates.map(c=>c.v)].filter((v,k,a)=>a.indexOf(v)===k).filter(id=>tr.some(t=>VMAP[id][t]>=2)); return ids.length?`<div style="font-family:var(--fd);font-size:14px">💪 이번 위기에 강한 씨앗</div><div class="news">${ids.map(id=>`<span style="background:#eafaf0;border-color:#9fdcb0">${VMAP[id].n}${s.seeds[id]?'':' 📦'}</span>`).join('')}</div>`:''; })()}
     <div style="font-family:var(--fd);font-size:14px">${i?'⬆️ 새로 열려요':'🔓 처음 열리는 것'}</div><div class="news">${NEWS[i].map(t=>`<span>${t}</span>`).join('')}</div>${giftChips(i)}
     <div class="btns">${inGame?`<button class="sbtn" id="mTut">안내 다시 보기</button><button class="sbtn" id="mRe">처음부터</button><button class="sbtn pri" id="mGo">계속하기</button>`:`<button class="sbtn" id="mX">뒤로</button><button class="sbtn pri" id="mGo">시작</button>`}</div>`,m=>{
-    m.querySelector('#mGo').onclick=()=>{ sfx.tap(); closeModal(); if(!inGame){ startRun(newRun('scn',i)); showGift(i,()=>{ if(!(META.tut||{})[i]) setTimeout(()=>startTut(i),300); }); } };
+    m.querySelector('#mGo').onclick=()=>{ sfx.tap(); closeModal(); if(!inGame) askNew(()=>{ startRun(newRun('scn',i)); showGift(i,()=>{ if(!(META.tut||{})[i]) setTimeout(()=>{ if(!UI.title&&S&&S.mode==='scn'&&S.si===i) startTut(i); },300); }); }); };
     const mt=m.querySelector('#mTut'); if(mt) mt.onclick=()=>{ closeModal(); startTut(i); };
     const x=m.querySelector('#mX'); if(x) x.onclick=scnList;
-    const re=m.querySelector('#mRe'); if(re) re.onclick=()=>{ closeModal(); startRun(newRun('scn',i)); };
+    const re=m.querySelector('#mRe'); if(re) re.onclick=()=>{ if(!re.dataset.arm){ re.dataset.arm=1; re.textContent='한 번 더 누르면 처음부터'; return; } closeModal(); startRun(newRun('scn',i)); };
   });
 }
-function startRun(run){ endTutQuiet(); S=run; UI.title=false; closeSheet(); closeModal(); wasNight=null; $('#title').hidden=true; $('#bar').style.visibility=''; $('#hud').style.visibility=''; bot.rover={sx:0,sy:0,to:-1}; bot.drone={sx:0,sy:0,to:-1}; hud(); save(); }
+function startRun(run){ endTutQuiet(); if(run.mode==='story'&&run.chDone) run.chDone=0; if(!run.speed) run.speed=1; S=run; UI.title=false; closeSheet(); closeModal(); wasNight=null; $('#title').hidden=true; $('#bar').style.visibility=''; $('#hud').style.visibility=''; bot.rover={sx:0,sy:0,to:-1}; bot.drone={sx:0,sy:0,to:-1}; hud(); save(); }
 function finish(win){
   S.end=1; const sc=SCN[S.si]; let stars=0;
   if(win){ const L=sc.limit||sc.par; stars=S.day<=L*.7?3:S.day<=L*.9?2:1; META.done[S.si]=Math.max(META.done[S.si]||0,stars); unlockCard('korea'); if(S.si===SCN.length-1) unlockCard('cbd'); sfx.good(); } else sfx.bad();

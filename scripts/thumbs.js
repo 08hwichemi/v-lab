@@ -53,6 +53,12 @@ const PREP = {
     await p.evaluate(() => { const a = document.getElementById('app'); a.style.maxWidth = '944px'; a.style.margin = '0'; a.style.height = '522px'; });
     await p.waitForTimeout(400); await p.evaluate(() => { const d = makeDemo(); d.fund = 120; d.day = 12; _dbg.startRun(d); _dbg.S.speed = 0; }); await p.waitForTimeout(1500);
   },
+  'environment/rain-city': async p => {   // 화면을 잘라 낼 크기(944×522)에 맞추고, 새 게임으로 들어가 연구소 밖 구시가지 광장에 선 모습
+    await p.setViewportSize({ width: 944, height: 522 }); await p.waitForTimeout(2500);
+    await p.evaluate(() => { _dbg.start('하람'); }); await p.waitForTimeout(600);
+    for (let i = 0; i < 14; i++) { await p.evaluate(() => { const c = document.querySelector('#chap:not(.hide) button'); if (c) c.click(); const d = document.getElementById('dlg'); if (!d.classList.contains('hide')) d.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await p.waitForTimeout(220); }
+    await p.evaluate(() => { const D = _dbg; D.S.lab.inside = 0; D.IN.on = false; D.goto('statue'); }); await p.waitForTimeout(2500);
+  },
   'chemistry/chemical-cell': async p => { await p.click('[data-pickmode="daniel"]'); await p.click('[data-study="free"]'); await p.click('#startBtn'); },
   'physics/mechanics-energy': async p => {   // 실험 동작 한 번 실행하고 시뮬레이션 화면이 맨 위에 오도록 스크롤
     await p.evaluate(() => { const set = (id, v) => { const n = document.querySelector('.lab:not([hidden]) ' + id); if (n) { n.value = v; n.dispatchEvent(new Event('change')); } }; set('#s-v-n', '7.7'); set('#p-v-n', '30'); set('#p-a-n', '60'); });

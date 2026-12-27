@@ -1,6 +1,7 @@
 /* =====================================================================
- *  V-Lab 도구 패널 — 단위 환산 · 공학용/화학 계산기 · 과목별 부록 자료
- *  상단 바의 '도구' 버튼으로 열고, 다시 누르거나 바깥을 누르면 닫힙니다.
+ *  V-Lab 계산기와 부록 패널 — 계산기 · 단위 환산 · 부록(과목별 자료, 화학 계산기)
+ *  '계산기와 부록' 버튼([data-tools-toggle])으로 열고 닫습니다. 홈에서는 오른쪽에서 덮으며 열리고,
+ *  실험 화면에서는 오른쪽에 붙어 실험을 가리지 않습니다(휴대폰은 아래에서 올라옴). 모양은 site.css.
  *  자료는 data/reference/*.js (window.VLAB_REF) 에서 읽습니다.
  * ===================================================================== */
 (function () {
@@ -65,30 +66,33 @@
     "농도": { "mol/L (M)": 1, "mmol/L": 1e-3, "μmol/L": 1e-6, "mol/m³": 1e-3 },
     "진동수·파장": "wave"
   };
+  const SWAP = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3"/></svg>';
+  let convCat = Object.keys(CONV)[0];
   function renderConvert(body) {
-    const cats = Object.keys(CONV);
-    body.innerHTML = `<div class="tl-row"><select class="tl-sel" id="tlCat">${cats.map(c => `<option>${c}</option>`).join("")}</select><span class="tl-hint">한 칸에 값을 넣으면 나머지가 바뀝니다</span></div><div id="tlConv"></div>`;
-    const sel = body.querySelector("#tlCat"), box = body.querySelector("#tlConv");
-    const paint = () => {
-      const cat = sel.value, def = CONV[cat];
-      let units;
-      if (def === "temp") units = ["°C", "K", "°F"];
-      else if (def === "wave") units = ["진동수 f (Hz)", "파장 λ (m)", "파장 λ (nm)", "광자 에너지 E (eV)"];
-      else units = Object.keys(def);
-      box.innerHTML = units.map((u, i) => `<div class="tl-unit"><input type="text" inputmode="decimal" data-i="${i}" placeholder="0"><span>${esc(u)}</span></div>`).join("");
-      const inputs = [...box.querySelectorAll("input")];
-      inputs.forEach(inp => inp.addEventListener("input", () => {
-        const v = parseFloat(inp.value.replace(/,/g, "")); const i = +inp.dataset.i;
-        inputs.forEach(o => { if (o === inp) return; o.value = isNaN(v) ? "" : fmt(convert(cat, i, +o.dataset.i, v)); });
-      }));
-    };
+    const unitsOf = cat => { const def = CONV[cat]; return def === "temp" ? ["°C", "K", "°F"] : def === "wave" ? ["진동수 f (Hz)", "파장 λ (m)", "파장 λ (nm)", "광자 에너지 E (eV)"] : Object.keys(def); };
+    body.innerHTML = `<div class="tl-chips" id="tlCat" role="group" aria-label="환산할 종류">${Object.keys(CONV).map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c === convCat}">${esc(c)}</button>`).join("")}</div>
+      <div class="tl-conv"><input id="tlVal" type="text" inputmode="decimal" value="1" autocomplete="off" aria-label="바꿀 값"><select id="tlFrom" aria-label="바꿀 단위"></select></div>
+      <div class="tl-mid"><button type="button" id="tlSwap" aria-label="두 단위 서로 바꾸기">${SWAP}</button><span>는 아래와 같습니다</span></div>
+      <div class="tl-conv"><output id="tlOut"></output><select id="tlTo" aria-label="바뀐 단위"></select></div>
+      <p class="tl-sub" id="tlAllHd">다른 단위로는</p><div class="tl-all" id="tlAll"></div>`;
+    const $ = id => body.querySelector("#" + id);
     function convert(cat, from, to, v) {
       const def = CONV[cat];
       if (def === "temp") { const K = from === 0 ? v + 273.15 : from === 1 ? v : (v - 32) * 5 / 9 + 273.15; return to === 0 ? K - 273.15 : to === 1 ? K : (K - 273.15) * 9 / 5 + 32; }
       if (def === "wave") { const h = 6.62607015e-34, c = 2.99792458e8, eV = 1.602176634e-19; const f = from === 0 ? v : from === 1 ? c / v : from === 2 ? c / (v * 1e-9) : v * eV / h; return to === 0 ? f : to === 1 ? c / f : to === 2 ? c / f * 1e9 : h * f / eV; }
       const k = Object.values(def); return v * k[from] / k[to];
     }
-    sel.addEventListener("change", paint); paint();
+    const calc = () => {
+      const us = unitsOf(convCat), a = $("tlFrom").selectedIndex, b = $("tlTo").selectedIndex, v = parseFloat($("tlVal").value.replace(/,/g, "")), bad = isNaN(v);
+      $("tlOut").textContent = bad ? "숫자를 입력하세요" : fmt(convert(convCat, a, b, v)); $("tlOut").classList.toggle("ph", bad);
+      const rest = bad ? [] : us.map((u, i) => i === a || i === b ? "" : `<div><span>${esc(u)}</span><b>${fmt(convert(convCat, a, i, v))}</b></div>`).filter(Boolean);
+      $("tlAll").innerHTML = rest.join(""); $("tlAllHd").classList.toggle("tl-hide", !rest.length);
+    };
+    const fill = () => { const us = unitsOf(convCat); $("tlFrom").innerHTML = $("tlTo").innerHTML = us.map(u => `<option>${esc(u)}</option>`).join(""); $("tlTo").selectedIndex = Math.min(1, us.length - 1); calc(); };
+    $("tlCat").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; convCat = b.dataset.c; $("tlCat").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fill(); });
+    ["tlVal", "tlFrom", "tlTo"].forEach(id => $(id).addEventListener("input", calc));
+    $("tlSwap").addEventListener("click", () => { const a = $("tlFrom").selectedIndex; $("tlFrom").selectedIndex = $("tlTo").selectedIndex; $("tlTo").selectedIndex = a; calc(); });
+    fill();
   }
 
   /* ================================================================
@@ -172,9 +176,9 @@
   function renderCalc(body) {
     body.innerHTML = `
       <div class="tl-calc">
-        <input class="tl-expr" id="tlExpr" placeholder="식을 입력하거나 아래 키를 누르세요" autocomplete="off" spellcheck="false">
+        <div class="tl-disp"><input class="tl-expr" id="tlExpr" inputmode="none" placeholder="식을 입력하세요" aria-label="계산식" autocomplete="off" spellcheck="false">
         <div class="tl-result" id="tlRes"><span class="tl-ans">Ans = ${fmt(lastAns)}</span></div>
-        <div class="tl-pad" id="tlPad">${KEYS.map(([lab, k, sl]) => `<button data-k="${esc(k)}" data-l="${esc(lab)}" data-s="${esc(sl)}" class="${/^[0-9.]$/.test(lab) ? "num" : ""} ${k === "eq" ? "eq" : ""} ${k === "ac" || k === "del" ? "ctl" : ""} ${["8.314", "6.022e23", "1.381e-23", "6.626e-34"].includes(k) ? "const" : ""}">${esc(lab)}</button>`).join("")}</div>
+        </div><div class="tl-pad" id="tlPad">${KEYS.map(([lab, k, sl]) => `<button type="button" data-k="${esc(k)}" data-l="${esc(lab)}" data-s="${esc(sl)}" class="${/^[0-9.]$/.test(lab) ? "num" : ""} ${k === "eq" ? "eq" : ""} ${k === "ac" || k === "del" ? "clr" : ""} ${["8.314", "6.022e23", "1.381e-23", "6.626e-34"].includes(k) ? "const" : ""}">${esc(lab)}</button>`).join("")}</div>
         <div class="tl-hint" style="margin-top:8px">SHIFT: 역삼각함수·10ˣ·eˣ·∛·x³ · DEG/RAD: 각도 단위 · EXP: ×10ˣ (예 1.8 EXP −5) · 상수 R = 8.314, Nₐ, k, h · 입력줄에 직접 타이핑해도 됩니다 (예: -log(1.8e-5))</div>
         <div class="tl-hist" id="tlHist"></div>
       </div>`;
@@ -186,7 +190,7 @@
       const src = expr.value.trim(); if (!src) return;
       try { CONSTS.Ans = lastAns; const v = evaluate(src); lastAns = v; res.innerHTML = `${fmt(v)}<span class="tl-ans">Ans</span>`; res.classList.remove("err"); justEvaluated = true;
         const d = document.createElement("div"); d.innerHTML = `<span>${esc(src)}</span><b>${fmt(v)}</b>`; d.addEventListener("click", () => { expr.value = src; expr.focus(); }); hist.prepend(d); while (hist.children.length > 8) hist.lastChild.remove();
-      } catch (e) { res.textContent = "식을 확인하세요"; res.classList.add("err"); }
+      } catch (e) { res.textContent = "식을 다시 확인해 주세요"; res.classList.add("err"); }
     };
     const press = k0 => {
       let k = k0;
@@ -216,7 +220,7 @@
     };
     document.addEventListener("keydown", onKey);
     expr.addEventListener("input", () => { justEvaluated = false; });
-    paintShift(); expr.focus();
+    paintShift(); if (open) expr.focus();
   }
 
   /* 화학 계산기 (화학 자료 탭 상단) */
@@ -264,6 +268,17 @@
     A: { U: ["Ile", "Ile", "Ile", "Met(개시)"], C: ["Thr", "Thr", "Thr", "Thr"], A: ["Asn", "Asn", "Lys", "Lys"], G: ["Ser", "Ser", "Arg", "Arg"] },
     G: { U: ["Val", "Val", "Val", "Val"], C: ["Ala", "Ala", "Ala", "Ala"], A: ["Asp", "Asp", "Glu", "Glu"], G: ["Gly", "Gly", "Gly", "Gly"] } };
 
+  /* 부록 탭: 과목 칩으로 고르고, 그 아래에 그 과목의 자료를 보여 준다. 실험 화면에서는 그 실험의 과목이 먼저 열린다 */
+  function renderRefTab(body) {
+    const keys = SUBJ_KEYS.filter(k => REF[k]);
+    if (!keys.includes(refSubj)) refSubj = keys[0];
+    body.innerHTML = `<div class="tl-chips" id="tlSubj" role="group" aria-label="부록 과목">${keys.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === refSubj}">${esc(REF[k].name)}</button>`).join("")}</div><div id="tlRef"></div>`;
+    const box = body.querySelector("#tlRef"), chips = body.querySelector("#tlSubj");
+    chips.addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; refSubj = b.dataset.s; try { localStorage.setItem("vlab-tools-ref", refSubj); } catch (e) { }
+      chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderRef(box, refSubj); });
+    if (keys.length) renderRef(box, refSubj); else box.innerHTML = `<div class="tl-empty">자료가 아직 없습니다.</div>`;
+    const on = chips.querySelector('[aria-pressed="true"]'); if (on && chips.offsetParent) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
+  }
   function renderRef(body, key) {
     const data = REF[key];
     if (!data) { body.innerHTML = `<div class="tl-empty">자료가 아직 없습니다. data/reference/${esc(key)}.js 에 추가하면 여기에 표시됩니다.</div>`; return; }
@@ -342,39 +357,48 @@
   /* ================================================================
    * 패널 틀, 열고 닫기
    * ================================================================ */
-  const TABS = [["convert", "환산"], ["calc", "계산"], ["physics", "물리"], ["chemistry", "화학"], ["biology", "생명"], ["earth", "지구"], ["environment", "환경"]];
-  let open = false, current = "convert";
-  try { current = localStorage.getItem("vlab-tools-tab") || "convert"; } catch (e) { }
+  const TABS = [["calc", "계산기"], ["convert", "단위 환산"], ["ref", "부록"]];
+  const SUBJ_KEYS = ["physics", "chemistry", "biology", "earth", "environment"];
+  let open = false, current = "calc", refSubj = "chemistry";
+  try {      /* 예전에는 과목마다 탭이 따로 있었다: 그때 저장된 값은 '부록' 탭의 그 과목으로 읽는다 */
+    const t = localStorage.getItem("vlab-tools-tab"), r = localStorage.getItem("vlab-tools-ref");
+    if (SUBJ_KEYS.includes(t)) { current = "ref"; refSubj = t; } else if (TABS.some(x => x[0] === t)) current = t;
+    if (SUBJ_KEYS.includes(r)) refSubj = r;
+  } catch (e) { }
   function build() {
     const wrap = document.createElement("div");
     wrap.innerHTML = `<div class="tools-backdrop" id="toolsBackdrop"></div>
-      <aside class="tools" id="tools" aria-label="도구">
-        <div class="tools-hd"><div class="tools-tabs">${TABS.map(([k, n]) => `<button data-t="${k}" class="${k === current ? "on" : ""}">${n}</button>`).join("")}</div><button class="ic tools-close" id="toolsClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <aside class="tools" id="tools" aria-label="계산기와 부록" inert>
+        <div class="tools-grab" aria-hidden="true"></div>
+        <div class="tools-hd"><div class="tools-tabs" role="tablist" aria-label="도구">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === current}" class="${k === current ? "on" : ""}">${n}</button>`).join("")}</div><button type="button" class="tools-close" id="toolsClose" aria-label="계산기와 부록 닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="tools-body" id="toolsBody"></div>
       </aside>`;
     document.body.append(...wrap.children);
     document.getElementById("toolsBackdrop").addEventListener("click", () => setOpen(false));
     document.getElementById("toolsClose").addEventListener("click", () => setOpen(false));
     document.querySelectorAll(".tools-tabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.t)));
-    window.addEventListener("keydown", e => { if (e.key === "Escape" && open) setOpen(false); });
+    window.addEventListener("keydown", e => { if (e.key === "Escape" && open && !document.querySelector("dialog[open]")) setOpen(false); });
     show(current);
   }
   function show(tab) {
     current = tab; try { localStorage.setItem("vlab-tools-tab", tab); } catch (e) { }
-    document.querySelectorAll(".tools-tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+    document.querySelectorAll(".tools-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.setAttribute("aria-selected", b.dataset.t === tab); });
     const body = document.getElementById("toolsBody"); body.scrollTop = 0;
-    if (tab === "convert") renderConvert(body); else if (tab === "calc") renderCalc(body); else renderRef(body, tab);
+    if (tab === "convert") renderConvert(body); else if (tab === "calc") renderCalc(body); else renderRefTab(body);
   }
   function setOpen(v) {
     open = v;
-    document.getElementById("tools").classList.toggle("open", v);
+    const el = document.getElementById("tools");
+    el.classList.toggle("open", v); el.inert = !v;
     document.getElementById("toolsBackdrop").classList.toggle("open", v);
-    document.querySelectorAll("[data-tools-toggle]").forEach(b => b.classList.toggle("on", v));
+    document.body.classList.toggle("tools-on", v);      /* 실험 화면은 이 표시를 보고 실험 자리를 패널 폭만큼 줄인다 */
+    document.querySelectorAll("[data-tools-toggle]").forEach(b => { b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); });
   }
+  function setSubject(id) { if (!SUBJ_KEYS.includes(id)) return; refSubj = id; if (document.getElementById("tools") && current === "ref") show("ref"); }
   function init() {
     if (!document.getElementById("tools")) build();
     document.querySelectorAll("[data-tools-toggle]").forEach(b => { if (!b._bound) { b._bound = true; b.addEventListener("click", e => { e.stopPropagation(); setOpen(!open); }); } });
   }
-  window.VLTools = { init, open: () => setOpen(true), close: () => setOpen(false), molarMass, evaluate };
+  window.VLTools = { init, setSubject, open: () => setOpen(true), close: () => setOpen(false), molarMass, evaluate };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

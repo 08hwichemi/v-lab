@@ -6,11 +6,14 @@
   <title>실험 · V-Lab</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111'/%3E%3Cpath d='M6 6l6 12 6-12' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#FAF8F3">
   <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="V-Lab">
-  <link rel="stylesheet" href="assets/css/site.css?v=1125b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css?v=1227a">
   <script src="data/labs.js"></script>
   <script src="assets/js/site.js"></script>
   <script src="data/reference/chemistry.js"></script>
@@ -19,11 +22,6 @@
   <script src="data/reference/earth.js"></script>
   <script src="data/reference/environment.js"></script>
   <script src="assets/js/tools.js"></script>
-  <style>
-    .fs-exit { position: fixed; right: 14px; top: 14px; z-index: 30; display: none; }
-    body.fs .fs-exit { display: inline-flex; opacity: .35; }
-    body.fs .fs-exit:hover { opacity: 1; }
-  </style>
 </head>
 <body class="viewer">
   <script>
@@ -34,113 +32,119 @@
       fit(); (vv || window).addEventListener("resize", fit); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 300); }); window.addEventListener("pageshow", fit);
     })();
   </script>
-  <div id="hdr"></div>
-  <div id="app" style="display:contents"></div>
-  <button class="ic fs-exit" id="fsExit" title="전체화면 종료"></button>
-
   <script>
+    /* 실험 화면: 위쪽 한 줄(돌아가기 · 제목 · 실험 정보 · 계산기와 부록 · 전체 화면) 아래에 실험이 화면을 채운다.
+       제목을 누르면 같은 과목 실험 목록이 열린다. 주소: lab.html?id=<실험 id>&exp=<묶음 안 번호> */
     (function () {
-      const { D, SUBJ, I, esc, items, recent, url } = VL;
+      const { D, SUBJ, I, esc, items, recent, url, match, tidy, unitShort, color, meta, openDlg, closeDlg } = VL;
       const p = new URLSearchParams(location.search);
       const lab = D.labs.find(l => l.id === p.get("id"));
-      const app = document.getElementById("app");
 
       if (!lab) {
-        document.getElementById("hdr").innerHTML = VL.header("all", { search: false });
-        VL.bindHeader();
-        app.innerHTML = `<div class="notfound"><b>실험을 찾을 수 없습니다</b>주소가 바뀌었거나 등록부에서 삭제된 실험입니다. <a href="index.html#/" style="color:var(--accent)">전체 실험으로 돌아가기</a></div>`;
+        document.body.insertAdjacentHTML("beforeend", `<div class="lv"><div class="notfound"><b>실험을 찾을 수 없습니다</b>주소가 바뀌었거나 목록에서 빠진 실험입니다.<br><a class="go" href="index.html#/">전체 실험 보기</a></div></div>`);
         return;
       }
 
       const subj = SUBJ[lab.subject] || {};
       const exps = lab.experiments || [];
-      const all = items(lab.subject);                       // 같은 과목의 모든 실험 (파일이 달라도 한 줄에 함께 표시)
+      const all = items(lab.subject);                       // 같은 과목의 모든 실험 (제목을 누르면 나오는 목록)
       let cur = exps.length ? Math.min(Math.max(parseInt(p.get("exp") || "0", 10) || 0, 0), exps.length - 1) : null;
       const key = () => lab.id + (cur != null ? ":" + cur : "");
+      const me = () => all.find(x => x.key === key()) || all[0];
       const hashFor = i => (i != null ? `exp=${i}&embed` : "embed");
-      const meta = i => { const e = i != null ? exps[i] || {} : {}; return { unit: e.unit || lab.unit || "", grade: e.grade || lab.grade || [] }; };   // 실험별 단원·대상 (없으면 파일 값)
       const standaloneUrl = () => lab.file + (cur != null ? `#exp=${cur}` : "");
+      const title = () => (cur != null ? exps[cur].title : lab.title);
+      document.body.style.setProperty("--c", color(lab.subject));
 
-      document.getElementById("hdr").innerHTML = VL.header(lab.subject, { search: false });
-      VL.bindHeader();
-
-      app.innerHTML = `
-        <div class="sub${exps.length ? " multi" : ""}" data-subject="${esc(lab.subject)}">
-          <div class="bc"><a href="index.html#/s/${esc(lab.subject)}">${I.back}<i></i>${esc(subj.name || "")}</a><em>/</em><span id="labTitle">${esc(lab.title)}</span></div>
-          <div class="etabs" id="etabs">${all.map((it, k) => {
-            const mine = it.lab.id === lab.id, n = "";                     // 과목 전체를 한 줄에 보이므로 번호는 붙이지 않음
-            const sep = k > 0 && all[k - 1].lab.id !== it.lab.id ? `<i class="sep" title="${esc(it.lab.title)}"></i>` : "";
-            return `${sep}<button data-key="${esc(it.key)}" data-lab="${esc(it.lab.id)}" data-i="${it.exp != null ? it.exp : ""}" class="${mine && it.exp === cur ? "on" : ""}" title="${esc(it.lab.title)}${it.lab.author ? " · " + esc(it.lab.author) : ""}">${n}${esc(it.title)}</button>`;
-          }).join("")}</div>
-          <div class="r">
-            <button class="ic hide-sm" id="btnInfo" title="실험 정보">${I.info}</button>
-            <button class="ic show-compact" data-tools-toggle title="도구" aria-label="도구"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L13 18l-2 2a2.1 2.1 0 0 1-3-3l2-2 6.7-6.7z"/><path d="M4 20l4-4"/></svg></button>
-            <button class="ic" id="btnFull" title="전체화면">${I.full}</button>
-            <a class="ic hide-sm" id="btnExt" href="${esc(standaloneUrl())}" target="_blank" rel="noopener" title="새 창에서 열기">${I.ext}</a>
+      document.body.insertAdjacentHTML("beforeend", `<div class="lv" id="lv">
+        <header class="top">
+          <a class="back" href="index.html#/s/${esc(lab.subject)}" aria-label="${esc(subj.name || "")} 실험 목록으로 돌아가기">${I.back}<span>${esc(subj.name || "")}</span></a>
+          <button type="button" class="ttl" id="ttl" aria-haspopup="dialog" aria-expanded="false"><span class="t" id="labTitle"></span>${I.down}</button>
+          <div class="acts">
+            <button type="button" id="btnInfo">${I.info}<span>실험 정보</span></button>
+            <button type="button" data-tools-toggle aria-pressed="false">${I.calc}<span>계산기와 부록</span></button>
+            <button type="button" id="btnFull">${I.full}<span>전체 화면</span></button>
           </div>
-        </div>
-        <div class="frame">
-          <div class="loading" id="loading">불러오는 중…</div>
+        </header>
+        <div class="work"><div class="stage">
           <iframe id="fr" src="${esc(lab.file)}#${hashFor(cur)}" title="${esc(lab.title)}" allow="fullscreen"></iframe>
-          <aside class="info" id="info">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span class="mono" style="font-size:11px;color:var(--muted)">${esc(lab.subject.toUpperCase())}</span><button class="ic" id="btnInfoClose" style="width:28px;height:28px">${I.close}</button></div>
-            <h2>${esc(lab.title)}</h2>
-            <p>${esc(lab.summary || "")}</p>
-            <dl>
-              ${meta(cur).unit ? `<dt>단원</dt><dd id="iUnit">${esc(meta(cur).unit)}</dd>` : ""}
-              ${meta(cur).grade.length ? `<dt>대상</dt><dd id="iGrade">${esc(meta(cur).grade.join(" · "))}</dd>` : ""}
-              ${lab.author ? `<dt>제작</dt><dd>${esc(lab.author)}${lab.added ? ` · ${esc(lab.added)}` : ""}</dd>` : ""}
-            </dl>
-            ${exps.length ? `<div class="list" id="ilist">${exps.map((e, i) => `<button data-i="${i}" class="${i === cur ? "on" : ""}">${esc(e.title)}</button>`).join("")}</div>` : ""}
-            ${(lab.tags || []).length ? `<div class="tags">${lab.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
-            <a class="open-new" href="${esc(standaloneUrl())}" target="_blank" rel="noopener">실험 파일만 새 창에서 열기 ↗</a>
-          </aside>
-        </div>`;
+          <div class="loading" id="loading">불러오는 중…</div>
+        </div></div></div>
+        <button type="button" class="unfull" id="fsExit" aria-label="전체 화면 끝내기" title="전체 화면 끝내기">${I.close}</button>
+        <dialog class="sheet pick" id="pick" aria-labelledby="pkT">
+          <div class="grab" aria-hidden="true"></div>
+          <div class="p-hd"><h2 id="pkT">${esc(subj.name || "")} 실험<span>${all.length}개</span></h2><label class="p-find">${I.search}<span class="sr-only">이 과목에서 실험 찾기</span><input id="pkQ" type="search" placeholder="실험 이름으로 찾기" autocomplete="off"></label></div>
+          <div class="p-list" id="pkList"></div>
+          <div class="p-ft"><a href="index.html#/">다른 과목 실험 보기</a></div>
+        </dialog>
+        <dialog class="sheet info" id="info" aria-labelledby="inT">
+          <div class="grab" aria-hidden="true"></div>
+          <div class="body" id="inBody"></div>
+          <div class="foot"><button type="button" class="shut" id="btnInfoClose">닫기</button><a class="go" id="btnExt" href="${esc(standaloneUrl())}" target="_blank" rel="noopener">새 창에서 열기</a></div>
+        </dialog>`);
 
-      if (window.VLTools) VLTools.init();   // 좁은 화면용 도구 버튼(.sub 안)도 연결
-      const fr = document.getElementById("fr");
-      fr.addEventListener("load", () => document.getElementById("loading").classList.add("hide"));
-      setTimeout(() => document.getElementById("loading").classList.add("hide"), 4000);
+      const $ = id => document.getElementById(id);
+      const fr = $("fr"), pick = $("pick"), info = $("info");
+      if (window.VLTools) { VLTools.setSubject(lab.subject); VLTools.init(); }      /* 부록은 지금 실험의 과목이 먼저 열린다 */
+      fr.addEventListener("load", () => $("loading").classList.add("hide"));
+      setTimeout(() => $("loading").classList.add("hide"), 4000);
 
+      function paintTitle() {
+        $("labTitle").textContent = tidy(title());
+        document.title = (cur != null ? exps[cur].title + " · " : "") + lab.title + " · V-Lab";
+        $("btnExt").href = standaloneUrl();
+      }
+      /* 같은 묶음(한 파일) 안의 다른 실험으로: 화면을 다시 불러오지 않고 실험만 바꾼다 */
       function select(i) {
         cur = i;
         try { fr.contentWindow.location.hash = hashFor(i); } catch (e) { fr.src = lab.file + "#" + hashFor(i); }
-        document.querySelectorAll("#etabs button").forEach(b => b.classList.toggle("on", b.dataset.lab === lab.id && +b.dataset.i === i));
-        document.querySelectorAll("#ilist button").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
         const u = new URL(location.href); u.searchParams.set("exp", i); history.replaceState(null, "", u);
-        document.getElementById("btnExt").href = standaloneUrl();
-        document.querySelector(".open-new").href = standaloneUrl();
-        document.title = `${exps[i].title} · ${lab.title} · V-Lab`;
-        { const m = meta(i), u = document.getElementById("iUnit"), g = document.getElementById("iGrade"); if (u) u.textContent = m.unit; if (g) g.textContent = m.grade.join(" · "); }
-        recent.push(key());
-        const tab = document.querySelector(`#etabs button.on`); if (tab) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+        paintTitle(); recent.push(key());
       }
-      document.querySelectorAll("#etabs button").forEach(b => b.addEventListener("click", () => {
-        if (b.dataset.lab === lab.id) { if (cur != null) select(+b.dataset.i); }
-        else { const it = all.find(x => x.key === b.dataset.key); if (it) location.href = url(it); }   // 다른 파일의 실험이면 그 파일로 이동
-      }));
-      document.querySelectorAll("#ilist button").forEach(b => b.addEventListener("click", () => select(+b.dataset.i)));
-      document.title = (cur != null ? exps[cur].title + " · " : "") + lab.title + " · V-Lab";
-      recent.push(key());
-      { const t = document.querySelector("#etabs button.on"); if (t) t.scrollIntoView({ inline: "nearest" }); }
+      paintTitle(); recent.push(key());
 
-      // 정보 패널
-      const info = document.getElementById("info");
-      const toggleInfo = () => { info.classList.toggle("open"); document.getElementById("btnInfo").classList.toggle("on", info.classList.contains("open")); };
-      document.getElementById("btnInfo").addEventListener("click", toggleInfo);
-      document.getElementById("btnInfoClose").addEventListener("click", toggleInfo);
+      /* 같은 과목 실험 목록: 묶음 실험은 묶음 이름 아래에 모아 보여 준다 */
+      function paintPick() {
+        const list = all.filter(x => match(x, $("pkQ").value));
+        const row = x => `<a class="p-row" href="${url(x)}" data-key="${esc(x.key)}"${x.key === key() ? ' aria-current="page"' : ""}><span class="p-th">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" width="944" height="522">` : ""}</span><span><span class="p-t">${esc(tidy(x.title))}</span><span class="p-u">${esc(tidy(unitShort(x.unit)))}</span></span>${x.key === key() ? I.check : "<span></span>"}</a>`;
+        const packs = [...new Set(list.filter(x => x.pack).map(x => x.pack))], solo = list.filter(x => !x.pack);
+        $("pkList").innerHTML = list.length ? packs.map(n => `<div class="p-grp">${esc(n)}</div>` + list.filter(x => x.pack === n).map(row).join("")).join("") + (solo.length && packs.length ? `<div class="p-grp">그 밖의 실험</div>` : "") + solo.map(row).join("")
+          : `<div class="p-none">찾는 실험이 없습니다. 이름을 줄여서 다시 찾아보세요.</div>`;
+      }
+      $("ttl").addEventListener("click", () => {
+        $("pkQ").value = ""; paintPick(); pick.style.setProperty("--px", Math.max(12, $("ttl").getBoundingClientRect().left - 6) + "px");
+        openDlg(pick); $("ttl").setAttribute("aria-expanded", "true");
+        const now = $("pkList").querySelector('[aria-current="page"]');      /* 찾기 칸이 아니라 지금 실험에 초점을 둔다(휴대폰에서 자판이 저절로 뜨지 않게) */
+        if (now) { now.scrollIntoView({ block: "center" }); now.focus({ preventScroll: true }); }
+      });
+      pick.addEventListener("close", () => $("ttl").setAttribute("aria-expanded", "false"));
+      $("pkQ").addEventListener("input", paintPick);
+      $("pkList").addEventListener("click", e => {
+        const a = e.target.closest(".p-row"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const it = all.find(x => x.key === a.dataset.key);
+        if (it && it.lab.id === lab.id) { e.preventDefault(); closeDlg(pick); if (it.exp != null && it.exp !== cur) select(it.exp); }      /* 다른 파일의 실험이면 그 주소로 이동 */
+      });
+      [pick, info].forEach(d => d.addEventListener("click", e => { if (e.target === d) closeDlg(d); }));
 
-      // 전체화면: 상단 바 숨김 + 가능하면 브라우저 전체화면
-      const fsExit = document.getElementById("fsExit"); fsExit.innerHTML = I.close;
+      /* 실험 정보 */
+      $("btnInfo").addEventListener("click", () => {
+        const it = me();
+        $("inBody").innerHTML = `${meta(it)}<h2 id="inT">${esc(tidy(title()))}</h2><p>${esc(tidy(lab.summary || ""))}</p>
+          <dl>${it.unit ? `<dt>단원</dt><dd>${esc(tidy(it.unit))}</dd>` : ""}${(it.grade || []).length ? `<dt>학년</dt><dd>${esc(it.grade.join(", "))}</dd>` : ""}${exps.length ? `<dt>묶음</dt><dd>${esc(lab.title)}</dd>` : ""}${lab.author ? `<dt>제작</dt><dd>${esc(lab.author)}</dd>` : ""}${lab.added ? `<dt>올린 날</dt><dd>${esc(lab.added)}</dd>` : ""}</dl>`;
+        $("inBody").scrollTop = 0; openDlg(info);
+      });
+      $("btnInfoClose").addEventListener("click", () => closeDlg(info));
+
+      /* 전체 화면: 위쪽 줄을 숨기고, 가능하면 브라우저 전체 화면도 켠다 */
       function setFs(on) {
         document.body.classList.toggle("fs", on);
         if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { });
         if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => { });
       }
-      document.getElementById("btnFull").addEventListener("click", () => setFs(!document.body.classList.contains("fs")));
-      fsExit.addEventListener("click", () => setFs(false));
+      $("btnFull").addEventListener("click", () => setFs(!document.body.classList.contains("fs")));
+      $("fsExit").addEventListener("click", () => setFs(false));
       document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("fs"); });
-      window.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("fs")) setFs(false); });
+      window.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("fs") && !pick.open && !info.open) setFs(false); });
     })();
   </script>
 </body>

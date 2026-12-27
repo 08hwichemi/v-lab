@@ -21,14 +21,14 @@ window.VLAB = {
 
   /* 과목 -------------------------------------------------------------
    * id 는 labs[].subject 와 폴더명(labs/<id>/)에 쓰입니다.
-   * color 는 assets/css/site.css 의 --phys/--chem/--bio/--earth/--env 와 맞춰 둡니다.
+   * color 는 그 과목의 포인트 색입니다(홈의 과목 표시·색 판·추천 띠, 실험 화면의 버튼). 미색 바탕에서 글자로도 읽히는 짙은 색을 씁니다.
    */
   subjects: [
-    { id: "physics",   name: "물리학",   short: "물리", color: "#2F6BFF", desc: "힘과 운동, 파동, 전자기, 에너지." },
-    { id: "chemistry", name: "화학",     short: "화학", color: "#F0640A", desc: "물질의 구조와 변화, 용액, 평형, 산·염기 반응." },
-    { id: "biology",   name: "생명과학", short: "생명", color: "#12A66B", desc: "세포와 유전, 물질대사, 생태계." },
-    { id: "earth",     name: "지구과학", short: "지구", color: "#7A5AF8", desc: "지구 내부, 대기와 해양, 천체의 운동." },
-    { id: "environment", name: "환경",   short: "환경", color: "#0E9AA7", desc: "기후변화와 탄소중립, 자원 순환, 생태와 환경." }
+    { id: "physics",   name: "물리학",   short: "물리", color: "#2447D8", desc: "힘과 운동, 파동, 전자기, 에너지." },
+    { id: "chemistry", name: "화학",     short: "화학", color: "#C23D0E", desc: "물질의 구조와 변화, 용액, 평형, 산·염기 반응." },
+    { id: "biology",   name: "생명과학", short: "생명", color: "#16794C", desc: "세포와 유전, 물질대사, 생태계." },
+    { id: "earth",     name: "지구과학", short: "지구", color: "#5B3FD0", desc: "지구 내부, 대기와 해양, 천체의 운동." },
+    { id: "environment", name: "환경",   short: "환경", color: "#0B7A82", desc: "기후변화와 탄소중립, 자원 순환, 생태와 환경." }
   ],
 
   /* 실험 -------------------------------------------------------------

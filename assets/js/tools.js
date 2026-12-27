@@ -320,7 +320,7 @@
   function renderSection(sec, color) {
     let inner = "";
     if (sec.type === "formula") inner = `<table class="tl-table tl-fx"><thead><tr>${sec.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${sec.rows.map(r => `<tr data-row><td>${esc(r[0])}</td><td>${[].concat(r[1]).map(l => `<div class="fx">${fmla(l)}</div>`).join("")}${r[2] ? `<div class="fx-note">${fmla(r[2])}</div>` : ""}</td></tr>`).join("")}</tbody></table>`;
-    else if (sec.type === "table") inner = `<table class="tl-table"><thead><tr>${sec.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${sec.rows.map(r => { const rowMulti = r.some((c, i) => i > 0 && String(c).length > 14 && String(c).includes(" / ")); return `<tr data-row>${r.map((c, i) => { c = String(c); const multi = rowMulti && i > 0 && c.includes(" / "); const cls = [c.length > 18 && !multi ? "wrap" : "", i > 0 && /[가-힣]/.test(c) ? "txt" : ""].filter(Boolean).join(" "); return `<td${cls ? ` class="${cls}"` : ""}>${multi ? c.split(" / ").map(esc).join("<br>") : esc(c)}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table>`;
+    else if (sec.type === "table") inner = `<table class="tl-table tl-n${sec.cols.length}"><thead><tr>${sec.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${sec.rows.map(r => { const rowMulti = r.some((c, i) => i > 0 && String(c).length > 14 && String(c).includes(" / ")); return `<tr data-row>${r.map((c, i) => { c = String(c); const multi = rowMulti && i > 0 && c.includes(" / "); const cls = [(c.length > 12 || /[가-힣]/.test(c)) && !multi ? "wrap" : "", i > 0 && /[가-힣]/.test(c) ? "txt" : ""].filter(Boolean).join(" "); return `<td${cls ? ` class="${cls}"` : ""}>${(multi ? c.split(" / ").map(esc).join("<br>") : esc(c)).replace(/(\d) (?=[A-Za-z가-힣°%])/g, "$1\u00A0")}</td>`;   /* 숫자와 단위 사이에서는 줄을 바꾸지 않는다 */ }).join("")}</tr>`; }).join("")}</tbody></table>`;
     else if (sec.type === "list") inner = `<ul class="tl-list">${sec.rows.map(r => `<li data-row>${esc(r)}</li>`).join("")}</ul>`;
     else if (sec.type === "codon") inner = renderCodon();
     else if (sec.type === "periodic") inner = renderPeriodic();
@@ -365,6 +365,35 @@
     if (SUBJ_KEYS.includes(t)) { current = "ref"; refSubj = t; } else if (TABS.some(x => x[0] === t)) current = t;
     if (SUBJ_KEYS.includes(r)) refSubj = r;
   } catch (e) { }
+  /* 실험 화면(컴퓨터)에서는 패널이 실험 위에 떠 있는 창이다. 위쪽을 잡고 끌어 옮기고, 옮긴 자리를 기억한다 */
+  const floatMq = window.matchMedia("(min-width: 861px)");
+  const floating = () => document.body.classList.contains("viewer") && floatMq.matches;
+  let pos = null;
+  try { const p = JSON.parse(localStorage.getItem("vlab-tools-pos")); if (p && isFinite(p.x) && isFinite(p.y)) pos = p; } catch (e) { }
+  function place() {
+    const el = document.getElementById("tools"); if (!el) return;
+    if (!floating() || !pos) { el.style.left = el.style.top = el.style.right = ""; return; }
+    const bar = document.querySelector(".top"), minY = (bar ? bar.offsetHeight : 0) + 8;
+    const x = Math.max(8, Math.min(pos.x, window.innerWidth - el.offsetWidth - 8));
+    const y = Math.max(minY, Math.min(pos.y, window.innerHeight - el.offsetHeight - 8));
+    el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto";
+  }
+  function bindDrag(el) {
+    let d = null;
+    const start = e => {
+      if (!floating() || e.button > 0 || e.target.closest("button")) return;
+      const r = el.getBoundingClientRect(); d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      el.setPointerCapture(e.pointerId); el.classList.add("drag"); e.preventDefault();
+    };
+    const end = e => {
+      if (!d || e.pointerId !== d.id) return; d = null; el.classList.remove("drag");
+      try { localStorage.setItem("vlab-tools-pos", JSON.stringify(pos)); } catch (err) { }
+    };
+    el.querySelectorAll(".tools-grab, .tools-hd").forEach(h => h.addEventListener("pointerdown", start));
+    el.addEventListener("pointermove", e => { if (d && e.pointerId === d.id) { pos = { x: e.clientX - d.dx, y: e.clientY - d.dy }; place(); } });
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    window.addEventListener("resize", place);
+  }
   function build() {
     const wrap = document.createElement("div");
     wrap.innerHTML = `<div class="tools-backdrop" id="toolsBackdrop"></div>
@@ -377,6 +406,7 @@
     document.getElementById("toolsBackdrop").addEventListener("click", () => setOpen(false));
     document.getElementById("toolsClose").addEventListener("click", () => setOpen(false));
     document.querySelectorAll(".tools-tabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.t)));
+    bindDrag(document.getElementById("tools"));
     window.addEventListener("keydown", e => { if (e.key === "Escape" && open && !document.querySelector("dialog[open]")) setOpen(false); });
     show(current);
   }
@@ -391,7 +421,8 @@
     const el = document.getElementById("tools");
     el.classList.toggle("open", v); el.inert = !v;
     document.getElementById("toolsBackdrop").classList.toggle("open", v);
-    document.body.classList.toggle("tools-on", v);      /* 실험 화면은 이 표시를 보고 실험 자리를 패널 폭만큼 줄인다 */
+    document.body.classList.toggle("tools-on", v);
+    if (v) place();
     document.querySelectorAll("[data-tools-toggle]").forEach(b => { b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); });
   }
   function setSubject(id) { if (!SUBJ_KEYS.includes(id)) return; refSubj = id; if (document.getElementById("tools") && current === "ref") show("ref"); }

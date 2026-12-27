@@ -5,7 +5,7 @@
  *  고치면 index.html · lab.html 의 site.css?v= 값도 바꾼다.
  * ===================================================================== */
 :root {
-  --side-w: 228px; --bar-h: 2px; --tab-h: 58px; --tools-w: clamp(400px, 30vw, 520px);
+  --side-w: 228px; --bar-h: 2px; --tab-h: 58px;
   --bg: #FAF8F3; --soft: #F0EDE4; --soft-2: #E5E1D6; --raise: #FFFDF9;
   --ink: #23211C; --ink-2: #4A463D; --muted: #6C675B;
   --accent: #23211C; --accent-2: #000000; --on-accent: #FAF8F3;
@@ -459,9 +459,17 @@ body.viewer .tools-backdrop { display: none; }
 .tools { --plate: color-mix(in srgb, var(--accent) 12%, var(--bg)); position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); z-index: 21; display: flex; flex-direction: column; background: var(--bg); color: var(--ink);
   box-shadow: -1px 0 0 var(--hair), -16px 0 48px rgba(0, 0, 0, .12); transform: translateX(104%); visibility: hidden; transition: transform .34s cubic-bezier(.3, .9, .3, 1), visibility 0s .34s; }
 .tools.open { transform: none; visibility: visible; transition: transform .34s cubic-bezier(.3, .9, .3, 1); }
-body.viewer .tools { top: var(--top-h); width: var(--tools-w); z-index: 4; box-shadow: -1px 0 0 var(--hair); }
-@media (min-width: 861px) { body.viewer.tools-on .work { padding-right: var(--tools-w); } }
-.tools-grab { display: none; }
+.tools-grab { display: none; flex: none; height: 20px; position: relative; }
+.tools-grab::before { content: ""; position: absolute; left: 50%; top: 8px; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: var(--bar-bg); }
+@media (min-width: 861px) {
+  /* 실험 화면(컴퓨터): 실험 폭을 줄이지 않고 그 위에 떠 있는 창. 위쪽 손잡이를 잡고 끌어 옮긴다(자리는 tools.js 가 left/top 으로 넣는다) */
+  body.viewer .tools { top: calc(var(--top-h) + 12px); right: 16px; bottom: auto; width: 400px; height: min(660px, calc(100% - var(--top-h) - 28px)); z-index: 6; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--hair), 0 18px 48px rgba(0, 0, 0, .24); transform: translateY(10px) scale(.98); opacity: 0; transition: transform .22s ease, opacity .18s ease, visibility 0s .22s; }
+  body.viewer .tools.open { transform: none; opacity: 1; transition: transform .22s ease, opacity .18s ease; }
+  body.viewer .tools-grab { display: block; cursor: grab; touch-action: none; }
+  body.viewer .tools-hd { padding-top: 0; cursor: grab; }
+  body.viewer .tools.drag, body.viewer .tools.drag .tools-grab, body.viewer .tools.drag .tools-hd { cursor: grabbing; user-select: none; }
+}
 .tools-hd { flex: none; display: flex; align-items: center; gap: 6px; padding: 12px 8px 10px 16px; }
 .tools-tabs { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 22px; background: var(--soft); }
 .tools-tabs button { height: 40px; border-radius: 20px; font-size: 15px; color: var(--ink-2); white-space: nowrap; transition: background-color .2s ease, color .2s ease; }
@@ -549,13 +557,18 @@ body.viewer .tools { top: var(--top-h); width: var(--tools-w); z-index: 4; box-s
 .tl-sec[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
 .tl-sec summary:hover { background: var(--soft); }
 .tl-sec[open] summary { font-weight: 600; position: sticky; top: -4px; z-index: 1; background: var(--soft); }
-.tl-sec-body { padding: 0 12px 12px; overflow-x: auto; }
+.tl-sec-body { padding: 0 10px 12px; overflow-x: auto; }   /* 표는 폭 안에 들어오게 만든다. 스크롤은 만일을 위한 것 */
 .tl-note { font-size: 13.5px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; }
-.tl-table { width: auto; min-width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.tl-table th, .tl-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; line-height: 1.45; white-space: nowrap; }
+.tl-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tl-table th, .tl-table td { text-align: left; padding: 7px 5px; border-bottom: 1px solid var(--hair); vertical-align: top; line-height: 1.45; white-space: nowrap; }
+.tl-table th:first-child, .tl-table td:first-child { padding-left: 2px; } .tl-table th:last-child, .tl-table td:last-child { padding-right: 2px; }
 .tl-table tr:last-child td { border-bottom: 0; }
-.tl-table td.wrap { white-space: normal; min-width: 180px; }
-.tl-table th { color: var(--muted); font-weight: 500; font-size: 12.5px; white-space: normal; vertical-align: bottom; }
+/* 열이 많은 표(태양계 행성 8열)는 글자를 더 줄이고 모든 칸에서 줄을 바꾼다 */
+.tl-n6, .tl-n7, .tl-n8 { font-size: 11.5px; }
+.tl-n6 th, .tl-n7 th, .tl-n8 th { font-size: 11px; }
+.tl-n6 th, .tl-n6 td, .tl-n7 th, .tl-n7 td, .tl-n8 th, .tl-n8 td { padding: 6px 3px; white-space: normal; }
+.tl-table td.wrap { white-space: normal; }   /* 한글이 있거나 긴 칸은 줄을 바꾼다(낱말 중간에서는 안 끊김) */
+.tl-table th { color: var(--muted); font-weight: 500; font-size: 12px; white-space: normal; vertical-align: bottom; }
 /* 부록 '핵심 공식': 분수·첨자·제곱근을 교과서처럼 (tools.js fmla) */
 .tl-fx td { vertical-align: middle; }
 .tl-fx td:first-child { color: var(--ink-2); white-space: normal; min-width: 92px; }
@@ -604,7 +617,7 @@ body.viewer .tools { top: var(--top-h); width: var(--tools-w); z-index: 4; box-s
   /* 휴대폰에서는 패널이 아래에서 올라온다. 계산기 키가 스크롤 없이 다 보이는 높이까지만 쓴다 */
   .tools, body.viewer .tools { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(76%, 520px); z-index: 21; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 36px rgba(0, 0, 0, .2); transform: translateY(104%); }
   .tools.open, body.viewer .tools.open { transform: none; }
-  .tools-grab { display: block; flex: none; width: 38px; height: 5px; border-radius: 3px; background: var(--bar-bg); margin: 8px auto 0; }
+  .tools-grab { display: block; height: 14px; }
   .tools-hd { padding: 8px 6px 8px 12px; }
   .tools-body { padding: 4px 12px 18px; }
   .tl-chips { margin: 0 -12px; padding: 2px 12px 12px; }
@@ -616,7 +629,7 @@ body.viewer .tools { top: var(--top-h); width: var(--tools-w); z-index: 4; box-s
 }
 /* 동작 줄이기 설정: 미끄러짐은 빼고 흐려짐만 남긴다 */
 @media (prefers-reduced-motion: reduce) {
-  .tools, .tools.open, body.viewer .tools.open { transition: none; }
+  .tools, .tools.open, body.viewer .tools, body.viewer .tools.open { transition: none; }
   .tools.open { animation: dim .25s ease; }
   .tl-pad button:active, .tl-pad button.press { transform: none; }
 }

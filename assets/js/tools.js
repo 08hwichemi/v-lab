@@ -177,7 +177,7 @@
     body.innerHTML = `
       <div class="tl-calc">
         <div class="tl-disp"><input class="tl-expr" id="tlExpr" inputmode="none" placeholder="식을 입력하세요" aria-label="계산식" autocomplete="off" spellcheck="false">
-        <div class="tl-result" id="tlRes"><span class="tl-ans">Ans = ${fmt(lastAns)}</span></div>
+        <div class="tl-result" id="tlRes" aria-live="polite"><span class="tl-ans">Ans = ${fmt(lastAns)}</span></div>
         </div><div class="tl-pad" id="tlPad">${KEYS.map(([lab, k, sl]) => `<button type="button" data-k="${esc(k)}" data-l="${esc(lab)}" data-s="${esc(sl)}" class="${/^[0-9.]$/.test(lab) ? "num" : ""} ${k === "eq" ? "eq" : ""} ${k === "ac" || k === "del" ? "clr" : ""} ${["8.314", "6.022e23", "1.381e-23", "6.626e-34"].includes(k) ? "const" : ""}">${esc(lab)}</button>`).join("")}</div>
         <div class="tl-hint" style="margin-top:8px">SHIFT: 역삼각함수·10ˣ·eˣ·∛·x³ · DEG/RAD: 각도 단위 · EXP: ×10ˣ (예 1.8 EXP −5) · 상수 R = 8.314, Nₐ, k, h · 입력줄에 직접 타이핑해도 됩니다 (예: -log(1.8e-5))</div>
         <div class="tl-hist" id="tlHist"></div>
@@ -189,7 +189,7 @@
     const run = () => {
       const src = expr.value.trim(); if (!src) return;
       try { CONSTS.Ans = lastAns; const v = evaluate(src); lastAns = v; res.innerHTML = `${fmt(v)}<span class="tl-ans">Ans</span>`; res.classList.remove("err"); justEvaluated = true;
-        const d = document.createElement("div"); d.innerHTML = `<span>${esc(src)}</span><b>${fmt(v)}</b>`; d.addEventListener("click", () => { expr.value = src; expr.focus(); }); hist.prepend(d); while (hist.children.length > 8) hist.lastChild.remove();
+        const d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", `${src} = ${fmt(v)} 다시 쓰기`); d.innerHTML = `<span>${esc(src)}</span><b>${fmt(v)}</b>`; d.addEventListener("click", () => { expr.value = src; expr.focus(); }); hist.prepend(d); while (hist.children.length > 8) hist.lastChild.remove();
       } catch (e) { res.textContent = "식을 다시 확인해 주세요"; res.classList.add("err"); }
     };
     const press = k0 => {
@@ -213,7 +213,9 @@
       if (!pad.isConnected) { document.removeEventListener("keydown", onKey); return; }
       if (!pad.closest(".tools").classList.contains("open")) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
       const t = e.target; if (t !== expr && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if ((e.key === "Enter" || e.key === " ") && t.closest && t.closest("button, a, select, summary, [role=button]")) return;      /* 버튼·링크 위의 Enter·Space 는 그 버튼의 것 */
       let k = /^[0-9]$/.test(e.key) ? e.key : KEYMAP[e.key];
       if (!k) { if (t !== expr && e.key.length === 1) { expr.focus(); } return; }
       e.preventDefault(); flash(k); press(k);
@@ -225,14 +227,17 @@
 
   /* 화학 계산기 (화학 자료 탭 상단) */
   function renderChemCalc() {
+    /* 칸 이름은 칸 위에 고정해 둔다(값을 넣어도 어느 칸인지 보이게). 숫자 칸은 숫자 자판, 지수(1e-7)를 쓰는 칸과 화학식 칸은 글자 자판 */
+    const fld = (id, label, ph, text) => `<label class="tl-f"><span>${label}</span><input id="${id}"${ph ? ` placeholder="${ph}"` : ""} autocomplete="off" ${text ? 'autocapitalize="off" autocorrect="off" spellcheck="false"' : 'inputmode="decimal"'}></label>`;
+    const out = id => `<div class="tl-out" id="${id}" aria-live="polite"></div>`;
     return `<details class="tl-chem"><summary>화학 계산기</summary>
       <div class="tl-mini">
-        <div class="tl-card"><b>몰질량</b><div class="tl-row"><input id="mmF" placeholder="화학식 예: Ca(OH)2, CuSO4·5H2O"><button class="tl-go" id="mmGo">=</button></div><div class="tl-out" id="mmOut"></div></div>
-        <div class="tl-card"><b>pH ↔ [H⁺]</b><div class="tl-row"><input id="phIn" placeholder="pH"><span>⇄</span><input id="hIn" placeholder="[H⁺] M"></div><div class="tl-out" id="phOut"></div></div>
-        <div class="tl-card"><b>몰 수 n = m / M</b><div class="tl-row"><input id="nM" placeholder="질량 g"><input id="nMM" placeholder="몰질량 g/mol"></div><div class="tl-out" id="nOut"></div></div>
-        <div class="tl-card"><b>이상 기체 PV = nRT</b><span class="tl-hint">세 값을 넣으면 나머지를 구합니다 (atm · L · mol · K)</span><div class="tl-row"><input id="gP" placeholder="P atm"><input id="gV" placeholder="V L"><input id="gN" placeholder="n mol"><input id="gT" placeholder="T K"></div><div class="tl-out" id="gOut"></div></div>
-        <div class="tl-card"><b>희석 M₁V₁ = M₂V₂</b><span class="tl-hint">세 값을 넣으면 나머지를 구합니다</span><div class="tl-row"><input id="dM1" placeholder="M₁"><input id="dV1" placeholder="V₁"><input id="dM2" placeholder="M₂"><input id="dV2" placeholder="V₂"></div><div class="tl-out" id="dOut"></div></div>
-        <div class="tl-card"><b>농도 환산 (몰 농도 · 몰랄 농도 · 질량 %)</b><span class="tl-hint">용질 몰질량과 용액 밀도를 넣고, 셋 중 하나를 입력</span><div class="tl-row"><input id="cMM" placeholder="몰질량 g/mol"><input id="cD" placeholder="밀도 g/mL"></div><div class="tl-row"><input id="cM" placeholder="M (mol/L)"><input id="cm" placeholder="m (mol/kg)"><input id="cW" placeholder="질량 %"></div><div class="tl-out" id="cOut"></div></div>
+        <div class="tl-card"><b>몰질량</b><div class="tl-row">${fld("mmF", "화학식", "예: Ca(OH)2, CuSO4·5H2O", 1)}<button type="button" class="tl-go" id="mmGo" aria-label="몰질량 계산">=</button></div>${out("mmOut")}</div>
+        <div class="tl-card"><b>pH ↔ [H⁺]</b><div class="tl-row">${fld("phIn", "pH")}<span aria-hidden="true">⇄</span>${fld("hIn", "[H⁺] (M)", "예: 1e-7", 1)}</div>${out("phOut")}</div>
+        <div class="tl-card"><b>몰 수 n = m / M</b><div class="tl-row">${fld("nM", "질량 (g)")}${fld("nMM", "몰질량 (g/mol)")}</div>${out("nOut")}</div>
+        <div class="tl-card"><b>이상 기체 PV = nRT</b><span class="tl-hint">세 값을 넣으면 나머지를 구합니다</span><div class="tl-row">${fld("gP", "P (atm)")}${fld("gV", "V (L)")}${fld("gN", "n (mol)")}${fld("gT", "T (K)")}</div>${out("gOut")}</div>
+        <div class="tl-card"><b>희석 M₁V₁ = M₂V₂</b><span class="tl-hint">세 값을 넣으면 나머지를 구합니다</span><div class="tl-row">${fld("dM1", "M₁")}${fld("dV1", "V₁")}${fld("dM2", "M₂")}${fld("dV2", "V₂")}</div>${out("dOut")}</div>
+        <div class="tl-card"><b>농도 환산 (몰 농도 · 몰랄 농도 · 질량 %)</b><span class="tl-hint">용질 몰질량과 용액 밀도를 넣고, 셋 중 하나를 입력</span><div class="tl-row">${fld("cMM", "몰질량 (g/mol)")}${fld("cD", "밀도 (g/mL)")}</div><div class="tl-row">${fld("cM", "M (mol/L)")}${fld("cm", "m (mol/kg)")}${fld("cW", "질량 %")}</div>${out("cOut")}</div>
       </div></details>`;
   }
   function bindChemCalc(body) {
@@ -272,7 +277,7 @@
   function renderRefTab(body) {
     const keys = SUBJ_KEYS.filter(k => REF[k]);
     if (!keys.includes(refSubj)) refSubj = keys[0];
-    body.innerHTML = `<div class="tl-chips" id="tlSubj" role="group" aria-label="부록 과목">${keys.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === refSubj}">${esc(REF[k].name)}</button>`).join("")}</div><div id="tlRef"></div>`;
+    body.innerHTML = `<div class="tl-chips eq" id="tlSubj" role="group" aria-label="부록 과목">${keys.map(k => `<button type="button" data-s="${k}" aria-pressed="${k === refSubj}">${esc(REF[k].name)}</button>`).join("")}</div><div id="tlRef"></div>`;
     const box = body.querySelector("#tlRef"), chips = body.querySelector("#tlSubj");
     chips.addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; refSubj = b.dataset.s; try { localStorage.setItem("vlab-tools-ref", refSubj); } catch (e) { }
       chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderRef(box, refSubj); });
@@ -282,7 +287,7 @@
   function renderRef(body, key) {
     const data = REF[key];
     if (!data) { body.innerHTML = `<div class="tl-empty">자료가 아직 없습니다. data/reference/${esc(key)}.js 에 추가하면 여기에 표시됩니다.</div>`; return; }
-    body.innerHTML = `<div class="tl-row"><input class="tl-search" id="tlQ" placeholder="${esc(data.name)} 자료 검색 (예: 아세트산, Ksp, 비열)"></div>
+    body.innerHTML = `<div class="tl-row"><input class="tl-search" id="tlQ" type="search" aria-label="${esc(data.name)} 자료 검색" autocomplete="off" placeholder="${esc(data.name)} 자료 검색 (예: 아세트산, Ksp, 비열)"></div>
       ${key === "chemistry" ? renderChemCalc() : ""}
       <div id="tlSecs">${data.sections.map((sec, i) => renderSection(sec, SEC_COLORS[i % SEC_COLORS.length])).join("")}</div>`;
     bindChemCalc(body);
@@ -336,9 +341,9 @@
       const [p, g] = position(e.z);
       let row, col;
       if (p === "L") { row = 9; col = g + 2; } else if (p === "A") { row = 10; col = g + 2; } else { row = p; col = g; }
-      cells.push(`<button class="pt-el pt-${block(e.z)}" style="grid-row:${row};grid-column:${col}" data-z="${e.z}" data-key="${esc(e.name)} ${esc(e.sym)} ${e.z}"><span>${e.z}</span>${esc(e.sym)}</button>`);
+      cells.push(`<button type="button" class="pt-el pt-${block(e.z)}" style="grid-row:${row};grid-column:${col}" data-z="${e.z}" data-key="${esc(e.name)} ${esc(e.sym)} ${e.z}" aria-label="${esc(e.name)} ${esc(e.sym)}, 원자 번호 ${e.z}"><span>${e.z}</span>${esc(e.sym)}</button>`);
     });
-    return `<div class="pt-detail" id="ptDetail">원소를 누르면 정보가 표시됩니다.</div><div class="pt-grid">${cells.join("")}</div>
+    return `<div class="pt-detail" id="ptDetail" aria-live="polite">원소를 누르면 정보가 표시됩니다.</div><div class="pt-grid">${cells.join("")}</div>
       <div class="pt-legend"><span class="pt-s">s-블록</span><span class="pt-p">p-블록</span><span class="pt-d">d-블록 (전이)</span><span class="pt-f">f-블록 (란타넘·악티늄족)</span></div>`;
   }
   function bindPeriodic(body) {
@@ -372,7 +377,10 @@
   try { const p = JSON.parse(localStorage.getItem("vlab-tools-pos")); if (p && isFinite(p.x) && isFinite(p.y)) pos = p; } catch (e) { }
   function place() {
     const el = document.getElementById("tools"); if (!el) return;
-    if (!floating() || !pos) { el.style.left = el.style.top = el.style.right = ""; return; }
+    const g = el.querySelector(".tools-grab"), f = floating();      /* 손잡이는 떠 있는 창일 때만 누를 수 있는 것으로 알린다 */
+    if (f) { g.tabIndex = 0; g.setAttribute("role", "button"); g.setAttribute("aria-label", "창 옮기기 (방향키)"); g.removeAttribute("aria-hidden"); }
+    else { g.removeAttribute("tabindex"); g.removeAttribute("role"); g.removeAttribute("aria-label"); g.setAttribute("aria-hidden", "true"); }
+    if (!f || !pos) { el.style.left = el.style.top = el.style.right = ""; return; }
     const bar = document.querySelector(".top"), minY = (bar ? bar.offsetHeight : 0) + 8;
     const x = Math.max(8, Math.min(pos.x, window.innerWidth - el.offsetWidth - 8));
     const y = Math.max(minY, Math.min(pos.y, window.innerHeight - el.offsetHeight - 8));
@@ -385,44 +393,58 @@
       const r = el.getBoundingClientRect(); d = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
       el.setPointerCapture(e.pointerId); el.classList.add("drag"); e.preventDefault();
     };
-    const end = e => {
-      if (!d || e.pointerId !== d.id) return; d = null; el.classList.remove("drag");
-      try { localStorage.setItem("vlab-tools-pos", JSON.stringify(pos)); } catch (err) { }
-    };
+    const save = () => { try { localStorage.setItem("vlab-tools-pos", JSON.stringify(pos)); } catch (err) { } };
+    const end = e => { if (!d || e.pointerId !== d.id) return; d = null; el.classList.remove("drag"); save(); };
+    el.querySelector(".tools-grab").addEventListener("keydown", e => {
+      const m = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[e.key]; if (!m || !floating()) return;
+      e.preventDefault(); const r = el.getBoundingClientRect(); pos = { x: r.left + m[0], y: r.top + m[1] }; place(); save();
+    });
     el.querySelectorAll(".tools-grab, .tools-hd").forEach(h => h.addEventListener("pointerdown", start));
     el.addEventListener("pointermove", e => { if (d && e.pointerId === d.id) { pos = { x: e.clientX - d.dx, y: e.clientY - d.dy }; place(); } });
     el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
     window.addEventListener("resize", place);
+    place();
   }
   function build() {
     const wrap = document.createElement("div");
     wrap.innerHTML = `<div class="tools-backdrop" id="toolsBackdrop"></div>
       <aside class="tools" id="tools" aria-label="계산기와 부록" inert>
         <div class="tools-grab" aria-hidden="true"></div>
-        <div class="tools-hd"><div class="tools-tabs" role="tablist" aria-label="도구">${TABS.map(([k, n]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === current}" class="${k === current ? "on" : ""}">${n}</button>`).join("")}</div><button type="button" class="tools-close" id="toolsClose" aria-label="계산기와 부록 닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <div class="tools-body" id="toolsBody"></div>
+        <div class="tools-hd"><div class="tools-tabs" role="tablist" aria-label="계산기와 부록">${TABS.map(([k, n]) => `<button type="button" role="tab" id="toolsTab-${k}" aria-controls="toolsBody" data-t="${k}" aria-selected="${k === current}" tabindex="${k === current ? 0 : -1}" class="${k === current ? "on" : ""}">${n}</button>`).join("")}</div><button type="button" class="tools-close" id="toolsClose" aria-label="계산기와 부록 닫기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="tools-body" id="toolsBody" role="tabpanel"></div>
       </aside>`;
     document.body.append(...wrap.children);
     document.getElementById("toolsBackdrop").addEventListener("click", () => setOpen(false));
     document.getElementById("toolsClose").addEventListener("click", () => setOpen(false));
     document.querySelectorAll(".tools-tabs button").forEach(b => b.addEventListener("click", () => show(b.dataset.t)));
+    document.querySelector(".tools-tabs").addEventListener("keydown", e => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+      e.preventDefault(); const i = TABS.findIndex(t => t[0] === current), k = TABS[(i + d + TABS.length) % TABS.length][0];
+      show(k); document.getElementById("toolsTab-" + k).focus();
+    });
     bindDrag(document.getElementById("tools"));
     window.addEventListener("keydown", e => { if (e.key === "Escape" && open && !document.querySelector("dialog[open]")) setOpen(false); });
     show(current);
   }
   function show(tab) {
     current = tab; try { localStorage.setItem("vlab-tools-tab", tab); } catch (e) { }
-    document.querySelectorAll(".tools-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.setAttribute("aria-selected", b.dataset.t === tab); });
-    const body = document.getElementById("toolsBody"); body.scrollTop = 0;
+    document.querySelectorAll(".tools-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.setAttribute("aria-selected", b.dataset.t === tab); b.tabIndex = b.dataset.t === tab ? 0 : -1; });
+    const body = document.getElementById("toolsBody"); body.scrollTop = 0; body.setAttribute("aria-labelledby", "toolsTab-" + tab);
     if (tab === "convert") renderConvert(body); else if (tab === "calc") renderCalc(body); else renderRefTab(body);
   }
+  let opener = null;
   function setOpen(v) {
+    const was = open, el = document.getElementById("tools"), act = document.activeElement;
+    const inside = el.contains(act) || act === document.body;
     open = v;
-    const el = document.getElementById("tools");
+    if (v && !was) opener = act && act.matches && act.matches("[data-tools-toggle]") ? act : null;
     el.classList.toggle("open", v); el.inert = !v;
+    const app = document.querySelector(".app"); if (app) app.inert = v;      /* 홈에서는 패널이 화면을 덮으므로 열린 동안 뒤쪽을 잠근다 */
     document.getElementById("toolsBackdrop").classList.toggle("open", v);
     document.body.classList.toggle("tools-on", v);
     if (v) place();
+    if (v && !was) { const tab = el.querySelector('.tools-tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
+    if (!v && was && inside) { const back = opener && opener.offsetParent ? opener : [...document.querySelectorAll("[data-tools-toggle]")].find(b => b.offsetParent); if (back) back.focus({ preventScroll: true }); }
     document.querySelectorAll("[data-tools-toggle]").forEach(b => { b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); });
   }
   function setSubject(id) { if (!SUBJ_KEYS.includes(id)) return; refSubj = id; if (document.getElementById("tools") && current === "ref") show("ref"); }

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>V-Lab · 가상 실험실</title>
   <meta name="description" content="물리·화학·생명·지구과학·환경 가상 실험을 브라우저에서 바로 실행합니다.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111'/%3E%3Cpath d='M6 6l6 12 6-12' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=1227b">
+  <link rel="stylesheet" href="assets/css/site.css?v=1227c">
   <script src="data/labs.js"></script>
   <script src="assets/js/site.js"></script>
   <script src="data/reference/chemistry.js"></script>
@@ -22,7 +22,7 @@
   <script src="data/reference/biology.js"></script>
   <script src="data/reference/earth.js"></script>
   <script src="data/reference/environment.js"></script>
-  <script src="assets/js/tools.js?v=1227b"></script>
+  <script src="assets/js/tools.js?v=1227c"></script>
 </head>
 <body>
   <script>
@@ -33,18 +33,19 @@
       const ALL = items(), site = D.site || {};
       const brand = `<a class="brand" href="#/">${esc(site.name || "V-Lab")} <span>${esc(site.school || "가상 실험실")}</span></a>`;
 
-      document.body.insertAdjacentHTML("afterbegin", `<div class="app">
+      document.body.insertAdjacentHTML("afterbegin", `<a class="skip" id="skip" href="#ttl">실험 목록으로 건너뛰기</a><div class="app">
         <aside class="side">${brand}
           <nav class="subj" id="subj" aria-label="과목"></nav>
           <div class="side-foot"><button type="button" id="goRecent" data-go="recent">${I.clock}최근 본 실험</button><button type="button" data-theme-toggle data-label></button></div>
         </aside>
         <main class="main"><div class="inner">
+          <h1 class="sr-only">${esc(site.fullName || site.name || "V-Lab")}</h1>
           <div class="bar">${brand}
             <label class="search">${I.search}<span class="sr-only">실험 찾기</span><input id="q" type="search" placeholder="실험 이름이나 단원으로 찾기" autocomplete="off"></label>
             <div class="bar-r"><button type="button" class="tool sq" data-theme-toggle></button><button type="button" class="tool" data-tools-toggle aria-pressed="false">${I.calc}계산기와 부록</button></div>
           </div>
           <section class="feat" id="feat" aria-roledescription="캐러셀" aria-label="추천 실험">
-            <div class="feat-hd"><h2>이런 실험은 어때요</h2></div>
+            <div class="feat-hd"><h2 class="feat-t">이런 실험은 어때요</h2></div>
             <div class="track" id="track" tabindex="0"></div>
             <div class="feat-ft">
               <div class="bars" id="bars"></div><span class="num" id="num"></span>
@@ -53,7 +54,8 @@
           </section>
           <div class="chips" id="chips" role="group" aria-label="과목"></div>
           <section class="list">
-            <div class="list-hd"><h1 id="ttl"></h1><span class="cnt" id="cnt"></span><div class="seg" id="grade" role="group" aria-label="학년"></div></div>
+            <div class="list-hd"><h2 id="ttl" tabindex="-1"></h2><span class="cnt" id="cnt"></span><div class="seg" id="grade" role="group" aria-label="학년"></div></div>
+            <div class="tops" id="tops"></div>
             <div class="grid" id="grid"></div>
           </section>
           <footer class="foot">© ${new Date().getFullYear()} ${esc(site.fullName || "V-Lab")}${site.manager ? " · 운영 " + esc(site.manager) : ""}${site.contact ? " · " + esc(site.contact) : ""}</footer>
@@ -72,10 +74,15 @@
       const $ = id => document.getElementById(id), root = document.documentElement;
       const st = { s: "", g: "", q: "", recent: false };
       function route() {
-        const h = location.hash.replace(/^#\/?/, "");
+        const [h, qs = ""] = location.hash.replace(/^#\/?/, "").split("?");
+        const p = new URLSearchParams(qs);
         st.recent = h === "recent";
         st.s = h.startsWith("s/") && SUBJ[h.slice(2)] ? h.slice(2) : "";
+        st.g = ["고1", "고2", "고3"].includes(p.get("g")) ? p.get("g") : "";      /* 학년과 검색어도 주소에 있다: #/s/chemistry?g=고2&q=적정 */
+        const v = p.get("q") || ""; if (v !== st.q.trim()) { st.q = v; $("q").value = v; }
       }
+      const hashOf = path => { const p = new URLSearchParams(); if (st.g) p.set("g", st.g); if (st.q.trim()) p.set("q", st.q.trim()); const s = p.toString(); return "#/" + path + (s ? "?" + s : ""); };
+      const keep = () => { try { history.replaceState(null, "", hashOf(st.recent ? "recent" : st.s ? "s/" + st.s : "")); } catch (e) { } };      /* 새로 고쳐도 학년과 검색어가 남게 */
 
       /* 과목 고르기: 사이드바(컴퓨터)와 칩(휴대폰)이 같은 상태를 쓴다 */
       let subjBuilt = false;
@@ -83,7 +90,7 @@
         if (!subjBuilt) {      /* 한 번만 만들고 그 뒤로는 눌림 상태만 바꾼다(그래야 색과 알약이 부드럽게 옮겨 간다) */
           subjBuilt = true;
           const rows = [{ id: "", name: "전체", n: ALL.length }].concat(D.subjects.map(s => ({ id: s.id, name: s.name, color: s.color, n: ALL.filter(i => i.subject === s.id).length })));
-          $("subj").innerHTML = '<h2>과목</h2><span class="pill" aria-hidden="true"></span>' + rows.map(r => `<button type="button" data-s="${r.id}" style="--c:${r.color || "currentColor"}"><i></i>${esc(r.name)}<b>${r.n}</b></button>`).join("");
+          $("subj").innerHTML = '<p class="subj-t">과목</p><span class="pill" aria-hidden="true"></span>' + rows.map(r => `<button type="button" data-s="${r.id}" style="--c:${r.color || "currentColor"}"><i></i>${esc(r.name)}<b>${r.n}</b></button>`).join("");
           $("chips").innerHTML = rows.map(r => `<button type="button" data-s="${r.id}">${esc(r.name)}</button>`).join("");
         }
         document.querySelectorAll("#subj [data-s], #chips [data-s]").forEach(b => b.setAttribute("aria-pressed", !st.recent && b.dataset.s === st.s));
@@ -140,15 +147,17 @@
         document.title = (st.recent || st.s ? title + " · " : "") + "V-Lab · 가상 실험실";
         countTo(list.length, !!stagger);
         const rv = stagger && io ? " rv" : "";
-        /* 큰 카드: 지금 목록에서 가장 최근에 올라온 실험 두 개를 맨 앞에 두 칸 크기로 보여 준다(검색 중이거나 최근 본 실험에서는 쓰지 않음) */
+        /* 큰 카드: 지금 목록에서 가장 최근에 올라온 실험 두 개를 목록 위에 반반 나란히 보여 준다(검색 중이거나 최근 본 실험에서는 쓰지 않음).
+           목록과 같은 격자에 두 칸짜리로 넣으면 3열·5열 화면에서 옆자리가 비어서 줄을 따로 둔다 */
         const big = !st.recent && !q && list.length > 4 ? list.slice().sort(latest).slice(0, 2) : [];
-        list = big.concat(list.filter(i => !big.includes(i)));
-        $("grid").innerHTML = list.length ? list.map(i => { const B = big.includes(i); return `<a class="card${B ? " big" : ""}${rv}" href="${url(i)}" data-key="${esc(i.key)}" style="--c:${color(i.subject)}">
+        const card = (i, B) => `<a class="card${B ? " big" : ""}${rv}" href="${url(i)}" data-key="${esc(i.key)}" style="--c:${color(i.subject)}">
             <div class="th${i.thumb ? " sk wait" : ""}">${i.thumb ? `<img src="${esc(i.thumb)}" alt="" loading="lazy" width="944" height="522">` : ""}</div>
-            <div class="tx"><h3>${esc(tidy(i.title))}</h3><p>${esc(tidy(first(i.summary)))}</p>${meta(i, B)}</div></a>`; }).join("")
+            <div class="tx"><h3>${esc(tidy(i.title))}</h3><p>${esc(tidy(first(i.summary)))}</p>${meta(i, B)}</div></a>`;
+        $("tops").innerHTML = big.map(i => card(i, true)).join("");
+        $("grid").innerHTML = list.length ? list.filter(i => !big.includes(i)).map(i => card(i, false)).join("")
           : st.recent && !q && !st.g ? `<div class="empty"><b>아직 본 실험이 없습니다</b>실험을 열어 보면 여기에 모입니다.</div>`
           : `<div class="empty"><b>찾는 실험이 없습니다</b>검색어를 줄이거나 과목과 학년을 '전체'로 바꿔 보세요.</div>`;
-        if (rv) $("grid").querySelectorAll(".card.rv").forEach(c => io.observe(c));
+        if (rv) document.querySelectorAll("#tops .card.rv, #grid .card.rv").forEach(c => io.observe(c));
       }
 
       /* 추천 캐러셀: 과목마다 하나씩 무작위로 뽑아 순서도 섞는다(들어올 때마다 다름).
@@ -163,8 +172,8 @@
           <div class="pic"><img src="${esc(i.thumb)}" alt="" width="944" height="522"></div>
           <div class="txt">${meta(i)}<h3>${esc(tidy(i.title))}</h3><p>${esc(tidy(first(i.summary)))}</p><a class="go" href="${url(i)}">실험 시작</a></div></article>`).join("");
       $("bars").innerHTML = picks.map((_, k) => `<button type="button" data-k="${k}" aria-label="${k + 1}번째 추천 실험"><span><i></i></span></button>`).join("");
-      let cur = 0, shown = -1, stopped = false, held = false, timer = null, rest = null;      /* 동작 줄이기 설정에서도 자동으로 넘긴다(밀지 않고 바로 바꿔 흐려지며 나타남) */
-      const running = () => !stopped && !held && !document.hidden;
+      let cur = 0, shown = -1, stopped = false, held = false, over = false, timer = null, rest = null;      /* 동작 줄이기 설정에서도 자동으로 넘긴다(밀지 않고 바로 바꿔 흐려지며 나타남) */
+      const running = () => !stopped && !held && !over && !document.hidden;
       function arm() {                                   /* 표시를 맞추고 다음 넘김을 예약 */
         clearTimeout(timer);
         if (!picks.length) return;
@@ -199,27 +208,33 @@
         let best = 0, d = 1e9; [...track.children].forEach((el, k) => { const x = Math.abs(el.offsetLeft - track.offsetLeft - track.scrollLeft); if (x < d) { d = x; best = k; } });
         if (best !== cur) { cur = best; arm(); } }, 140); }, { passive: true });
       document.addEventListener("visibilitychange", arm);
+      /* 마우스를 올렸거나 키보드 초점이 안에 있는 동안은 넘기지 않는다(누르려는 순간 다른 실험으로 바뀌지 않게) */
+      feat.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { over = true; arm(); } });
+      feat.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { over = false; arm(); } });
+      feat.addEventListener("focusin", () => { if (!over) { over = true; arm(); } });
+      feat.addEventListener("focusout", e => { if (!feat.contains(e.relatedTarget) && !feat.matches(":hover")) { over = false; arm(); } });
 
       /* 과목 · 학년 · 최근 본 실험 · 카드 */
-      const goto = h => { const next = h ? "#/" + h : "#/"; if (location.hash === next || (!h && !location.hash)) { route(); paintSubj(); paintList(true); } else location.hash = next; };
+      const goto = h => { const next = hashOf(h); if (location.hash === next || (next === "#/" && !location.hash)) { route(); paintSubj(); paintList(true); } else location.hash = next; };
       document.addEventListener("click", e => {
         const s = e.target.closest("[data-s]"); if (s && s.closest("#subj, #chips")) goto(s.dataset.s ? "s/" + s.dataset.s : "");
         const n = e.target.closest("[data-go]"); if (n) { goto(n.dataset.go); if (n.closest(".tabbar")) window.scrollTo({ top: n.dataset.go ? $("chips").offsetTop - 12 : 0, behavior: still() ? "auto" : "smooth" }); }
-        const g = e.target.closest("#grade [data-g]"); if (g) { st.g = g.dataset.g; paintGrade(); paintList(true); }
+        const g = e.target.closest("#grade [data-g]"); if (g) { st.g = g.dataset.g; keep(); paintGrade(); paintList(true); }
         const c = e.target.closest(".card[data-key]");      /* 카드를 누르면 실험 정보가 먼저 열린다(새 탭으로 열기 같은 눌림은 그대로 둔다) */
         if (c && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) { e.preventDefault(); openSheet(c.dataset.key); }
       });
-      window.addEventListener("hashchange", () => { route(); paintSubj(); paintList(true); });
+      window.addEventListener("hashchange", () => { route(); paintSubj(); paintGrade(); paintList(true); });
+      $("skip").addEventListener("click", e => { e.preventDefault(); $("ttl").focus(); });
       const q = $("q");
-      q.addEventListener("input", () => { st.q = q.value; paintList(); });
+      q.addEventListener("input", () => { st.q = q.value; keep(); paintList(); });
       $("tabSearch").addEventListener("click", () => { q.focus(); q.scrollIntoView({ block: "center" }); });
       window.addEventListener("keydown", e => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); q.focus(); q.select(); }
-        if (e.key === "Escape" && document.activeElement === q) { q.value = ""; st.q = ""; paintList(); q.blur(); }
+        if (e.key === "Escape" && document.activeElement === q) { q.value = ""; st.q = ""; keep(); paintList(); q.blur(); }
       });
 
       /* 스켈레톤: 그림이 다 불러와질 때까지 회색 자리를 보여 준다 (load 는 위로 전달되지 않아 캡처 단계에서 받는다) */
-      ["load", "error"].forEach(t => $("grid").addEventListener(t, e => { if (e.target.tagName === "IMG") e.target.parentNode.classList.remove("sk", "wait"); }, true));
+      ["load", "error"].forEach(t => $("grid").parentNode.addEventListener(t, e => { if (e.target.tagName === "IMG") e.target.parentNode.classList.remove("sk", "wait"); }, true));
 
       /* 바텀시트 · 모달: 카드를 누르면 실험 정보가 열린다. 바깥을 누르거나 Esc, 닫기 버튼으로 닫는다 */
       const sheet = $("sheet");

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>실험 · V-Lab</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111'/%3E%3Cpath d='M6 6l6 12 6-12' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/site.css?v=1227b">
+  <link rel="stylesheet" href="assets/css/site.css?v=1227c">
   <script src="data/labs.js"></script>
   <script src="assets/js/site.js"></script>
   <script src="data/reference/chemistry.js"></script>
@@ -21,7 +21,7 @@
   <script src="data/reference/biology.js"></script>
   <script src="data/reference/earth.js"></script>
   <script src="data/reference/environment.js"></script>
-  <script src="assets/js/tools.js?v=1227b"></script>
+  <script src="assets/js/tools.js?v=1227c"></script>
 </head>
 <body class="viewer">
   <script>
@@ -56,10 +56,10 @@
       const title = () => (cur != null ? exps[cur].title : lab.title);
       document.body.style.setProperty("--c", color(lab.subject));
 
-      document.body.insertAdjacentHTML("beforeend", `<div class="lv" id="lv">
+      document.body.insertAdjacentHTML("beforeend", `<a class="skip" id="skip" href="#fr">실험으로 건너뛰기</a><div class="lv" id="lv">
         <header class="top">
           <a class="back" href="index.html#/s/${esc(lab.subject)}" aria-label="${esc(subj.name || "")} 실험 목록으로 돌아가기">${I.back}<span>${esc(subj.name || "")}</span></a>
-          <button type="button" class="ttl" id="ttl" aria-haspopup="dialog" aria-expanded="false"><span class="t" id="labTitle"></span>${I.down}</button>
+          <h1 class="ttl-h"><button type="button" class="ttl" id="ttl" aria-haspopup="dialog" aria-expanded="false"><span class="t" id="labTitle"></span>${I.down}</button></h1>
           <div class="acts">
             <button type="button" id="btnInfo">${I.info}<span>실험 정보</span></button>
             <button type="button" data-tools-toggle aria-pressed="false">${I.calc}<span>계산기와 부록</span></button>
@@ -111,6 +111,7 @@
         $("pkList").innerHTML = list.length ? packs.map(n => `<div class="p-grp">${esc(n)}</div>` + list.filter(x => x.pack === n).map(row).join("")).join("") + (solo.length && packs.length ? `<div class="p-grp">그 밖의 실험</div>` : "") + solo.map(row).join("")
           : `<div class="p-none">찾는 실험이 없습니다. 이름을 줄여서 다시 찾아보세요.</div>`;
       }
+      $("skip").addEventListener("click", e => { e.preventDefault(); $("fr").focus(); });
       $("ttl").addEventListener("click", () => {
         $("pkQ").value = ""; paintPick(); pick.style.setProperty("--px", Math.max(12, $("ttl").getBoundingClientRect().left - 6) + "px");
         openDlg(pick); $("ttl").setAttribute("aria-expanded", "true");

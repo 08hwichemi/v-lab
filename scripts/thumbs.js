@@ -17,6 +17,10 @@ const PREP = {
     await p.waitForTimeout(400);
     await p.evaluate(() => { const s = document.querySelector('.scenebox'); if (s) { document.querySelector('main').style.paddingBottom = '400px'; s.scrollIntoView({ block: 'start' }); window.scrollBy(0, -66); } });
   },
+  'chemistry/gas-lab': async p => {   // 추를 두 개 올린 실린더와 돋보기, 물그릇이 보이는 실험대만 잘라 낼 크기에 맞춤
+    await p.evaluate(() => { document.querySelector('.gasbar').style.display = 'none'; document.getElementById('guide').style.display = 'none'; document.querySelector('.lab-main').style.cssText = 'max-width:none;padding:0;margin:0'; document.querySelector('.cols').style.cssText = 'display:block;width:944px'; document.querySelector('.stagebox').style.cssText = 'border:0;border-radius:0'; window.dispatchEvent(new Event('resize')); Law.load(0); Law.load(1); });
+    await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, 0));
+  },
   'chemistry/buffer-solution-lab': async p => {   // 안내 닫고 ① pH 비교에서 HCl 6 mL 넣은 모습
     await p.click('#modalClose').catch(() => {}); await p.click('#cmpAdd1'); await p.click('#cmpAdd5'); await p.waitForTimeout(1600);
   },

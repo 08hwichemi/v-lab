@@ -12,7 +12,7 @@
 ## 지금 상태
 
 - 하다 만 작업 없음. 마지막 커밋 `766a163` 까지 세션 브랜치·배포 브랜치 모두 올라갔고 배포 success.
-- 실험 32개. 최근 두 개가 송다혜 선생님 환경 게임:
+- 실험 34개. 가장 최근은 휘쌤 **기체 실험실** `labs/chemistry/gas-lab.html` (12-28 등록). 그 앞은 송다혜 선생님 환경 게임:
   - **보이지 않는 길** `labs/environment/invisible-path.html` (12-08 등록)
   - **pH 5.6 · 비가 기억하는 도시** `labs/environment/rain-city.html` (12-21 등록)
   - **최후의 저장고** `labs/environment/last-vault.html` (12-11 등록)

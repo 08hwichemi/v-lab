@@ -446,7 +446,7 @@ const Law={wide:[1000,540],tall:[420,640],tip:'주황색 부분을 잡아끌어 
     this.lens=lens(lay.front,{w:L.ls[0],h:L.ls[1],span:14,step:1,mid:5,lab:5,max:120});
     this.sparks=E('g',{},lay.front)},
   order(){const S=this.S;return ['cyl',...S.stack.map(i=>'w'+i),...[0,1,2,3].filter(i=>!S.stack.includes(i)).map(i=>'w'+i),'s0','s1','s2','dial']},
-  peek(id){const L=this.L,S=this.S,c=items.cyl;return id==='g-p'?[c.x-60,c.y-S.V*L.k-116,124,130]:id==='g-n'?[30,60,214,54]:id==='g-v'?this.lens.box:id==='g-t'?(S.where==='desk'?[30,8,108,54]:[L.x[S.where]-60,L.desk+42,120,54]):null},
+  peek(id){const L=this.L,S=this.S,c=items.cyl;return id==='g-p'?[c.x-60,c.y-S.V*L.k-116,tall?124:146,130]:id==='g-n'?[30,60,214,54]:id==='g-v'?this.lens.box:id==='g-t'?(S.where==='desk'?[30,8,108,54]:[L.x[S.where]-60,L.desk+42,120,54]):null},
   move(z){if(z!==this.S.where){this.S.where=z;say(z==='desk'?'실린더를 실험대에 세웠어요. 실험실 온도 25 ℃로 돌아와요.':z==='ice'?'얼음물에 담갔어요. 부피가 더 변하지 않을 때까지 기다리세요.':'더운물에 담갔어요. 부피가 더 변하지 않을 때까지 기다리세요.')}},
   load(i){const s=this.S.stack;if(!s.includes(i)){s.push(i);say(`추 ${s.length}개를 올렸어요.`)}},
   unload(i){const s=this.S.stack,j=s.indexOf(i);if(j>=0){s.splice(j,1);say(s.length?`추가 ${s.length}개 남았어요.`:'추를 모두 내렸어요. 기체는 대기압만 받아요.')}},
